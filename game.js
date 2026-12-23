@@ -47,9 +47,172 @@ function resize() {
 }
 onresize = resize;
 resize();
-scene.fog = new T.FogExp2(0xffce9d, 0.015);
-scene.add(new T.HemisphereLight(0xfff6e8, 0xb7a1c9, 1.96));
-const sun = new T.DirectionalLight(0xffe1a1, 2.68);
+// Artistic randomness never advances the sequence used by the map and collisions.
+let artSeed = S.seed ^ 0x356c191;
+function art() {
+  artSeed = (Math.imul(artSeed, 1664525) + 1013904223) >>> 0;
+  return artSeed / 4294967296;
+}
+function paint(n, draw, repeat = 1) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = n;
+  draw(canvas.getContext("2d"), n);
+  const tex = new T.CanvasTexture(canvas);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = T.RepeatWrapping;
+  tex.repeat.setScalar(repeat);
+  tex.anisotropy = 4;
+  return tex;
+}
+function stroke(c, color, width, ...pts) {
+  c.strokeStyle = color;
+  c.lineWidth = width;
+  c.beginPath();
+  for (let i = 0; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+  c.stroke();
+}
+function surface(kind) {
+  return paint(
+    512,
+    (c, n) => {
+      c.fillStyle = "#dedad4";
+      c.fillRect(0, 0, n, n);
+      if (kind === "wall") {
+        c.fillStyle = "#585664";
+        c.fillRect(0, 0, n, n);
+        for (let j = 0; j < 10; j++)
+          for (let i = -1; i < 5; i++) {
+            let x = (i + (j % 2) * 0.5) * 102.4,
+              y = j * 51.2;
+            c.fillStyle = "hsl(32 8% " + (62 + art() * 22) + "%)";
+            c.beginPath();
+            c.roundRect(x + 2, y + 2, 99, 48, 5);
+            c.fill();
+            stroke(c, "#fff9", 2, x + 6, y + 48, x + 3, y + 5, x + 96, y + 4);
+            stroke(c, "#21193570", 3, x + 8, y + 48, x + 98, y + 48);
+          }
+      }
+      if (kind === "silk")
+        for (let i = 0; i < n; i += 4) {
+          stroke(c, "#52343f42", 1, i, 0, i, n);
+          stroke(c, "#fff5", 1, 0, i, n, i);
+        }
+      for (let i = 0; i < 24000; i++) {
+        let x = art() * n,
+          y = art() * n,
+          r = 0.5 + art() * 2;
+        c.fillStyle = art() > 0.5 ? "#fff4" : "#251d3350";
+        if (kind === "soil" && i % 4 === 0) {
+          r *= i % 32 === 0 ? 5 : 1.8;
+          c.beginPath();
+          c.ellipse(x, y, r, r * 0.6, art(), 0, 7);
+          c.fill();
+          stroke(
+            c,
+            "#fff6",
+            0.8,
+            x - r * 0.6,
+            y - r * 0.42,
+            x + r * 0.42,
+            y - r * 0.53,
+          );
+        } else
+          c.fillRect(
+            x,
+            y,
+            kind === "steel" ? art() * 17 : r,
+            kind === "wood" ? art() * 42 : kind === "steel" ? 0.6 : r,
+          );
+      }
+    },
+    kind === "soil" ? 22 : 1,
+  );
+}
+const textures = Object.fromEntries(
+  ["steel", "silk", "wood", "wall", "soil", "stone"].map((k) => [
+    k,
+    surface(k),
+  ]),
+);
+function heraldry() {
+  return paint(512, (c, n) => {
+    c.fillStyle = "#aa0e28";
+    c.fillRect(0, 0, n, n);
+    c.globalAlpha = 0.28;
+    c.drawImage(textures.silk.image, 0, 0);
+    c.globalAlpha = 1;
+    let ink = "#ffcf70";
+    for (let off of [13, 23, 45]) {
+      c.strokeStyle = ink;
+      c.lineWidth = off === 23 ? 7 : 2;
+      c.strokeRect(off, 0, n - 2 * off, n - off);
+    }
+    for (let side of [-1, 1]) {
+      c.save();
+      c.translate(256, 260);
+      c.scale(side, 1);
+      for (let i = 0; i < 8; i++) {
+        let y = i * 13;
+        stroke(c, ink, 6, 34, y - 13, 96 - i * 7, y - 46, 143 - i * 9, y - 95);
+      }
+      stroke(c, ink, 5, 0, -175, 14, -39, 45, 0, 13, 37, 0, 166);
+      for (let i = 0; i < 11; i++)
+        stroke(c, ink, 3, 67 + i * 12, 175, 79 + i * 12, 155, 91 + i * 12, 175);
+      c.restore();
+    }
+    for (let r of [23, 54, 62]) {
+      c.strokeStyle = ink;
+      c.lineWidth = 4;
+      c.beginPath();
+      c.arc(256, 260, r, 0, 7);
+      c.stroke();
+    }
+    for (let i = 0; i < 24; i++) {
+      let a = (PI * i) / 12,
+        r = i % 2 ? 76 : 93;
+      stroke(
+        c,
+        ink,
+        3,
+        256 + 63 * sin(a),
+        260 + 63 * cos(a),
+        256 + r * sin(a),
+        260 + r * cos(a),
+      );
+    }
+  });
+}
+textures.crest = heraldry();
+const library = new Map();
+function material(kind, color) {
+  const id = kind + color;
+  if (!library.has(id)) {
+    let metal = kind === "steel",
+      lit = kind === "light",
+      map = textures[kind];
+    library.set(
+      id,
+      new T.MeshStandardMaterial({
+        color,
+        map: map || null,
+        roughness: metal ? 0.32 : 0.87,
+        metalness: metal ? 0.52 : 0,
+        bumpMap: map || null,
+        bumpScale: kind === "wall" ? 0.14 : kind === "soil" ? 0.055 : 0.012,
+        emissive: lit ? color : 0,
+        emissiveIntensity: lit ? 2.2 : 0,
+        side: kind === "crest" || kind === "silk" ? T.DoubleSide : T.FrontSide,
+      }),
+    );
+  }
+  return library.get(id);
+}
+scene.fog = new T.FogExp2(0xffbc91, 0.0138);
+scene.add(new T.HemisphereLight(0xffece4, 0xb6a3cd, 1.56));
+const rim = new T.DirectionalLight(0x9bdafa, 1.55);
+rim.position.set(6, 3, -8);
+scene.add(rim);
+const sun = new T.DirectionalLight(0xffcf86, 3.65);
 sun.castShadow = true;
 Object.assign(sun.shadow.camera, {
   left: -29,
@@ -60,8 +223,8 @@ Object.assign(sun.shadow.camera, {
   far: 120,
 });
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.normalBias = 0.035;
-sun.shadow.bias = -0.00025;
+sun.shadow.normalBias = 0.028;
+sun.shadow.bias = -0.00018;
 scene.add(sun, sun.target);
 const sky = new T.Mesh(
   new T.SphereGeometry(245, 48, 32),
@@ -71,62 +234,177 @@ const sky = new T.Mesh(
     vertexShader:
       "varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader: `varying vec3 v;
-void main(){
-vec3 d=normalize(v);
-float r=length(d-normalize(vec3(-.335,.32,-1.)));
-vec3 c=mix(vec3(1.,.63,.36),vec3(.15,.58,.91),smoothstep(.07,.40,d.y));
-c=mix(c,vec3(.045,.21,.58),smoothstep(.38,.95,d.y));
-c+=vec3(1.,.52,.14)*(.21/(.09+r)*.52+1.-smoothstep(.067,.069,r));
-gl_FragColor=vec4(c,1.);
-#include <colorspace_fragment>
-}`,
+ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.54);}
+ float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+ void main(){
+ vec3 d=normalize(v);
+ float r=length(d-normalize(vec3(-.335,.295,-1.)));
+ vec3 c=mix(vec3(1.3,.49,.19),vec3(.22,.235,.51),smoothstep(.05,.46,d.y));
+ c=mix(c,vec3(.022,.045,.185),smoothstep(.35,.92,d.y));
+ vec2 p=d.xz/max(.05,d.y+.02)*2.3;
+ float cloud=noise(p)*.51+noise(p*2.2)*.26+noise(p*4.5)*.14+noise(p*10.)*.065+noise(p*21.)*.035;
+ c=mix(c,mix(vec3(1.5,.68,.32),vec3(.44,.22,.32),smoothstep(.49,.72,cloud)),smoothstep(.47,.61,cloud)*.85);
+ c+=vec3(1.,.45,.095)*(.12/(.045+r)+4.*(1.-smoothstep(.048,.05,r)));
+ gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+ }`,
   }),
 );
 scene.add(sky);
+// Linear scene -> bright pass -> separable Gaussian blur -> display.
+const hdr =
+  renderer.capabilities.isWebGL2 &&
+  renderer.extensions.has("EXT_color_buffer_float");
+const frameBuffer = new T.WebGLRenderTarget(1, 1, {
+  type: hdr ? T.HalfFloatType : T.UnsignedByteType,
+  samples: hdr && innerWidth > 850 ? 2 : 0,
+});
+const blurA = new T.WebGLRenderTarget(1, 1, { depthBuffer: false }),
+  blurB = blurA.clone();
+const postCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+function pass(body) {
+  return new T.ShaderMaterial({
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      src: { value: null },
+      glow: { value: blurA.texture },
+      stepUV: { value: new T.Vector2() },
+    },
+    vertexShader:
+      "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
+    fragmentShader: `uniform sampler2D src,glow;uniform vec2 stepUV;varying vec2 v;void main(){${body}}`,
+  });
+}
+const extract = pass(
+  `vec3 c=texture2D(src,v).rgb;gl_FragColor=vec4(c*smoothstep(.72,1.3,dot(c,vec3(.3,.6,.1))),1.);`,
+);
+const blur = pass(`vec3 c=texture2D(src,v).rgb*.227;
+ for(int i=-1;i<=1;i+=2){vec2 u=stepUV*float(i);
+ c+=texture2D(src,v+u*1.385).rgb*.316+texture2D(src,v+u*3.231).rgb*.0705;}
+ gl_FragColor=vec4(c,1.);`);
+const combine = pass(`vec3 c=texture2D(src,v).rgb+texture2D(glow,v).rgb*.23;
+ c*=1.09-.37*dot(v-.5,v-.5);
+ c=c*(1.+c*.16)/(1.+c*.78);
+ gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+ `);
+const quad = new T.Mesh(new T.PlaneGeometry(2, 2), extract);
+const heroDepth = { value: 0 };
+function draw() {
+  heroDepth.value = camera.position.distanceTo(player.position);
+  const { width: w, height: h } = renderer.domElement,
+    bw = Math.ceil(w / 4),
+    bh = Math.ceil(h / 4);
+  frameBuffer.setSize(w, h);
+  blurA.setSize(bw, bh);
+  blurB.setSize(bw, bh);
+  renderer.setRenderTarget(frameBuffer);
+  renderer.render(scene, camera);
+  function renderPass(mat, src, dst) {
+    quad.material = mat;
+    mat.uniforms.src.value = src.texture;
+    renderer.setRenderTarget(dst);
+    renderer.render(quad, postCamera);
+  }
+  renderPass(extract, frameBuffer, blurA);
+  blur.uniforms.stepUV.value.set(1 / bw, 0);
+  renderPass(blur, blurA, blurB);
+  blur.uniforms.stepUV.value.set(0, 1 / bh);
+  renderPass(blur, blurB, blurA);
+  renderPass(combine, frameBuffer, null);
+}
 function group(parent = scene, x = 0, y = 0, z = 0) {
   let m = new T.Group();
   parent.add(m);
   m.position.set(x, y, z);
   return m;
 }
-const geos = {
-  box: new T.BoxGeometry(),
-  rock: new T.DodecahedronGeometry(1),
-  gem: new T.OctahedronGeometry(),
-  cone: new T.ConeGeometry(1, 1, 8),
-  rod: new T.CylinderGeometry(1, 1, 1, 10),
-  ring: new T.TorusGeometry(1, 0.055, 6, 48),
-};
-const mats = new Map(),
-  batches = {},
-  terrain = group();
-function shape(p, g, c, x, y, z, w, h = w, d = w, rz = 0, ry = 0) {
-  if (!mats.has(c))
-    mats.set(
-      c,
-      typeof c === "string"
-        ? new T.MeshBasicMaterial({ color: c })
-        : new T.MeshStandardMaterial({ color: c, flatShading: true }),
-    );
-  let m = new T.Mesh(geos[g], mats.get(c));
+const geometryCache = new Map();
+function cached(key, create) {
+  if (!geometryCache.has(key)) geometryCache.set(key, create());
+  return geometryCache.get(key);
+}
+function grid(nx, ny, vertex) {
+  const g = new T.BufferGeometry(),
+    positions = [],
+    uv = [],
+    idx = [];
+  for (let j = 0; j <= ny; j++)
+    for (let i = 0; i <= nx; i++) {
+      let u = i / nx,
+        v = j / ny,
+        k = j * (nx + 1) + i;
+      positions.push(...vertex(u, v, j, i));
+      uv.push(u, v);
+      if (i && j) idx.push(k - nx - 2, k - nx - 1, k, k - nx - 2, k, k - 1);
+    }
+  g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+// Cross sections: height, lateral and depth radii, forward offset, lateral offset.
+function loft(rows, n = 20, power = 1) {
+  return cached(JSON.stringify([rows, n, power]), () =>
+    grid(n, rows.length - 1, (u, v, j) => {
+      let [y, x, z = x, oz = 0, ox = 0] = rows[j],
+        a = u * 2 * PI;
+      const f = (q) => Math.sign(q) * Math.pow(Math.abs(q), power);
+      return [ox + x * f(sin(a)), y, oz + z * f(cos(a))];
+    }),
+  );
+}
+function pipe(pts, r) {
+  return cached(
+    JSON.stringify([pts, r]),
+    () =>
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(pts.map((a) => vec(...a))),
+        Math.max(6, pts.length * 3),
+        r,
+        6,
+        false,
+      ),
+  );
+}
+const terrain = group(),
+  batches = new Map();
+function part(
+  p,
+  geo,
+  mat,
+  x = 0,
+  y = 0,
+  z = 0,
+  w = 1,
+  h = w,
+  d = w,
+  rz = 0,
+  ry = 0,
+) {
+  let m = new T.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.scale.set(w, h, d);
   m.rotation.set(0, ry, rz, "YXZ");
-  if (p === terrain) {
+  m.castShadow = !mat.emissive?.getHex();
+  m.receiveShadow = true;
+  if (p !== terrain) p.add(m);
+  else {
     m.updateMatrix();
-    (batches[g + typeof c] ??= []).push(m);
-  } else {
-    p.add(m);
-    m.castShadow = typeof c !== "string";
-    m.receiveShadow = true;
+    let k = geo.id + ":" + mat.id;
+    if (!batches.has(k)) batches.set(k, []);
+    batches.get(k).push(m);
   }
   return m;
 }
 function flush() {
-  for (let list of Object.values(batches)) {
-    let mat = list[0].material.clone();
-    mat.color.set(0xffffff);
-    // Dither scenery between the camera and the knight.
+  for (let list of batches.values()) {
+    const first = list[0],
+      mat = first.material.clone();
     mat.onBeforeCompile = (shader) => {
       shader.vertexShader =
         "varying vec3 viewPoint;\n" +
@@ -134,27 +412,183 @@ function flush() {
           "#include <project_vertex>",
           "#include <project_vertex>\nviewPoint=mvPosition.xyz;",
         );
+      shader.uniforms.heroDepth = heroDepth;
       shader.fragmentShader =
-        "varying vec3 viewPoint;\n" +
+        "uniform float heroDepth; varying vec3 viewPoint;\n" +
         shader.fragmentShader.replace(
           "#include <clipping_planes_fragment>",
           `#include <clipping_planes_fragment>
-if(viewPoint.z > -7.1 && length(viewPoint.xy+vec2(0.,.55)) < 1.85){
-if(mod(gl_FragCoord.x+2.*gl_FragCoord.y,5.)>0.9) discard;
-}`,
+ // Feather foreground occluders in screen space without moving the camera.
+ if(-viewPoint.z < heroDepth-.35){
+   float radius=length(viewPoint.xy/max(.05,-viewPoint.z)+vec2(0.,.07));
+   float coverage=smoothstep(.29,.54,radius);
+   float threshold=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+   if(threshold>=coverage) discard;
+ }`,
         );
     };
-    let m = new T.InstancedMesh(list[0].geometry, mat, list.length);
-    list.forEach((o, i) => {
-      m.setColorAt(i, o.material.color);
-      m.setMatrixAt(i, o.matrix);
-    });
-    m.castShadow = list[0].geometry !== geos.gem;
+    let m = new T.InstancedMesh(first.geometry, mat, list.length);
+    list.forEach((o, i) => m.setMatrixAt(i, o.matrix));
+    m.castShadow =
+      first.castShadow &&
+      first.geometry !== mountain &&
+      first.geometry !== flower;
     m.receiveShadow = true;
     scene.add(m);
-    list.length = 0;
   }
+  batches.clear();
 }
+const jewel = loft(
+  [
+    [-1, 0],
+    [-0.27, 0.85],
+    [0.14, 1],
+    [0.48, 0.75],
+    [1, 0],
+  ],
+  6,
+);
+const hoop = new T.TorusGeometry(1, 0.033, 8, 64);
+function shape(p, g, c, ...args) {
+  return part(p, g === "ring" ? hoop : jewel, material("light", c), ...args);
+}
+const boulder = (() => {
+  let g = new T.IcosahedronGeometry(1, 1),
+    v = g.attributes.position;
+  for (let i = 0; i < v.count; i++) {
+    let x = v.getX(i),
+      y = v.getY(i),
+      z = v.getZ(i),
+      r = 1 + 0.135 * sin(8 * x + 3 * y) * cos(z * 6);
+    v.setXYZ(i, x * r + 0.17 * y, Math.min(0.79, y * r), z * r);
+  }
+  g.computeVertexNormals();
+  return g;
+})();
+const mountain = grid(32, 14, (u, v) => {
+  let a = u * 2 * PI,
+    r =
+      (1 - v) *
+      (0.96 +
+        0.18 * cos(a * 7) +
+        0.16 * sin(a * 13 + v * 5) +
+        0.22 * sin(4 * a + v * 4));
+  return [
+    r * sin(a) + v * 0.23,
+    v + 0.045 * sin(v * PI) * sin(a * 5 + v * 8),
+    r * cos(a),
+  ];
+});
+const peaks = material("stone", 0x645871).clone();
+peaks.flatShading = true;
+peaks.vertexColors = true;
+let snow = [];
+for (let i = 0; i < mountain.attributes.position.count; i++) {
+  let v = mountain.attributes.position;
+  let t = clamp((v.getY(i) + 0.08 * sin(v.getX(i) * 27) - 0.68) * 12);
+  snow.push(1 + 4 * t, 1 + 5 * t, 1 + 4 * t);
+}
+mountain.setAttribute("color", new T.Float32BufferAttribute(snow, 3));
+const branchMap = paint(512, (ctx, n) => {
+  ctx.lineCap = "round";
+  for (let i = 0; i < 14; i++) {
+    let x = 256 + (art() - 0.5) * 411,
+      y = 50 + art() * 340;
+    stroke(ctx, "#483529", 7, 256, 510, x, y);
+    for (let j = 0; j < 48; j++) {
+      let t = j / 48,
+        a = 256 + (x - 256) * t,
+        b = 505 + (y - 505) * t;
+      for (let side of [-1, 1]) {
+        let len = (0.1 + sin(t * PI) * 0.9) * (18 + art() * 42);
+        stroke(
+          ctx,
+          "hsl(" +
+            (80 + art() * 40) +
+            " 38% " +
+            (22 + t * 36 + art() * 20) +
+            "%)",
+          4,
+          a,
+          b,
+          a + side * len,
+          b - len * 0.8 - 8,
+        );
+      }
+    }
+  }
+});
+const branches = (() => {
+  let pos = [],
+    uv = [],
+    idx = [],
+    colors = [];
+  for (let j = 0; j < 10; j++)
+    for (let i = 0; i < 8; i++) {
+      let a = (i * PI) / 4 + j * 2.38 + art() * 0.3,
+        h = 0.26 + j * 0.074 + art() * 0.06,
+        w = 0.27 - j * 0.019;
+      for (let k = 0; k < 3; k++)
+        for (let s of [-1, 1]) {
+          let r = k * 0.52 * w,
+            b = s * w * (k === 1 ? 0.65 : 0.39),
+            l = pos.length / 3;
+          pos.push(
+            r * sin(a) + b * cos(a),
+            h + 0.09 - k * 0.055 + (k === 1 ? 0.034 : 0),
+            r * cos(a) - b * sin(a),
+          );
+          uv.push((s + 1) / 2, k / 2);
+          let light = 0.35 + j * 0.06 + k * 0.12;
+          colors.push(light, light, light);
+          if (k && s === 1) idx.push(l - 3, l - 2, l, l - 3, l, l - 1);
+        }
+    }
+  let g = new T.BufferGeometry();
+  for (let [name, a, n] of [
+    ["position", pos, 3],
+    ["uv", uv, 2],
+    ["color", colors, 3],
+  ])
+    g.setAttribute(name, new T.Float32BufferAttribute(a, n));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+})();
+const foliage = [0x84b998, 0x729aa3, 0xb2be75].map(
+  (color) =>
+    new T.MeshStandardMaterial({
+      map: branchMap,
+      color,
+      alphaTest: 0.45,
+      side: T.DoubleSide,
+      vertexColors: true,
+      roughness: 1,
+    }),
+);
+const trunk = loft(
+  [
+    [-0.12, 0.08],
+    [0.025, 0.064],
+    [0.08, 0.045],
+    [0.41, 0.035],
+    [0.93, 0.009],
+  ],
+  10,
+);
+const flower = grid(20, 4, (u, v) => {
+  let a = u * PI * 2,
+    r = v * (0.65 + 0.32 * cos(5 * a));
+  return [r * sin(a), v * v * 0.58, r * cos(a)];
+});
+const stalk = loft(
+  [
+    [-1, 0.013],
+    [0, 0.009],
+  ],
+  4,
+);
+const petals = [0xffac1c, 0xffead1, 0xd589ff].map((c) => material("silk", c));
 const spawn = point(0, 29),
   sites = [
     point(range(-2, 2), 6),
@@ -212,13 +646,20 @@ function ground() {
   }
   g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   g.computeVertexNormals();
-  let mesh = new T.Mesh(
-    g,
-    new T.MeshStandardMaterial({ vertexColors: true, flatShading: true }),
-  );
+  let dirt = material("soil", 0xffffff).clone();
+  dirt.vertexColors = true;
+  let mesh = new T.Mesh(g, dirt);
   mesh.receiveShadow = true;
   scene.add(mesh);
-  shape(scene, "box", 0x279ea7, 0, -3.6, 0, 350, 0.5, 350);
+  let water = part(
+    scene,
+    new T.PlaneGeometry(350, 350),
+    material("steel", 0x418697),
+    0,
+    -3.35,
+    0,
+  );
+  water.rotation.x = -PI / 2;
 }
 ground();
 for (let i = 0; i < 135; i++) {
@@ -226,72 +667,30 @@ for (let i = 0; i < 135; i++) {
     r = range(64, 116),
     h = range(14, 39),
     w = range(9, 26);
-  let x = sin(a) * r,
-    z = cos(a) * r;
-  shape(terrain, "cone", 0x536182, x, h / 2 - 9, z, w, h, w, 0, a);
-  shape(
-    terrain,
-    "cone",
-    0xfff6eb,
-    x,
-    h * 0.88 - 9,
-    z,
-    w * 0.245,
-    h * 0.24,
-    w * 0.245,
-    0,
-    a,
-  );
+  part(terrain, mountain, peaks, sin(a) * r, -9, cos(a) * r, w, h, w, 0, a);
 }
-for (let i = 0; i < 40; i++) {
-  let a = range(0, 6.28),
-    y = range(21, 57);
-  for (let j = 0; j < 6; j++)
-    shape(
-      terrain,
-      "rock",
-      "#ffefd7",
-      100 * sin(a) + j * 3,
-      y + range(-1, 1),
-      100 * cos(a),
-      range(5, 14),
-      range(1, 4),
-      6,
-    );
-}
+// Preserve the legacy cloud draws so existing worlds retain their collision layout.
+for (let i = 0; i < 40 * (2 + 6 * 3); i++) random();
 const trees = [],
   obstacles = [];
 function pine(x, z, h) {
   trees.push(point(x, z));
   obstacles.push({ x, z, r: h * 0.044 + 0.32 });
   let y = height(x, z);
-  shape(
+  part(terrain, trunk, material("wood", 0x58372c), x, y, z, h);
+  part(
     terrain,
-    "rod",
-    0x693b24,
+    branches,
+    foliage[Math.floor(art() * 3)],
     x,
-    y + h * 0.23,
+    y,
     z,
-    h * 0.044,
-    h * 0.65,
-    h * 0.044,
+    h,
+    h,
+    h,
+    0,
+    art() * 6.28,
   );
-  for (let j = 0; j < 4; j++) {
-    let w = h * (0.24 - j * 0.035);
-    shape(
-      terrain,
-      "cone",
-      [0x144540, 0x1c634c, 0x328050, 0x669735][j],
-      x,
-      y + h * (0.41 + j * 0.16),
-      z,
-      w,
-      h * 0.49,
-      w,
-      0,
-      j,
-    );
-  }
 }
 for (let i = 0; i < 670; i++) {
   let x = range(-52, 52),
@@ -307,10 +706,10 @@ for (let i = 0; i < 670; i++) {
   if (random() < 0.72) pine(x, z, range(3, 10));
   else {
     obstacles.push({ x, z, r: 1.28 });
-    shape(
+    part(
       terrain,
-      "rock",
-      0x646072,
+      boulder,
+      material("stone", 0x807078),
       x,
       height(x, z) - 0.1,
       z,
@@ -333,276 +732,825 @@ for (let i = 0; i < 34000; i++) {
   if (y < -3) continue;
   if (p < 1.75) {
     if (random() < 0.09)
-      shape(terrain, "rock", 0x986746, x, y + 0.05, z, 0.12, 0.06, 0.08);
+      part(
+        terrain,
+        boulder,
+        material("stone", 0xac8264),
+        x,
+        y + 0.05,
+        z,
+        0.12,
+        0.06,
+        0.08,
+      );
     continue;
   }
   let h = range(0.16, 0.53),
-    col = new T.Color(random() < 0.5 ? 0x99bd36 : 0x5ea43b);
+    col = new T.Color(random() < 0.5 ? 0x99bd36 : 0x588a41);
   for (let j = -1; j <= 1; j++) {
     let u = range(-0.11, 0.11);
-    blades.push(
-      x - 0.076,
-      y,
-      z - u,
-      x + 0.076,
-      y,
-      z + u,
-      x + j * 0.19 + 0.09,
-      y + h * range(0.6, 1.2),
-      z + u,
-    );
-    tints.push(0.05, 0.17, 0.055, 0.05, 0.17, 0.055, col.r, col.g, col.b);
+    let tip = h * range(0.6, 1.2);
+    for (let k = 0; k < 2; k++) {
+      let ox = x + art() * 0.29,
+        oz = z + art() * 0.29,
+        base = height(ox, oz) - 0.03,
+        w = 0.014 + art() * 0.014;
+      let top = base + tip * (0.67 + art() * 0.42),
+        bend = j * 0.125 + 0.07;
+      blades.push(
+        ox - w,
+        base,
+        oz - u * 0.24,
+        ox + w,
+        base,
+        oz + u * 0.24,
+        ox + bend,
+        top,
+        oz + u,
+      );
+      tints.push(0.035, 0.092, 0.024, 0.043, 0.115, 0.03, col.r, col.g, col.b);
+    }
   }
   if (random() < 0.047) {
-    let c = sin(x * 1.5 + z) > 0.2 ? 0xffba16 : z % 3 > 1 ? 0xfffae1 : 0xb073ff;
-    for (let j = 0; j < 3; j++)
-      shape(
+    let petal = petals[sin(x * 1.5 + z) > 0.2 ? 0 : z % 3 > 1 ? 1 : 2];
+    for (let j = 0; j < 3; j++) {
+      let px = x + range(-0.26, 0.26),
+        py = y + h * 0.9 + random() * 0.14,
+        pz = z + random() * 0.25;
+      part(
         terrain,
-        "gem",
-        c,
-        x + range(-0.26, 0.26),
-        y + h * 0.9 + random() * 0.14,
-        z + random() * 0.25,
-        0.085,
-        0.12,
-        0.085,
-        0.5,
+        stalk,
+        material("wood", 0x547235),
+        px,
+        py,
+        pz,
+        1,
+        Math.max(0.09, py - height(px, pz) + 0.045),
+        1,
       );
+      part(
+        terrain,
+        flower,
+        petal,
+        px,
+        py,
+        pz,
+        0.095,
+        0.112,
+        0.095,
+        0.32,
+        art() * 6,
+      );
+    }
   }
 }
 let grassGeo = new T.BufferGeometry();
 grassGeo.setAttribute("position", new T.Float32BufferAttribute(blades, 3));
 grassGeo.setAttribute("color", new T.Float32BufferAttribute(tints, 3));
-scene.add(
-  new T.Mesh(
-    grassGeo,
-    new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
-  ),
+grassGeo.computeVertexNormals();
+// Upward tilted normals soften the lighting on thin, two-sided blades.
+const grassNormals = grassGeo.attributes.normal;
+for (let i = 0; i < grassNormals.count; i++)
+  grassNormals.setXYZ(
+    i,
+    grassNormals.getX(i) * 0.35,
+    0.88,
+    grassNormals.getZ(i) * 0.35,
+  );
+const meadow = new T.Mesh(
+  grassGeo,
+  new T.MeshStandardMaterial({
+    vertexColors: true,
+    side: T.DoubleSide,
+    roughness: 1,
+  }),
 );
+meadow.receiveShadow = true;
+scene.add(meadow);
 const gold = 0xe4a342,
-  stone = 0x494259,
   light = "#fff397";
+const brass = material("steel", 0xf6ad45),
+  iron = material("steel", 0x414054),
+  slate = material("wall", 0x80768a),
+  masonry = material("wall", 0xb9a597),
+  fire = material("light", 0xffab39);
+const moulding = loft(
+  [
+    [-0.5, 0],
+    [-0.5, 0.93],
+    [-0.32, 1],
+    [0, 0.96],
+    [0.26, 1],
+    [0.5, 0.92],
+    [0.5, 0],
+  ],
+  16,
+);
+const finial = loft(
+  [
+    [0, 0],
+    [0, 0.87],
+    [0.09, 1],
+    [0.31, 0.66],
+    [0.35, 0.73],
+    [0.46, 0.44],
+    [1, 0],
+  ],
+  12,
+);
+const stonework = slate.clone();
+stonework.map = textures.wall.clone();
+stonework.map.repeat.set(4, 4);
+stonework.bumpMap = stonework.map;
+const windowPane = loft(
+  [
+    [0, 0],
+    [0, 0.52, 0.13],
+    [0.69, 0.52, 0.13],
+    [0.86, 0.33, 0.12],
+    [1, 0],
+  ],
+  8,
+  0.4,
+);
 function tower(x, z, h, w) {
-  let y = height(x, z) - 1;
-  shape(terrain, "box", stone, x, y + h / 2, z, w, h, w);
-  for (let k of [0.12, 0.76, 1])
-    shape(terrain, "box", 0x847581, x, y + h * k, z, w * 1.18, 0.38, w * 1.18);
-  shape(
+  let y = height(x, z) - 2,
+    r = w * 0.61;
+  part(
     terrain,
-    "cone",
-    0x253056,
+    loft(
+      [
+        [0, 1.24],
+        [0.2, 1],
+        [0.86, 1],
+        [0.95, 1.12],
+        [1, 1.12],
+        [1, 0],
+      ],
+      16,
+    ),
+    stonework,
     x,
-    y + h + w * 0.95,
+    y,
     z,
-    w * 0.96,
-    w * 2,
-    w * 0.96,
+    r,
+    h,
+    r,
   );
-  shape(terrain, "rod", gold, x, y + h + w * 2, z, 0.06, 2, 0.06);
-  shape(
+  for (let t of [0.22, 0.51, 0.9, 0.97, 1])
+    part(
+      terrain,
+      moulding,
+      masonry,
+      x,
+      y + h * t,
+      z,
+      r * (t > 0.85 ? 1.21 : 1.08),
+      0.4,
+      r * (t > 0.85 ? 1.21 : 1.08),
+    );
+  for (let i = 0; i < 12; i++) {
+    let a = (i * PI) / 6,
+      dx = sin(a),
+      dz = cos(a);
+    part(
+      terrain,
+      moulding,
+      masonry,
+      x + r * dx,
+      y + h + 0.37,
+      z + r * dz,
+      0.5,
+      0.88,
+      0.44,
+      0,
+      a,
+    );
+    if (i % 2)
+      for (let j = 3; j < h - 1; j += 3) {
+        part(
+          terrain,
+          windowPane,
+          iron,
+          x + r * dx,
+          y + j,
+          z + r * dz,
+          0.67,
+          1.94,
+          0.75,
+          0,
+          a,
+        );
+        part(
+          terrain,
+          windowPane,
+          fire,
+          x + (r + 0.09) * dx,
+          y + j + 0.16,
+          z + (r + 0.09) * dz,
+          0.36,
+          1.45,
+          0.6,
+          0,
+          a,
+        );
+      }
+  }
+  part(
     terrain,
-    "box",
-    0xb5222d,
-    x + 0.72,
-    y + h + w * 2 + 0.6,
+    finial,
+    material("steel", 0x353451),
+    x,
+    y + h,
     z,
-    1.5,
-    0.75,
-    0.08,
+    r,
+    2.8 * r,
+    r,
   );
-  for (let k = 2; k < h; k += 3)
-    shape(terrain, "box", light, x, y + k, z + w * 0.51, w * 0.14, 1, 0.08);
+  for (let k = 0; k < 3; k++)
+    part(
+      terrain,
+      moulding,
+      brass,
+      x,
+      y + h + r * (0.23 + k * 0.36),
+      z,
+      r * (0.99 - k * 0.155),
+      0.1,
+      r * (0.99 - k * 0.155),
+    );
+  part(terrain, finial, brass, x, y + h + 2.52 * r, z, 0.23, 2, 0.23);
+  part(
+    terrain,
+    pennant,
+    material("crest", 0xf98e80),
+    x + 1,
+    y + h + 3 * r,
+    z,
+    2.2,
+    1.23,
+    1,
+  );
 }
+const pennant = grid(20, 10, (u, v) => [
+  u - 0.5,
+  v - 0.5 - (1 - v) * (0.35 - Math.abs(u - 0.5) * 0.65),
+  0.112 * sin(8 * u + v) + 0.06 * sin(18 * u - v),
+]);
 for (let j = -3; j <= 3; j++)
   tower(j * 4, -49 + Math.abs(j), 21 - Math.abs(j) * 4, 4);
-function banner(x, z) {
-  let y = height(x, z);
-  shape(terrain, "rod", 0x463033, x, y + 2, z, 0.074, 4.5, 0.074);
-  shape(terrain, "gem", gold, x, y + 4.4, z, 0.17, 0.36, 0.17);
-  shape(terrain, "box", gold, x, y + 3.93, z, 1.59, 0.08, 0.08);
-  shape(terrain, "box", 0xaf1728, x, y + 2.83, z, 1.25, 2.16, 0.08);
-  shape(terrain, "box", gold, x, y + 2.88, z + 0.05, 0.58, 0.58, 0.05, PI / 4);
-  shape(
+for (let x of [-3.6, 3.6]) {
+  let y = height(x, 18);
+  part(
     terrain,
-    "box",
-    0xb41a1a,
+    loft(
+      [
+        [-0.4, 0.17],
+        [0.12, 0.14],
+        [0.36, 0.079],
+        [3.86, 0.056],
+        [4.3, 0.088],
+      ],
+      12,
+    ),
+    iron,
     x,
-    y + 2.88,
-    z + 0.09,
-    0.36,
-    0.36,
-    0.05,
-    PI / 4,
+    y,
+    18,
   );
-  shape(terrain, "box", gold, x, y + 2.88, z + 0.11, 0.06, 1.46, 0.05);
+  part(terrain, finial, brass, x, y + 4.2, 18, 0.16, 0.58, 0.16);
+  part(terrain, moulding, brass, x, y + 4, 18, 0.07, 1.87, 0.07, PI / 2);
+  part(
+    terrain,
+    pennant,
+    material("crest", 0xffd8b8),
+    x,
+    y + 2.85,
+    18.285,
+    1.4,
+    2.24,
+    1,
+  );
 }
-for (let x of [-3.6, 3.6]) banner(x, 18);
-sites.forEach(({ x, z }, i) => {
-  let y = height(x, z);
-  for (let dir of [-1, 1]) {
-    obstacles.push({ x: x + dir * 2.6, z, r: 0.94 });
-    for (let j = 0; j < 6; j++)
-      shape(
-        terrain,
-        "box",
-        j % 2 ? stone : 0x72647a,
-        x + dir * 2.6,
-        y + j - 0.25,
-        z,
-        1,
-        0.97,
-        1,
-      );
-    for (let j of [0, 4.8])
-      shape(terrain, "box", gold, x + dir * 2.6, y + j, z, 1.32, 0.22, 1.3);
-    shape(terrain, "gem", light, x + dir * 2.6, y + 5.6, z, 0.25, 0.66, 0.25);
+function archStone(i) {
+  let path = new T.Shape();
+  function corner(t, offset) {
+    let a = t * 1.22;
+    return [-1.35 + (3.48 + offset) * cos(a), (3.48 + offset) * sin(a)];
   }
-  shape(terrain, "box", stone, x, y + 5, z, 6.55, 0.68, 1.32);
-  shape(terrain, "box", gold, x, y + 5.41, z, 6.85, 0.14, 1.36);
-  shape(terrain, "box", gold, x, y + 5, z, 1.32, 1.32, 1.46, PI / 4);
-  shape(terrain, "box", light, x, y + 5, z + 0.75, 0.65, 0.65, 0.08, PI / 4);
+  let a = i / 9 + 0.004,
+    b = (i + 1) / 9 - 0.004;
+  path.moveTo(...corner(a, 0));
+  path.lineTo(...corner(a, 0.79));
+  path.lineTo(...corner(b, 0.79));
+  path.lineTo(...corner(b, 0));
+  path.closePath();
+  return new T.ExtrudeGeometry(path, {
+    depth: 0.81,
+    bevelSegments: 2,
+    bevelThickness: 0.04,
+    bevelSize: 0.026,
+  });
+}
+const arch = Array.from({ length: 9 }, (_, i) => archStone(i));
+const column = loft(
+  [
+    [-1, 0.68],
+    [0.27, 0.68],
+    [0.44, 0.57],
+    [0.54, 0.59],
+    [0.68, 0.48],
+    [2.4, 0.43],
+    [2.58, 0.57],
+    [2.8, 0.66],
+    [2.98, 0.66],
+    [2.98, 0],
+  ],
+  12,
+  0.7,
+);
+sites.forEach(({ x, z }, i) => {
+  let y = height(x, z),
+    accent = material("light", [0xffac30, 0x6defff, 0xe289ff, 0xff3f30][i]);
+  for (let s of [-1, 1]) {
+    let px = x + s * 2.6;
+    obstacles.push({ x: px, z, r: 0.94 });
+    part(terrain, column, slate, px, y, z);
+    for (let k of [0.33, 0.63, 2.47, 2.86])
+      part(terrain, moulding, brass, px, y + k, z, 0.69, 0.115, 0.69);
+    for (let j of [-1, 1]) {
+      part(
+        terrain,
+        column,
+        masonry,
+        px + s * 0.38,
+        y,
+        z + j * 0.3,
+        0.48,
+        1.2,
+        0.5,
+      );
+      part(
+        terrain,
+        jewel,
+        accent,
+        px,
+        y + 1.57,
+        z + 0.46 * j,
+        0.09,
+        0.64,
+        0.09,
+      );
+    }
+    part(terrain, finial, iron, px + s * 0.33, y + 3.34, z, 0.48, 2.02, 0.48);
+    part(terrain, jewel, accent, px + s * 0.33, y + 5.43, z, 0.12, 0.34, 0.12);
+    arch.forEach((geo, k) =>
+      part(
+        terrain,
+        geo,
+        k % 2 ? masonry : slate,
+        x,
+        y + 2.96,
+        z - s * 0.405,
+        1,
+        1,
+        1,
+        0,
+        s === 1 ? 0 : PI,
+      ),
+    );
+    for (let j of [-1, 1]) {
+      let pts = Array.from({ length: 12 }, (_, k) => {
+        let t = k * 0.111;
+        return [s * (3.47 * cos(t) - 1.35), 3.47 * sin(t), 0];
+      });
+      part(terrain, pipe(pts, 0.074), brass, x, y + 2.96, z + j * 0.47);
+    }
+  }
+  part(terrain, jewel, iron, x, y + 6.52, z, 0.61, 1.05, 0.74);
+  for (let j of [-1, 1]) {
+    part(terrain, hoop, brass, x, y + 6.47, z + j * 0.66, 0.56);
+    part(terrain, jewel, accent, x, y + 6.47, z + j * 0.68, 0.22, 0.44, 0.15);
+  }
 });
 flush();
-const steel = 0x62778c,
-  dark = 0x202235,
-  red = 0xcf1f30;
-function knight(foe, boss = false) {
-  let m = group(),
-    body = group(m, 0, 0.83, 0),
-    legs = [];
-  let plate = foe ? 0x4a325d : steel,
-    trim = foe ? 0xab5976 : gold;
+function treasure(m) {
+  const lid = loft(
+    [
+      [-0.42, 0],
+      [-0.42, 0.67, 0.4],
+      [0.1, 0.67, 0.4],
+      [0.25, 0.66, 0.35],
+      [0.37, 0.64, 0.22],
+      [0.42, 0.62, 0.09],
+      [0.42, 0],
+    ],
+    24,
+    0.23,
+  );
+  part(m, lid, material("wood", 0x99512b), 0, 0.49);
   for (let s of [-1, 1]) {
-    let l = group(m, s * 0.18, 0.78, 0);
-    shape(l, "box", dark, 0, -0.34, 0, 0.255, 0.63, 0.31);
-    shape(l, "box", 0x372435, 0, -0.61, -0.04, 0.31, 0.32, 0.43);
-    shape(l, "box", trim, 0, -0.48, 0, 0.32, 0.07, 0.37);
-    legs.push(l);
-    shape(body, "rock", plate, s * 0.4, 0.56, 0, 0.29, 0.26, 0.32);
-    shape(body, "rock", trim, s * 0.42, 0.48, 0, 0.3, 0.18, 0.32);
-    shape(body, "box", dark, s * 0.48, 0.24, -0.04, 0.23, 0.48, 0.3, 0.16 * s);
-    shape(body, "box", plate, s * 0.51, 0.09, -0.12, 0.24, 0.27, 0.31);
-    if (foe)
-      shape(
-        body,
-        "cone",
-        boss ? gold : 0xf0c6a1,
-        s * 0.31,
-        1.27,
+    part(m, lid, brass, s * 0.48, 0.49, 0, 0.097, 1.07, 1.06);
+    for (let j of [-1, 1])
+      part(m, jewel, brass, s * 0.46, 0.28, j * 0.43, 0.06);
+  }
+  for (let y of [0.13, 0.52])
+    part(m, moulding, iron, 0, y, 0, 0.83, 0.08, 0.54);
+  part(m, jewel, brass, 0, 0.49, 0.46, 0.18, 0.26, 0.065);
+  part(m, jewel, fire, 0, 0.49, 0.54, 0.075, 0.1, 0.035);
+}
+const contactMap = paint(128, (c) => {
+  const g = c.createRadialGradient(64, 64, 0, 64, 64, 63);
+  g.addColorStop(0, "#180f20cc");
+  g.addColorStop(0.5, "#1b102360");
+  g.addColorStop(1, "#190d2200");
+  c.fillStyle = g;
+  c.fillRect(0, 0, 128, 128);
+});
+const contactMaterial = new T.MeshBasicMaterial({
+  map: contactMap,
+  transparent: true,
+  depthWrite: false,
+});
+const sphere = new T.SphereGeometry(1, 16, 10);
+const mail = material("steel", 0x292335),
+  leather = material("wood", 0x4b2630);
+const flame = material("silk", 0xce1632);
+function knight(foe, boss = false, site = 0) {
+  let m = group(),
+    body = group(m, 0, 0.86),
+    head = group(body, 0, 0.78),
+    legs = [],
+    arms = [];
+  const contact = part(
+    m,
+    cached("shadow", () => new T.PlaneGeometry(1.5, 1.23).rotateX(-PI / 2)),
+    contactMaterial,
+    0,
+    0.038,
+  );
+  contact.castShadow = false;
+  let plate = material(
+    "steel",
+    foe ? [0x583958, 0x27445c, 0x633475, 0x331e42][site] : 0x7692b4,
+  );
+  let trim = foe && !boss ? material("steel", 0xcd877c) : brass;
+  let glow = material("light", foe ? 0xff3c20 : 0x6afaff);
+  let silk = material("crest", foe ? (boss ? 0xff99ba : 0x8267a9) : 0xffb999);
+  let armPlate = loft([
+    [-0.16, 0],
+    [-0.16, 0.16, 0.18],
+    [-0.105, 0.235, 0.235],
+    [0.012, 0.224, 0.23],
+    [0.11, 0.166, 0.18],
+    [0.16, 0.07],
+    [0.16, 0],
+  ]);
+  for (let s of [-1, 1]) {
+    let thigh = group(m, s * 0.146, 0.85),
+      knee = group(thigh, 0, -0.404);
+    part(thigh, sphere, mail, 0, -0.17, 0, 0.128, 0.27, 0.14);
+    part(thigh, moulding, leather, 0, -0.26, 0, 0.141, 0.064, 0.148);
+    part(
+      knee,
+      loft([
+        [-0.36, 0.09, 0.105],
+        [-0.29, 0.087, 0.115],
+        [-0.12, 0.121, 0.133],
+        [0, 0.109, 0.12],
+      ]),
+      plate,
+    );
+    part(knee, sphere, trim, 0, -0.024, -0.09, 0.115, 0.113, 0.09);
+    part(knee, moulding, trim, 0, -0.274, 0, 0.106, 0.042, 0.132);
+    part(knee, sphere, leather, 0, -0.354, -0.067, 0.127, 0.095, 0.21);
+    part(knee, sphere, plate, 0, -0.368, -0.16, 0.132, 0.067, 0.144);
+    legs.push({ thigh, knee });
+    let arm = group(body, s * 0.346, 0.552),
+      elbow = group(arm, s * 0.09, -0.285);
+    part(arm, sphere, mail, s * 0.054, -0.15, 0, 0.11, 0.24, 0.128);
+    for (let j = 0; j < 3; j++) {
+      let scale = 1 - j * 0.088;
+      part(
+        arm,
+        armPlate,
+        plate,
+        s * (0.056 - j * 0.019),
+        j * 0.073,
         0,
-        0.126,
-        0.62,
-        0.126,
-        -s * 0.52,
+        scale,
+        scale,
+        scale,
+        s * 0.23,
+      );
+      part(
+        arm,
+        moulding,
+        trim,
+        s * (0.079 - j * 0.019),
+        j * 0.073 - 0.105,
+        0,
+        0.234 * scale,
+        0.031,
+        0.242 * scale,
+        s * 0.23,
+      );
+    }
+    for (let j of [-1, 1])
+      part(arm, jewel, trim, s * 0.067, 0.045, j * 0.23, 0.046, 0.069, 0.035);
+    if (foe)
+      part(
+        arm,
+        finial,
+        trim,
+        s * 0.155,
+        0.116,
+        0,
+        0.082,
+        boss ? 0.43 : 0.21,
+        0.082,
+        -s * 0.47,
+      );
+    part(
+      elbow,
+      loft([
+        [-0.285, 0.076],
+        [-0.19, 0.109],
+        [-0.04, 0.13],
+        [0, 0.085],
+      ]),
+      plate,
+    );
+    part(elbow, moulding, trim, 0, -0.206, 0, 0.114, 0.046, 0.114);
+    part(elbow, sphere, leather, 0, -0.31, 0, 0.101, 0.131, 0.107);
+    arms.push({ arm, elbow });
+  }
+  part(
+    body,
+    loft([
+      [-0.18, 0.35, 0.25],
+      [0, 0.31, 0.2],
+      [0.18, 0.246, 0.178],
+      [0.48, 0.37, 0.226],
+      [0.59, 0.355, 0.198],
+      [0.7, 0.17, 0.14],
+      [0.71, 0],
+    ]),
+    plate,
+  );
+  for (let j = 0; j < 3; j++)
+    part(
+      body,
+      moulding,
+      j === 1 ? leather : trim,
+      0,
+      0.024 + j * 0.05,
+      0,
+      0.313,
+      0.048,
+      0.219,
+    );
+  part(body, jewel, trim, 0, 0.4, -0.212, 0.108, 0.208, 0.045);
+  part(body, jewel, glow, 0, 0.42, -0.251, 0.036, 0.084, 0.018);
+  part(head, sphere, mail, 0, 0.167, 0, 0.221, 0.246, 0.226);
+  part(
+    head,
+    loft([
+      [0.2, 0.238, 0.245],
+      [0.265, 0.24, 0.248],
+      [0.364, 0.207, 0.219],
+      [0.428, 0.137, 0.153],
+      [0.465, 0],
+    ]),
+    plate,
+  );
+  part(
+    head,
+    loft(
+      [
+        [-0.042, 0.19, 0.2],
+        [0.012, 0.217, 0.235],
+        [0.129, 0.238, 0.253],
+        [0.146, 0.235, 0.254],
+      ],
+      20,
+      0.78,
+    ),
+    plate,
+  );
+  part(head, moulding, trim, 0, 0.225, 0, 0.251, 0.032, 0.257);
+  part(
+    head,
+    pipe(
+      [
+        [0, 0.151, -0.26],
+        [0, 0.35, -0.207],
+        [0, 0.46, 0],
+        [0, 0.35, 0.21],
+        [0, 0.136, 0.238],
+      ],
+      0.024,
+    ),
+    trim,
+  );
+  for (let s of [-1, 1]) {
+    part(
+      head,
+      sphere,
+      glow,
+      s * 0.098,
+      0.173,
+      -0.202,
+      0.084,
+      0.016,
+      0.025,
+      s * 0.18,
+    );
+    part(head, sphere, trim, s * 0.224, 0.157, 0, 0.035, 0.092, 0.092);
+    for (let j = 0; j < 3; j++)
+      part(
+        head,
+        sphere,
+        mail,
+        s * (0.045 + j * 0.04),
+        0.068,
+        -0.253 + j * 0.009,
+        0.009,
+        0.039,
+        0.011,
+      );
+    if (foe)
+      part(
+        head,
+        loft([
+          [0, 0.082],
+          [0.13, 0.067, 0.067, 0.024, s * 0.088],
+          [0.29, 0.045, 0.045, 0.09, s * 0.14],
+          [boss ? 0.61 : 0.42, 0, 0, 0.18, s * 0.105],
+        ]),
+        trim,
+        s * 0.18,
+        0.29,
       );
   }
-  shape(body, "box", dark, 0, 0.28, 0, 0.62, 0.71, 0.42);
-  shape(body, "rock", plate, 0, 0.43, -0.04, 0.45, 0.47, 0.36);
-  shape(body, "box", trim, 0, 0.035, 0, 0.74, 0.13, 0.54);
-  shape(body, "rod", plate, 0, 1, 0, 0.334, 0.53, 0.334);
-  shape(body, "rock", plate, 0, 1.21, 0, 0.36, 0.235, 0.36);
-  shape(body, "rod", trim, 0, 1.11, 0, 0.361, 0.055, 0.361);
-  shape(body, "box", dark, 0, 1, -0.305, 0.49, 0.14, 0.09);
-  shape(
-    body,
-    "box",
-    foe ? "#ff3145" : "#9efaff",
-    0,
-    1,
-    -0.36,
-    0.39,
-    0.044,
-    0.05,
-  );
-  shape(body, "box", trim, 0, 1.16, 0, 0.065, 0.53, 0.72);
-  shape(body, "rod", foe ? dark : red, 0, 0.74, 0, 0.395, 0.19, 0.39);
-  let cape = group(body, 0, 0.71, 0.28);
-  shape(cape, "box", foe ? 0x652653 : red, 0, -0.64, 0, 0.88, 1.32, 0.086);
-  shape(cape, "box", trim, 0, -1.23, 0.052, 0.88, 0.055, 0.03);
-  for (let s of [-1, 1]) {
-    shape(
-      cape,
-      "box",
-      foe ? dark : 0xa3192d,
-      s * 0.398,
-      -0.65,
-      0.04,
-      0.125,
-      1.34,
-      0.115,
-      s * 0.075,
-    );
-    shape(
-      cape,
-      "box",
-      gold,
-      s * 0.098,
-      -0.49,
-      0.055,
-      0.032,
-      0.32,
-      0.04,
-      s * -0.65,
-    );
-    shape(
-      cape,
-      "box",
-      gold,
-      s * 0.098,
-      -0.74,
-      0.055,
-      0.032,
-      0.32,
-      0.04,
-      s * 0.65,
-    );
-  }
-  shape(cape, "box", gold, 0, -0.61, 0.06, 0.043, 0.68, 0.04);
+  if (boss)
+    for (let j = -2; j <= 2; j++)
+      part(
+        head,
+        finial,
+        brass,
+        0.088 * j,
+        0.27,
+        -0.156,
+        0.069,
+        0.54 - 0.08 * Math.abs(j),
+        0.078,
+        -j * 0.16,
+      );
   if (!foe) {
-    shape(body, "rock", red, 0, 1.52, 0.13, 0.113, 0.16, 0.34);
-    shape(
-      body,
-      "box",
-      red,
-      0,
-      1.42,
-      0.445,
-      0.14,
-      0.22,
-      0.42,
-      -0.12,
-    ).rotation.x = 0.6;
-    shape(body, "box", red, -0.5, 0.72, 0.36, 0.86, 0.15, 0.09, 0.18);
+    part(head, moulding, trim, 0, 0.46, 0, 0.072, 0.09, 0.073);
+    for (let j = -2; j <= 2; j++)
+      part(
+        head,
+        pipe(
+          [
+            [0, 0.49, 0],
+            [0, 0.606, 0.082],
+            [j * 0.019, 0.578, 0.243],
+            [j * 0.023, 0.43, 0.35],
+            [j * 0.025, 0.23 + j * 0.04, 0.373],
+          ],
+          0.041,
+        ),
+        j % 2 ? flame : material("silk", 0x992338),
+      );
   }
-  let sword = group(body, 0.53, 0.1, -0.2);
-  shape(sword, "rod", 0x46283b, 0, 0.02, 0, 0.055, 0.55, 0.055);
-  shape(sword, "box", trim, 0, 0.31, 0, 0.56, 0.093, 0.14);
-  shape(sword, "box", foe ? 0xbb7198 : 0xcde7ef, 0, 0.94, 0, 0.17, 1.17, 0.083);
-  shape(sword, "cone", 0xf5faff, 0, 1.65, 0, 0.108, 0.27, 0.075);
-  shape(
+  for (let i = 0; i < 3; i++)
+    part(
+      body,
+      moulding,
+      foe ? mail : flame,
+      0,
+      0.682 + i * 0.052,
+      0,
+      0.337 - 0.018 * i,
+      0.104,
+      0.315 - 0.02 * i,
+      0.09 * sin(i),
+    );
+  const capeGeo = grid(28, 20, (u, v) => [
+    (u - 0.5) * (0.97 - v * 0.37),
+    -(1 - v) * (1.32 - 0.09 * cos(u * PI * 4)),
+    0.05 * cos(32 * u) + 0.1 * sin(u * PI),
+  ]);
+  const cape = part(body, capeGeo, silk, 0, 0.713, 0.207);
+  cape.rest = capeGeo.attributes.position.array.slice();
+  const sword = group(arms[1].elbow, 0, -0.31);
+  part(
     sword,
-    "box",
-    foe ? "#ff3f51" : "#90fffe",
-    0,
-    0.91,
-    0.046,
-    0.038,
-    1.15,
-    0.015,
+    loft([
+      [-0.22, 0.041],
+      [0.25, 0.042],
+    ]),
+    leather,
   );
-  shape(sword, "gem", foe ? "#ff3f51" : "#90fffe", 0, 0.32, 0, 0.102);
-  return Object.assign(m, { legs, body, cape, sword });
+  part(sword, jewel, trim, 0, -0.22, 0, 0.064, 0.098, 0.064);
+  part(
+    sword,
+    pipe(
+      [
+        [-0.272, 0.332, 0],
+        [-0.132, 0.235, 0],
+        [0, 0.221, 0],
+        [0.132, 0.235, 0],
+        [0.272, 0.332, 0],
+      ],
+      0.034,
+    ),
+    trim,
+  );
+  part(
+    sword,
+    loft(
+      [
+        [0.242, 0.07, 0.035],
+        [0.366, 0.115, 0.041],
+        [0.477, 0.082, 0.028],
+        [1.386, 0.053, 0.02],
+        [1.63, 0],
+      ],
+      4,
+    ),
+    material("steel", foe ? 0xb185ac : 0xe9f4ff),
+  );
+  for (let s of [-1, 1])
+    part(sword, jewel, glow, 0, 0.874, s * 0.035, 0.016, 0.504, 0.008);
+  part(sword, jewel, glow, 0, 0.236, 0, 0.077, 0.114, 0.066);
+  return Object.assign(m, {
+    contact,
+    body,
+    legs,
+    arms,
+    head,
+    cape,
+    sword,
+    pace: 0,
+    prevT: 0,
+  });
 }
 function pose(m, walk, hit, t) {
-  let swing = sin(t * 11) * walk;
-  m.legs[0].rotation.x = swing * 0.75;
-  m.legs[1].rotation.x = -swing * 0.75;
-  m.body.position.y = 0.84 + Math.abs(swing) * 0.08 + 0.024 * sin(3 * t);
-  m.cape.rotation.x = -0.24 - 0.32 * walk + 0.11 * sin(t * 4);
-  m.body.rotation.y = -hit * 1.5;
-  m.sword.rotation.set(-0.42 - hit * 1.35, 0, -0.63 - hit * 0.86);
+  let dt = clamp(t - m.prevT, 0, 0.1);
+  m.prevT = t;
+  m.pace += (walk - m.pace) * (1 - Math.exp(-dt * 15));
+  let { x, z } = m.position;
+  m.contact.quaternion
+    .copy(m.quaternion)
+    .invert()
+    .multiply(
+      new T.Quaternion().setFromUnitVectors(
+        vec(0, 1, 0),
+        vec(
+          height(x - 0.25, z) - height(x + 0.25, z),
+          0.5,
+          height(x, z - 0.25) - height(x, z + 0.25),
+        ).normalize(),
+      ),
+    );
+  let swing = sin(t * 11) * m.pace;
+  for (let i = 0; i < 2; i++) {
+    let leg = m.legs[i],
+      arm = m.arms[i],
+      step = i ? swing : -swing;
+    leg.thigh.rotation.x = 0.72 * step + 0.116 * m.pace;
+    leg.knee.rotation.x = -0.84 * Math.max(0, -step);
+    arm.arm.rotation.x = -step * 0.38 + (i ? hit * 0.92 : 0.09);
+    arm.arm.rotation.z = (i ? 1 : -1) * 0.127;
+    arm.elbow.rotation.x = 0.4 + (i ? hit * 0.61 : 0.1);
+  }
+  m.body.position.y = 0.85 + Math.abs(swing) * 0.064 + 0.014 * sin(t * 3);
+  m.body.rotation.y = -hit * 1.4 + swing * 0.1;
+  m.head.rotation.set(
+    0.036 * cos(3 * t),
+    hit * 0.52 + 0.077 * sin(t * 1.1),
+    0.03 * sin(t * 2),
+  );
+  m.sword.rotation.set(-0.73 - hit * 2.58, 0, -0.84 - hit * 0.71);
+  const attr = m.cape.geometry.attributes.position;
+  for (let i = 0; i < attr.count; i++) {
+    let x = m.cape.rest[i * 3],
+      y = m.cape.rest[i * 3 + 1],
+      z = m.cape.rest[i * 3 + 2],
+      v = -y / 1.36;
+    attr.setXYZ(
+      i,
+      x + 0.078 * v * sin(t * 3 + v * 4),
+      y + v * m.pace * 0.13,
+      z + v * (0.31 + 0.48 * m.pace + 0.097 * sin(v * 6 - t * 4 + x * 5)),
+    );
+  }
+  attr.needsUpdate = true;
+  m.cape.geometry.computeVertexNormals();
 }
-// Shared soft additive halo for magic and fire.
 const glowCanvas = document.createElement("canvas");
 glowCanvas.width = glowCanvas.height = 128;
 const brush = glowCanvas.getContext("2d"),
@@ -636,7 +1584,7 @@ const player = knight(false),
   chests = [],
   runes = [];
 function spawnGuard(x, z, i, boss = false) {
-  let m = knight(true, boss),
+  let m = knight(true, boss, i),
     max = boss ? 450 : 65 + i * 13;
   m.scale.setScalar(boss ? 1.72 : 1);
   m.position.set(x, height(x, z), z);
@@ -679,11 +1627,7 @@ for (let j = 0; j < roads.length; j++) {
     x = (a.x + b.x) * 0.5 + 2.25,
     z = (a.z + b.z) * 0.5,
     m = group(scene, x, height(x, z), z);
-  shape(m, "box", 0x814123, 0, 0.36, 0, 1.25, 0.83, 0.8);
-  for (let s of [-1, 1])
-    shape(m, "box", gold, s * 0.45, 0.37, 0, 0.1, 0.87, 0.86);
-  shape(m, "box", gold, 0, 0.49, 0, 1.31, 0.08, 0.88);
-  shape(m, "box", light, 0, 0.48, 0.45, 0.22, 0.25, 0.1);
+  treasure(m);
   aura(m, 1.55, 0xffb735, 0.62);
   m.visible = !S.loot.includes(j);
   chests.push({ x, z, m, j });
@@ -1381,7 +2325,7 @@ function frame(now) {
     persist();
     nextSave = now + 2000;
   }
-  renderer.render(scene, camera);
+  draw();
   dirty = false;
 }
 if (!S.hp) fallen();

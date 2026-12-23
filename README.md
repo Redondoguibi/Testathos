@@ -30,3 +30,11 @@ Edite `index.html`, `game.js` e `style.css`. Execute `python portable.py` para a
 Para verificar a campanha, execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Com Playwright para Python e Chromium em `/usr/bin/chromium`, rode `python tests/journey.py` em outro terminal. O teste usa o navegador para carregar a página e operar menus e avança a simulação em passos fixos durante a travessia e os combates.
 
 A geração conecta os pontos principais por seis trilhas e exclui árvores e rochas da faixa de passagem. A semente controla o relevo, os portais laterais e a distribuição da vegetação. As malhas repetidas são agrupadas por geometria e material com InstancedMesh.
+
+## Arte e verificação visual
+
+A iluminação do vale combina o sol baixo, luz de recorte, sombras filtradas e névoa. O renderizador usa texturas geradas em canvas, malhas de armadura articuladas e um passe de bloom em um quarto da largura e da altura da cena. O HUD permanece em HTML. A sequência aleatória usada para pintar materiais e gerar detalhes é independente da sequência do mapa.
+
+![Rei da Névoa na entrada da fortaleza](fortaleza.png)
+
+Com o mesmo servidor e dependências do teste de campanha, rode `python tests/visual.py /tmp/eldora` para capturar a entrada do vale, os três portais e a fortaleza na semente 245442. O teste verifica erros do WebGL e do navegador. Compare as imagens para inspecionar a luz, os materiais e a legibilidade dos personagens.
