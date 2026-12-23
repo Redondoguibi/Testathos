@@ -396,6 +396,7 @@ function createLandmarks() {
         const bud = group(root, 0, 1.24, -1.6);
         beam(jade, [0, -1, -1.6], [0, 1.5, -1.6], 0.21);
         bloom(0, 0, 0, 2, bud);
+        motions.push((on) => (bud.visible = !on));
         motions.push(() =>
           bud.scale.set(
             S.hour >= 19 || S.hour < 6 ? 1 : 0.24,
@@ -406,6 +407,17 @@ function createLandmarks() {
         break;
       }
       case 13:
+        {
+          const plant = group(root, 0, 0.18, 0.8);
+          beam(jade, [0, 0, 0], [0, 1.12, 0], 0.07, plant);
+          bloom(0, 1.1, 0, 1.23, plant);
+          let growth = S.voyages[3] > 1 ? 1 : 0;
+          motions.push((on) => {
+            plant.visible = on;
+            if (on)
+              plant.scale.setScalar((growth = Math.min(1, growth + 0.028)));
+          });
+        }
         for (const s of sides)
           for (let j = 0; j < 5; j++) {
             block(wood, 2 * s, 0.17, j - 2, 2.1, 0.47, 0.88);
@@ -510,10 +522,14 @@ function createLandmarks() {
             0.52 + 0.36 * j,
             1.4,
           );
-        ring(brass, 0, 3.7, -1.8, 0.85);
-        block(brass, 0, 1.81, -1.8, 0.32, 2.56, 0.26);
-        for (let j = 0; j < 2; j++)
-          block(brass, 0.39, 0.68 + j * 0.72, -1.8, 0.87, 0.33, 0.33);
+        {
+          const key = goldKey(root);
+          key.position.set(0, 1.65, -1.8);
+          motions.push((on) => {
+            key.visible = !on;
+            key.rotation.y = time;
+          });
+        }
         break;
       case 21:
         wheel(-2, 2, -2, 1.86, 1.5);

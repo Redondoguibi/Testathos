@@ -11,7 +11,7 @@ for font in (root / "vendor").glob("*.woff2"):
     url = "data:font/woff2;base64," + b64encode(font.read_bytes()).decode()
     css = css.replace("vendor/" + font.name, url)
 html = html.replace('<link rel="stylesheet" href="style.css" />', f"<style>{css}</style>")
-for name in ("vendor/three.min.js","soundscape.js","immersion.js", "effects.js","dungeons.js","landmarks.js","frontier.js","realms.js","atlas.js","tales.js", "menu.js"):
+for name in ("vendor/three.min.js","soundscape.js","immersion.js", "effects.js","dungeons.js","landmarks.js","frontier.js","realms.js","atlas.js","tales.js", "crossroads.js", "menu.js"):
     source = (root / name).read_text().replace("</script>", "<\\/script>")
     html = html.replace(f'<script src="{name}"></script>', f"<script>{source}</script>")
 for name in ("LICENSE", "cinzel.txt", "inter.txt"):

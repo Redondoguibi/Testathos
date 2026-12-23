@@ -466,7 +466,7 @@ function createPilgrimage() {
   part(tail, sphere, white, 0, 0.724, 0, 0.118, 0.179, 0.12);
   tail.rotation.x = 1.23;
   const spirit = aura(torso, 1.6, 0xffa82b);
-  const motes = Array.from({ length: 22 }, () => aura(group(), 0.46, 0x63ffe9));
+  const motes = Array.from({ length: 32 }, () => aura(group(), 0.46, 0x63ffe9));
   let gait = 0,
     lead = 0,
     updateRoute = 0,
@@ -474,7 +474,7 @@ function createPilgrimage() {
     dest = null;
   function guide() {
     if (!destination()) return notice("Todas as aventuras foram concluídas");
-    lead = 16;
+    lead = 35;
     updateRoute = 0;
     if (!S.bells.length)
       notice("Siga as luzes • Toque um sino para chamar a raposa");
@@ -504,7 +504,7 @@ function createPilgrimage() {
     btn.textContent = label + "  •  T";
     lead -= dt;
     updateRoute -= dt;
-    if (lead > 0 && updateRoute <= 0) {
+    if (updateRoute <= 0) {
       updateRoute = 0.34;
       dest = destination();
       route = dest ? trail(point(S.x, S.z), dest) : [];
@@ -513,7 +513,11 @@ function createPilgrimage() {
       travel = 0,
       cursor = 0;
     for (const m of motes) {
-      m.visible = lead > 0 && !!dest && !state.battle && cursor < route.length;
+      m.visible =
+        (lead > 0 || travel < 6) &&
+        !!dest &&
+        !state.battle &&
+        cursor < route.length;
       if (!m.visible) continue;
       let left = 0.67;
       while (cursor < route.length) {
@@ -542,7 +546,8 @@ function createPilgrimage() {
       const x = p.x - 1.42 * offset * cos(yaw),
         z = p.z - 1.42 * offset * sin(yaw);
       m.position.set(x, height(x, z) + 0.69 + 0.23 * sin(travel - time * 4), z);
-      m.material.opacity = clamp(lead) * (0.94 + 0.45 * sin(travel - time * 4));
+      m.material.opacity =
+        clamp(lead, 0.62, 1) * (0.94 + 0.45 * sin(travel - time * 4));
     }
     fox.visible = S.bells.length > 0;
     if (!fox.visible) return;
@@ -638,5 +643,5 @@ function createPilgrimage() {
       );
     } else guide();
   }
-  return { tick, interact, guide, fox };
+  return { tick, interact, guide, fox, route: () => route };
 }

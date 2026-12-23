@@ -42,6 +42,7 @@ function atlas() {
         (S.dungeons[i].reward ? "Relíquia obtida" : t.relic),
     );
   });
+  locals.places().forEach((p) => add(p, p.name, 3, p.info));
   tales.places().forEach((p) => add(p, p.name, 3, p.info));
   frontier.lands.forEach(({ i }) => {
     if (!finished(i + 5))
@@ -174,14 +175,11 @@ function atlas() {
       ctx.stroke();
     }
     ctx.restore();
-    ctx.strokeStyle = "#ffed9a";
-    ctx.setLineDash([3, 2]);
-    ctx.lineWidth = 2.2 / scale;
-    ctx.beginPath();
-    ctx.moveTo(S.x, S.z);
-    for (const p of trail(point(S.x, S.z), point(selected.x, selected.z)))
-      ctx.lineTo(p.x, p.z);
-    ctx.stroke();
+    drawRoute(
+      ctx,
+      trail(point(S.x, S.z), point(selected.x, selected.z)),
+      scale,
+    );
     ctx.restore();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -232,6 +230,24 @@ function atlas() {
       ctx.fill();
       ctx.stroke();
       if (p.k === 3) label("?", x, y, 10, "#fff");
+    }
+    if (zoom >= 2.4) {
+      const boxes = [screen(selected), screen(S)];
+      for (const p of visible()) {
+        const [lx, ly] = screen(p);
+        if (
+          lx < 60 ||
+          lx > w - 60 ||
+          ly < 30 ||
+          ly > h - 24 ||
+          boxes.some(
+            ([a, b]) => Math.abs(a - lx) < 135 && Math.abs(b - ly) < 40,
+          )
+        )
+          continue;
+        label(p.name, lx, ly - 16, 11, colors[p.k]);
+        boxes.push([lx, ly]);
+      }
     }
     const [x, y] = screen(selected),
       [u, v] = screen(S);

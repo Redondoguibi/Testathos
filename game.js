@@ -377,7 +377,9 @@ const combine = pass(`vec3 c=texture2D(src,v).rgb+texture2D(glow,v).rgb*.23;
 const quad = new T.Mesh(new T.PlaneGeometry(2, 2), extract);
 const heroDepth = { value: 0 };
 function draw() {
-  heroDepth.value = camera.position.distanceTo(player.position);
+  heroDepth.value = dungeon?.active()
+    ? 0
+    : camera.position.distanceTo(player.position);
   const { width: w, height: h } = renderer.domElement,
     bw = Math.ceil(w / 4),
     bh = Math.ceil(h / 4);
@@ -2352,21 +2354,43 @@ const circles = sites.map((p, i) => {
 let spellClock = 2.5;
 function volley(e, a) {
   spellClock = e.hp < e.max / 2 ? 2.45 : 3.5;
-  for (let offset of e.site === 7
-    ? [-0.86, -0.43, 0, 0.43, 0.86]
-    : e.site === 11
-      ? Array.from({ length: 12 }, (_, j) => (j * PI) / 6)
-      : [-0.43, 0, 0.43]) {
+  const pattern = e.expedition ? frontierVolley(e) : null;
+  for (let offset of pattern ||
+    (e.site === 7
+      ? [-0.86, -0.43, 0, 0.43, 0.86]
+      : e.site === 11
+        ? Array.from({ length: 12 }, (_, j) => (j * PI) / 6)
+        : [-0.43, 0, 0.43])) {
     let m = group();
-    shape(m, "gem", e.site === 7 ? "#72dfff" : "#ff8844", 0, 0, 0, 0.32);
-    aura(m, 2.6, e.site === 7 ? 0x59bfff : 0xff2618);
+    shape(
+      m,
+      "gem",
+      e.expedition
+        ? (reaches[e.i] || lastStar).tint
+        : e.site === 7
+          ? "#72dfff"
+          : "#ff8844",
+      0,
+      0,
+      0,
+      0.32,
+    );
+    aura(
+      m,
+      2.6,
+      e.expedition
+        ? (reaches[e.i] || lastStar).tint
+        : e.site === 7
+          ? 0x59bfff
+          : 0xff2618,
+    );
     spells.push({
       owner: e,
       m,
       x: e.x,
       z: e.z,
-      u: sin(a + offset) * 6,
-      v: cos(a + offset) * 6,
+      u: sin(a + offset) * (e.speed || 6),
+      v: cos(a + offset) * (e.speed || 6),
       life: 2.8,
     });
   }
@@ -2525,30 +2549,40 @@ function trackQuest(n) {
   notice(chapters[n].title + " • " + progress(n));
 }
 function journal() {
-  panel("Diário de aventuras", "Escolha uma missão para seguir pela bússola.", [
-    ["Atlas de Eldora", atlas],
-    ...chapters.map((c, n) => [
-      (finished(n) ? "✓ " : n === S.track ? "◆ " : "") +
-        c.title +
-        " • " +
-        progress(n),
-      () => {
-        panel(
-          c.title,
-          "<em>" + c.region + "</em><p>" + c.desc + "</p>" + progress(n),
-          [
-            ...(finished(n)
-              ? []
-              : [["Acompanhar missão", () => trackQuest(n)]]),
-            ["Voltar ao diário", journal],
-            ["Retomar jogo"],
-          ],
-        );
-      },
-    ]),
-    ["Masmorras", () => dungeon.journalPanel()],
-    ["Voltar ao jogo"],
-  ]);
+  panel(
+    "Diário de aventuras",
+    "A névoa cortou as estradas. Liberte as três fortalezas para reunir a coroa. Nas fronteiras, cada povo guarda uma estrela que enfraquece o Eclipse. Siga as seis até o Observatório.",
+    [
+      ["Atlas de Eldora", atlas],
+      ...chapters.map((c, n) => [
+        (finished(n) ? "✓ " : n === S.track ? "◆ " : "") +
+          c.title +
+          " • " +
+          progress(n),
+        () => {
+          panel(
+            c.title,
+            "<em>" +
+              c.region +
+              "</em><p>" +
+              c.desc +
+              "</p>" +
+              progress(n) +
+              missionNote(n),
+            [
+              ...(finished(n)
+                ? []
+                : [["Acompanhar missão", () => trackQuest(n)]]),
+              ["Voltar ao diário", journal],
+              ["Retomar jogo"],
+            ],
+          );
+        },
+      ]),
+      ["Masmorras", () => dungeon.journalPanel()],
+      ["Voltar ao jogo"],
+    ],
+  );
 }
 function campMenu(travel = -1) {
   if (
@@ -2602,11 +2636,16 @@ function completeSite(i) {
   soundtrack?.chime();
   persist();
   if (i % 4 !== 3) {
+    if (S.track === Math.floor(i / 4) && !S.pin && !dungeon.selected()) {
+      pilgrimage.guide();
+      notice(siteNames[i] + " ✓  →  " + placeTitle(objective()));
+    }
     advance();
     return;
   }
   const n = Math.floor(i / 4),
     c = chapters[n];
+  cinema.queue(sites[i], c.title, c.end, n + 6);
   followNext();
   const ending = [0, 1, 2].every(finished);
   panel(
@@ -2935,11 +2974,12 @@ function fallen() {
 }
 function action(k) {
   if (dialog.open) return;
+  if (cinema.playing) return cinema.stop();
   if (dungeon?.active()) return dungeon.actionKey(k);
   if (k === "escape") return menu();
   if (k === "g") return pilgrimage.guide();
   if (k === "t") {
-    const extra = tales.offer();
+    const extra = locals.offer() || tales.offer();
     if (extra && !atmosphere.state.battle) return extra[1]();
     if (!voyages.interact() && !dungeon.interact()) pilgrimage.interact();
     return;
@@ -3167,6 +3207,7 @@ function update(dt) {
   voyages.tick(dt);
   refreshLandmarks();
   tales.tick(dt);
+  locals.tick(dt);
   if (S.pin && dist(S.pin, S) < 2.2) {
     S.pin = null;
     persist();
@@ -3264,7 +3305,7 @@ function update(dt) {
   pilgrimage.tick(dt, state);
   dungeon.surfaceHint();
   voyages.prompt(!!nearest);
-  const offer = tales.offer();
+  const offer = locals.offer() || tales.offer();
   if (offer && !nearest) {
     $("#interact").hidden = false;
     $("#interact").textContent = offer[0] + " • T";
@@ -3314,7 +3355,9 @@ function drawMap(canvas, full = false) {
   ctx.scale(s, s);
   if (!full) ctx.translate(-S.x, -S.z);
   ctx.drawImage(mapLayer, -125, -200, 250, 400);
+  drawRoute(ctx, pilgrimage.route(), s);
   voyages.map(ctx, icon, full);
+  for (const p of locals.places()) icon(p, "#94ffdc", 1.45, PI / 4);
   ctx.strokeStyle = "#23162a";
   ctx.lineWidth = 0.45;
   function icon(p, c, size, rot) {
@@ -3402,6 +3445,22 @@ function hud() {
   let dest = destination();
   $("#quest div").innerHTML = "<em>◆</em> " + chapters[S.track].title;
   $("#goal").textContent = progress(S.track);
+  if (!interiorInfo && dest) {
+    const named = S.pin?.name || dungeon.selected()?.name;
+    $("#quest div").textContent =
+      "◆ " + (named || placeTitle(dest) || chapters[S.track].title);
+    if (S.track === 11 && !named && dest !== frontier.pole) {
+      const land = frontier.lands.find((l) => l.stops.includes(dest));
+      if (land) $("#goal").textContent = voyages.hint(land.i);
+    }
+    if (named) $("#goal").textContent = "Rota marcada • M para alterar";
+    else if (S.track < 3 && seals(S.track) < 3)
+      $("#goal").textContent = [
+        "Vença a guarda",
+        "Fique 8 s na luz e vença a guarda",
+        "2 pulsos (Q) e vença a guarda",
+      ][S.track];
+  }
   if (interiorInfo) {
     $("#quest div").textContent = interiorInfo.title;
     $("#goal").textContent = interiorInfo.progress;
@@ -3443,6 +3502,10 @@ function frame(now) {
   let dt = clamp((now - last) / 1000, 0, 0.08);
   last = now;
   if (dialog.open && !dirty) return;
+  if (cinema.tick(dt)) {
+    draw();
+    return;
+  }
   update(dt);
   if (now >= nextUI || dirty) {
     hud();
@@ -3464,6 +3527,7 @@ const effects = createEffects(),
 dungeon = createDungeons();
 const voyages = createVoyages(),
   tales = createTales();
+const locals = createLocals();
 const refreshLandmarks = createLandmarks();
 $("#hud").classList.toggle("minimal", !!profile.minimal);
 if (window.eldoraContext) wake();

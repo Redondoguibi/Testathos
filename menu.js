@@ -5,7 +5,7 @@ const chapters = [
     region: "Vale de Eldora",
     boss: "Rei da Névoa",
     goal: "Recupere os selos",
-    desc: "Derrote os guardiões nos três portais do vale para romper a barreira da fortaleza.",
+    desc: "O Rei da Névoa trancou a estrada das caravanas. Derrote os guardiões nos três portais do vale para romper a barreira da fortaleza.",
     end: "Os sinos voltam a tocar no vale. A névoa já não guarda os portões de Eldora.",
   },
   {
@@ -13,7 +13,7 @@ const chapters = [
     region: "Serra de Nival",
     boss: "Rainha da Geada",
     goal: "Acenda os faróis",
-    desc: "Siga para oeste. Fique dentro de cada círculo azul por oito segundos e elimine as sentinelas para acender o farol.",
+    desc: "Sem as caravanas, a serra ficou sem óleo para os faróis. Sua presença pode reacendê-los. Siga para oeste. Fique dentro de cada círculo azul por oito segundos e elimine as sentinelas para acender o farol.",
     end: "Três fachos de luz atravessam a nevasca. Os viajantes voltaram a encontrar o caminho da serra.",
   },
   {
@@ -21,7 +21,7 @@ const chapters = [
     region: "Terras de Brasa",
     boss: "Senhor das Cinzas",
     goal: "Destrua as forjas",
-    desc: "A leste, use duas vezes o pulso arcano (Q) a menos de 6 m de cada forja. Evite os círculos de fogo e derrote a guarda.",
+    desc: "A fumaça das forjas alimenta a névoa e apaga os faróis. A leste, use duas vezes o pulso arcano (Q) a menos de 6 m de cada forja. Evite os círculos de fogo e derrote a guarda.",
     end: "As forjas se calam. Pela primeira vez em cem anos, a montanha adormece.",
   },
   {

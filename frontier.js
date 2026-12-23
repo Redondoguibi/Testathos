@@ -474,6 +474,7 @@ function createVoyages() {
         -a,
       );
     }
+    bossCrest(m, i, theme.tint);
     guards.push({
       expedition: true,
       i,
@@ -587,6 +588,8 @@ function createVoyages() {
           ? "Escolha a bênção"
           : "Vença o Arauto";
     const stage = S.voyages[i];
+    if (i === 3 && stage === 0 && S.hour >= 6 && S.hour < 19)
+      return "Descanse até as 19h na fogueira";
     if (i === 0 && stage === 2)
       return "Silêncio • " + Math.floor(silence * 25) + "%";
     if (i === 4 && stage === 2 && S.duel) return "Vença o Corsário";
@@ -602,11 +605,13 @@ function createVoyages() {
       p = goal(i);
     effects.scatter(p, 30, 1, t.tint);
     soundtrack?.chime();
+    S.pin = null;
     S.track = i + 5;
     dungeon.clearTarget();
     const stage = ++S.voyages[i];
     if (i === 1) S.race = stage === 1 ? 9 : 0;
     if (stage === 4) {
+      cinema.queue(p, t.title, t.end, i);
       S.pots += 2;
       S.hp = maxHP();
       S.mp = 100;
@@ -621,7 +626,10 @@ function createVoyages() {
           chapters[next].region,
         [["Seguir a trilha", () => trackQuest(next)], ["Explorar"]],
       );
-    } else notice(t.region + " • " + hint(i));
+    } else {
+      pilgrimage.guide();
+      notice(threads[i][stage] + " • " + hint(i));
+    }
     persist();
   }
   function won(e) {
@@ -650,6 +658,12 @@ function createVoyages() {
     S.hp = maxHP();
     followNext();
     soundtrack?.chime();
+    cinema.queue(
+      pole,
+      "A sétima estrela",
+      "As seis luzes se unem. A última estrela deixa o céu e passa a acompanhar seus passos.",
+      9,
+    );
     effects.scatter(pole, 85, 2, lastStar.tint);
     panel(
       "Um céu inteiro",

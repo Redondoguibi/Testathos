@@ -109,7 +109,7 @@ function createDungeons() {
     part(m, box, material("stone", 0x1d2028), 0, 1.23, -0.23, 1.95, 2.35, 0.12);
     part(m, hoop, material("light", theme.accent), 0, 1.48, 0.12, 0.68);
     aura(m, 3, theme.accent, 1.4);
-    const entry = { ...q, n, m };
+    const entry = { ...q, n, m, name: theme.name };
     realmFacade(entry, theme);
     if (theme.castle) {
       obstacles.push(
@@ -368,6 +368,14 @@ function createDungeons() {
         const m = block(metal, 0, 2.2, zz, 3.8, 4.4, 0.56);
         for (let i = -1; i <= 1; i++)
           part(m, cube, lightMat, i * 0.29, 0, 0.55, 0.04, 0.85, 0.08);
+        const back = group(world, 0, 0.12, zz);
+        for (const x of [-1, 1]) {
+          const ring = shape(back, "ring", 0x21ffdc, x * 1.45, 0, 0, 0.42);
+          ring.rotation.x = PI / 2;
+          shape(back, "gem", 0x21ffdc, x * 1.45, 0.68, 0, 0.14, 0.46, 0.14);
+        }
+        back.visible = false;
+        m.backMarker = back;
         doors.push(m);
         barrier(0, zz, 3.8, 0.56, r);
         for (const side of [-1, 1]) {
@@ -534,7 +542,12 @@ function createDungeons() {
         Number.isFinite(old.z) &&
         themes[n].nodes.some((a) => a.id === old.room);
       S.dungeonPosition = resume
-        ? { n, x: clamp(old.x, -7.25, 7.25), z: clamp(old.z, -6.25, 6.25) }
+        ? {
+            n,
+            back: old.back,
+            x: clamp(old.x, -7.25, 7.25),
+            z: clamp(old.z, -6.25, 6.25),
+          }
         : { n, x: 0, z: 3.7 };
       interior.world.add(player);
       yaw = 0;
@@ -567,7 +580,7 @@ function createDungeons() {
       old?.n === n &&
       Number.isFinite(old.x) &&
       Number.isFinite(old.z)
-        ? { n, x: clamp(old.x, -7, 7), z: clamp(old.z, -48, 6) }
+        ? { n, back: old.back, x: clamp(old.x, -7, 7), z: clamp(old.z, -48, 6) }
         : { n, x: 0, z: 4.6 };
     if (blocked(pos().x, pos().z) || roomAt(pos().z) > rec.runes)
       Object.assign(pos(), { x: 0, z: rooms[Math.min(3, rec.runes)] + 4.4 });
@@ -622,7 +635,7 @@ function createDungeons() {
           if (current().reward || !isClear(3) || current().runes !== 3) return;
           effects.scatter(interior.chestPoint, 65, 1, 0xffce58);
           current().reward = true;
-          S.pots += 2;
+
           if (interior.n === 1) S.hp = Math.min(maxHP(), S.hp + 20);
           sync();
           persist();
@@ -632,7 +645,7 @@ function createDungeons() {
             themes[interior.n].relic +
               "<p>" +
               themes[interior.n].reward +
-              " • +2 poções</p>",
+              "</p>",
             [["Continuar"], ["Voltar à superfície", () => returnSurface()]],
           );
         },
@@ -730,7 +743,7 @@ function createDungeons() {
           S.mp = Math.min(100, S.mp + 12);
           sound(380, 0.3, 780);
           if (isClear(e.room)) {
-            S.pots++;
+            if (S.hp < maxHP() * 0.4 && !S.pots && !e.boss) S.pots = 1;
             sync();
             notice(
               interior.room
@@ -774,7 +787,7 @@ function createDungeons() {
         themes[interior.n].name,
         '<canvas width="460" height="490"></canvas><p>Ouro • Você　S • Saída　B • Chefe<br>K • Chave　A • Selo　' +
           (themes[interior.n].castle ? "V • Prisão　T • Torre" : "") +
-          "<br>Verde • Concluída　E • Esconderijo</p>" +
+          "<br>Turquesa • Retorno　Verde • Concluída　E • Esconderijo</p>" +
           interior.hint(),
         [["Voltar"]],
       );
@@ -858,6 +871,12 @@ function createDungeons() {
     interior.tick?.(dt);
     if (dialog.open) return;
     const r = activeRoom();
+    if (!interior.room) {
+      if (roomAt(oldZ) !== r) p.back = Math.min(roomAt(oldZ), r);
+      interior.doors.forEach((door, j) => {
+        door.backMarker.visible = j === p.back && !door.visible;
+      });
+    }
     if (r !== interior.lastRoom) {
       interior.lastRoom = r;
       notice(themes[interior.n].rooms[r]);
@@ -913,7 +932,32 @@ function createDungeons() {
                 "Maré crescente",
                 "Vapor de cobre",
               ][interior.n - 3] + " • saia da luz";
-            if (interior.n === 7) {
+            if (interior.n === 3) {
+              centers = [
+                point(e.x, e.z),
+                ...[-1, 1].map((k) => point(e.x + 3 * k, e.z + 1)),
+              ];
+              radius = 2.35;
+              warning = "Esporos • recue para longe da Matriarca";
+            } else if (interior.n === 4) {
+              centers = [-6, -3, 0, 3, 6].map((z) => point(p.x, z));
+              radius = 1.8;
+              warning = "Corredor de vento • saia para os lados";
+            } else if (interior.n === 5) {
+              centers = [point(p.x, p.z), point(-p.x, -p.z), point(0, 0)];
+              radius = 1.85;
+              warning = "Reflexos • evite o centro e sua imagem";
+            } else if (interior.n === 6) {
+              centers = [-4, -2, 0, 2, 4].map((k) => point(p.x + k, p.z + k));
+              radius = 1.56;
+              warning = "Teia diagonal • corte caminho pela lateral";
+            } else if (interior.n === 8) {
+              centers = Array.from({ length: 5 }, (_, k) =>
+                point(e.x + ((p.x - e.x) * k) / 4, e.z + ((p.z - e.z) * k) / 4),
+              );
+              radius = 1.65;
+              warning = "Perfuração • saia da linha da broca";
+            } else if (interior.n === 7) {
               centers = [-4, 0, 4].map((x) => point(x, p.z));
               radius = 2.1;
             }
@@ -932,7 +976,12 @@ function createDungeons() {
             interior.hazards.push({
               ...c,
               r: radius,
-              life: n === 2 ? 1.18 : 1.02,
+              life:
+                interior.n === 8
+                  ? 0.75 + centers.indexOf(c) * 0.19
+                  : n === 2
+                    ? 1.18
+                    : 1.02,
               m,
               owner: e,
             });
@@ -1051,7 +1100,12 @@ function createDungeons() {
       ctx.fillStyle = r <= current().runes ? "#384353" : "#202635";
       ctx.fillRect(-8, rooms[r] - 6.7, 16, 13.4);
       if (r < 3) {
-        ctx.fillStyle = r < current().runes ? "#83e6aa" : "#fb7a6e";
+        ctx.fillStyle =
+          r === pos().back
+            ? "#21ffdc"
+            : r < current().runes
+              ? "#83e6aa"
+              : "#fb7a6e";
         ctx.fillRect(-2, gateZ[r] - 0.35, 4, 0.7);
       }
     }

@@ -125,7 +125,7 @@ O salvamento automático depende do armazenamento local do navegador. Mudar de n
 
 ## Desenvolvimento
 
-Edite `landmarks.js`, `atlas.js`, `tales.js`, `realms.js`, `frontier.js`, `index.html`, `menu.js`, `game.js`, `dungeons.js`, `effects.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
+Edite `crossroads.js`, `landmarks.js`, `atlas.js`, `tales.js`, `realms.js`, `frontier.js`, `index.html`, `menu.js`, `game.js`, `dungeons.js`, `effects.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
 
 Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal, com Playwright para Python e Chromium em `/usr/bin/chromium`, use os comandos abaixo.
 

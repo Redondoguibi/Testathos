@@ -393,6 +393,25 @@ function createLabyrinth(n, t, save) {
   part(altar, column, stone, 0, 0, 0, 0.9, 0.38, 0.9);
   const gem = shape(altar, "gem", t.accent, 0, 1.63, 0, 0.38, 0.68, 0.38);
   aura(altar, 2.5, t.accent, 1.5);
+  const keyModel = goldKey(altar);
+  keyModel.position.y = 1.8;
+  const back = group(world);
+  for (const side of [-1, 1]) {
+    shape(
+      back,
+      "gem",
+      0x21ffdc,
+      side * 0.34,
+      0,
+      0,
+      0.113,
+      0.58,
+      0.13,
+      -side * 0.84,
+    );
+    shape(back, "gem", 0x21ffdc, side * 1.5, 0.65, 0, 0.1, 0.88, 0.1);
+  }
+  aura(back, 2, 0x21ffdc);
   const pool = [false, false, false, true].map((boss, j) => {
     const m = knight(true, boss, (n + j) % 4);
     world.add(m);
@@ -400,6 +419,7 @@ function createLabyrinth(n, t, save) {
     const ring = shape(m, "ring", 0xff4132, 0, 0.12, 0, 1);
     ring.rotation.x = PI / 2;
     if (boss) {
+      bossCrest(m, n, t.accent);
       aura(m, 4, t.accent, 1.35);
       for (let k = 0; k < 8; k++)
         shape(
@@ -501,6 +521,15 @@ function createLabyrinth(n, t, save) {
     if (!save.visited.includes(p.id)) save.visited.push(p.id);
     const pos = S.dungeonPosition;
     pos.room = p.id;
+    if (!restore) pos.back = from < 0 ? -1 : (from + 2) % 4;
+    back.visible = !!p.links[pos.back];
+    if (back.visible) {
+      const [, x, z] = passages[pos.back];
+      back.position.set(x * 0.83, 1, z * 0.83);
+      back.rotation.y = x ? PI / 2 : 0;
+    }
+    keyModel.visible = id === "K";
+    gem.visible = !keyModel.visible;
     if (!restore) {
       pos.x = from < 0 ? 0 : -passages[from][1] * 0.61;
       pos.z = from < 0 ? 1.9 : -passages[from][2] * 0.61;
@@ -742,7 +771,10 @@ function createLabyrinth(n, t, save) {
       S.hp = maxHP();
       S.mp = 100;
     }
-    if (id === "E") S.pots += 4;
+    if (id === "E") {
+      S.hp = Math.min(maxHP(), S.hp + 35);
+      S.mp = 100;
+    }
     if (id === "T") save.visited = t.nodes.map((p) => p.id);
     effects.scatter(altar.position, 28, 1, t.accent);
     sync();
@@ -751,7 +783,8 @@ function createLabyrinth(n, t, save) {
     notice(
       {
         H: "Vida e energia restauradas",
-        E: "+4 poções",
+        E: "Suprimentos • até 35 de vida e energia cheia",
+        K: "Chave recolhida • " + hint(),
         T: "Planta revelada",
         O: "K guarda a chave • A guarda o selo",
         F: "+2 de espada",
@@ -788,12 +821,12 @@ function createLabyrinth(n, t, save) {
         () => {
           if (save.reward) return;
           save.reward = true;
-          S.pots += 2;
+
           if (t.castle) S.hp += 12;
           sync();
           persist();
           soundtrack?.chime();
-          panel(t.relic, t.reward + " • +2 poções", [
+          panel(t.relic, t.reward, [
             ["Continuar"],
             ["Voltar à superfície", () => dungeon.returnSurface()],
           ]);
@@ -806,13 +839,17 @@ function createLabyrinth(n, t, save) {
       if (!clear()) return ["Passagem selada", () => notice(hint())];
       if (next.id === "B" && locks().length)
         return ["Faltam " + locks().join(" • "), () => notice(hint())];
-      return [next.name, () => load(next.id, j)];
+      return [
+        (j === pos.back ? "↩ Voltar • " : "") + next.name,
+        () => load(next.id, j),
+      ];
     }
   }
   function tick(dt) {
     const p = S.dungeonPosition;
     lantern.position.set(p.x, 3, p.z + 0.7);
-    gem.rotation.y = time * 1.8;
+    gem.rotation.y = keyModel.rotation.y = time * 1.8;
+    back.position.y = 1.1 + 0.15 * sin(time * 3);
     if (pads[0].visible) {
       const pad = pads.findIndex((m) => dist(p, m.position) < 1.3);
       if (pad >= 0 && pad !== lastPad) {
@@ -872,6 +909,15 @@ function createLabyrinth(n, t, save) {
           c.lineTo(q.x * s, q.y * s);
           c.stroke();
         }
+    const prev = room().links[S.dungeonPosition.back];
+    if (prev) {
+      c.strokeStyle = "#21ffdc";
+      c.lineWidth = s * 0.14;
+      c.beginPath();
+      c.moveTo(room().x * s, room().y * s);
+      c.lineTo(prev.x * s, prev.y * s);
+      c.stroke();
+    }
     for (const p of t.nodes) {
       c.fillStyle =
         p === room()

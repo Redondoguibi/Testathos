@@ -1021,3 +1021,27 @@ dialog article > canvas:not(#chart) {
   max-width: 100%;
   margin: auto;
 }
+
+#map {width:194px;height:194px;right:14px}
+#region {top:232px}
+#options {top:262px}
+@media(max-width:800px),(max-height:540px),(pointer:coarse){
+  #map {width:182px;height:182px;scale:.68;top:15px;right:10px;transform-origin:top right}
+  #region {top:143px}
+  #options {top:164px}
+  #quest {max-width:55vw}
+}
+@media(max-height:440px) and (orientation:landscape){
+  #map {scale:.57;top:10px}
+  #region {top:117px}
+  #options {top:137px}
+}
+#film {
+  position:fixed;inset:0;width:100%;height:100%;border:0;border-radius:0;
+  background:linear-gradient(#070b14 7%, transparent 7.1% 56%, #070b14ec 87%);
+  color:#fff3da;font:clamp(14px,2vw,20px) Inter,sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:0 10vw 6vh;gap:1vh;z-index:90;text-shadow:0 2px 5px #000
+}
+#film strong {font:clamp(19px,3vw,32px) Cinzel,serif;color:#ffda91}
+#film small {position:absolute;right:3vw;bottom:2vh}

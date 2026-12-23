@@ -1030,6 +1030,30 @@ dialog article > canvas:not(#chart) {
   max-width: 100%;
   margin: auto;
 }
+
+#map {width:194px;height:194px;right:14px}
+#region {top:232px}
+#options {top:262px}
+@media(max-width:800px),(max-height:540px),(pointer:coarse){
+  #map {width:182px;height:182px;scale:.68;top:15px;right:10px;transform-origin:top right}
+  #region {top:143px}
+  #options {top:164px}
+  #quest {max-width:55vw}
+}
+@media(max-height:440px) and (orientation:landscape){
+  #map {scale:.57;top:10px}
+  #region {top:117px}
+  #options {top:137px}
+}
+#film {
+  position:fixed;inset:0;width:100%;height:100%;border:0;border-radius:0;
+  background:linear-gradient(#070b14 7%, transparent 7.1% 56%, #070b14ec 87%);
+  color:#fff3da;font:clamp(14px,2vw,20px) Inter,sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:0 10vw 6vh;gap:1vh;z-index:90;text-shadow:0 2px 5px #000
+}
+#film strong {font:clamp(19px,3vw,32px) Cinzel,serif;color:#ffda91}
+#film small {position:absolute;right:3vw;bottom:2vh}
 </style>
   <body>
     <main id="home">
@@ -1074,7 +1098,7 @@ dialog article > canvas:not(#chart) {
         <b>▼</b>
       </div>
       <button id="map" title="Mapa (M)">
-        <canvas width="340" height="340"></canvas><b>N</b>
+        <canvas width="480" height="480"></canvas><b>N</b>
       </button>
       <div id="region">Vale de Eldora</div>
       <div id="hours"></div>
@@ -1888,7 +1912,7 @@ function createPilgrimage() {
   part(tail, sphere, white, 0, 0.724, 0, 0.118, 0.179, 0.12);
   tail.rotation.x = 1.23;
   const spirit = aura(torso, 1.6, 0xffa82b);
-  const motes = Array.from({ length: 22 }, () => aura(group(), 0.46, 0x63ffe9));
+  const motes = Array.from({ length: 32 }, () => aura(group(), 0.46, 0x63ffe9));
   let gait = 0,
     lead = 0,
     updateRoute = 0,
@@ -1896,7 +1920,7 @@ function createPilgrimage() {
     dest = null;
   function guide() {
     if (!destination()) return notice("Todas as aventuras foram concluídas");
-    lead = 16;
+    lead = 35;
     updateRoute = 0;
     if (!S.bells.length)
       notice("Siga as luzes • Toque um sino para chamar a raposa");
@@ -1926,7 +1950,7 @@ function createPilgrimage() {
     btn.textContent = label + "  •  T";
     lead -= dt;
     updateRoute -= dt;
-    if (lead > 0 && updateRoute <= 0) {
+    if (updateRoute <= 0) {
       updateRoute = 0.34;
       dest = destination();
       route = dest ? trail(point(S.x, S.z), dest) : [];
@@ -1935,7 +1959,11 @@ function createPilgrimage() {
       travel = 0,
       cursor = 0;
     for (const m of motes) {
-      m.visible = lead > 0 && !!dest && !state.battle && cursor < route.length;
+      m.visible =
+        (lead > 0 || travel < 6) &&
+        !!dest &&
+        !state.battle &&
+        cursor < route.length;
       if (!m.visible) continue;
       let left = 0.67;
       while (cursor < route.length) {
@@ -1964,7 +1992,8 @@ function createPilgrimage() {
       const x = p.x - 1.42 * offset * cos(yaw),
         z = p.z - 1.42 * offset * sin(yaw);
       m.position.set(x, height(x, z) + 0.69 + 0.23 * sin(travel - time * 4), z);
-      m.material.opacity = clamp(lead) * (0.94 + 0.45 * sin(travel - time * 4));
+      m.material.opacity =
+        clamp(lead, 0.62, 1) * (0.94 + 0.45 * sin(travel - time * 4));
     }
     fox.visible = S.bells.length > 0;
     if (!fox.visible) return;
@@ -2060,7 +2089,7 @@ function createPilgrimage() {
       );
     } else guide();
   }
-  return { tick, interact, guide, fox };
+  return { tick, interact, guide, fox, route: () => route };
 }
 </script>
     <script>"use strict";
@@ -2584,7 +2613,7 @@ function createDungeons() {
     part(m, box, material("stone", 0x1d2028), 0, 1.23, -0.23, 1.95, 2.35, 0.12);
     part(m, hoop, material("light", theme.accent), 0, 1.48, 0.12, 0.68);
     aura(m, 3, theme.accent, 1.4);
-    const entry = { ...q, n, m };
+    const entry = { ...q, n, m, name: theme.name };
     realmFacade(entry, theme);
     if (theme.castle) {
       obstacles.push(
@@ -2843,6 +2872,14 @@ function createDungeons() {
         const m = block(metal, 0, 2.2, zz, 3.8, 4.4, 0.56);
         for (let i = -1; i <= 1; i++)
           part(m, cube, lightMat, i * 0.29, 0, 0.55, 0.04, 0.85, 0.08);
+        const back = group(world, 0, 0.12, zz);
+        for (const x of [-1, 1]) {
+          const ring = shape(back, "ring", 0x21ffdc, x * 1.45, 0, 0, 0.42);
+          ring.rotation.x = PI / 2;
+          shape(back, "gem", 0x21ffdc, x * 1.45, 0.68, 0, 0.14, 0.46, 0.14);
+        }
+        back.visible = false;
+        m.backMarker = back;
         doors.push(m);
         barrier(0, zz, 3.8, 0.56, r);
         for (const side of [-1, 1]) {
@@ -3009,7 +3046,12 @@ function createDungeons() {
         Number.isFinite(old.z) &&
         themes[n].nodes.some((a) => a.id === old.room);
       S.dungeonPosition = resume
-        ? { n, x: clamp(old.x, -7.25, 7.25), z: clamp(old.z, -6.25, 6.25) }
+        ? {
+            n,
+            back: old.back,
+            x: clamp(old.x, -7.25, 7.25),
+            z: clamp(old.z, -6.25, 6.25),
+          }
         : { n, x: 0, z: 3.7 };
       interior.world.add(player);
       yaw = 0;
@@ -3042,7 +3084,7 @@ function createDungeons() {
       old?.n === n &&
       Number.isFinite(old.x) &&
       Number.isFinite(old.z)
-        ? { n, x: clamp(old.x, -7, 7), z: clamp(old.z, -48, 6) }
+        ? { n, back: old.back, x: clamp(old.x, -7, 7), z: clamp(old.z, -48, 6) }
         : { n, x: 0, z: 4.6 };
     if (blocked(pos().x, pos().z) || roomAt(pos().z) > rec.runes)
       Object.assign(pos(), { x: 0, z: rooms[Math.min(3, rec.runes)] + 4.4 });
@@ -3097,7 +3139,7 @@ function createDungeons() {
           if (current().reward || !isClear(3) || current().runes !== 3) return;
           effects.scatter(interior.chestPoint, 65, 1, 0xffce58);
           current().reward = true;
-          S.pots += 2;
+
           if (interior.n === 1) S.hp = Math.min(maxHP(), S.hp + 20);
           sync();
           persist();
@@ -3107,7 +3149,7 @@ function createDungeons() {
             themes[interior.n].relic +
               "<p>" +
               themes[interior.n].reward +
-              " • +2 poções</p>",
+              "</p>",
             [["Continuar"], ["Voltar à superfície", () => returnSurface()]],
           );
         },
@@ -3205,7 +3247,7 @@ function createDungeons() {
           S.mp = Math.min(100, S.mp + 12);
           sound(380, 0.3, 780);
           if (isClear(e.room)) {
-            S.pots++;
+            if (S.hp < maxHP() * 0.4 && !S.pots && !e.boss) S.pots = 1;
             sync();
             notice(
               interior.room
@@ -3249,7 +3291,7 @@ function createDungeons() {
         themes[interior.n].name,
         '<canvas width="460" height="490"></canvas><p>Ouro • Você　S • Saída　B • Chefe<br>K • Chave　A • Selo　' +
           (themes[interior.n].castle ? "V • Prisão　T • Torre" : "") +
-          "<br>Verde • Concluída　E • Esconderijo</p>" +
+          "<br>Turquesa • Retorno　Verde • Concluída　E • Esconderijo</p>" +
           interior.hint(),
         [["Voltar"]],
       );
@@ -3333,6 +3375,12 @@ function createDungeons() {
     interior.tick?.(dt);
     if (dialog.open) return;
     const r = activeRoom();
+    if (!interior.room) {
+      if (roomAt(oldZ) !== r) p.back = Math.min(roomAt(oldZ), r);
+      interior.doors.forEach((door, j) => {
+        door.backMarker.visible = j === p.back && !door.visible;
+      });
+    }
     if (r !== interior.lastRoom) {
       interior.lastRoom = r;
       notice(themes[interior.n].rooms[r]);
@@ -3388,7 +3436,32 @@ function createDungeons() {
                 "Maré crescente",
                 "Vapor de cobre",
               ][interior.n - 3] + " • saia da luz";
-            if (interior.n === 7) {
+            if (interior.n === 3) {
+              centers = [
+                point(e.x, e.z),
+                ...[-1, 1].map((k) => point(e.x + 3 * k, e.z + 1)),
+              ];
+              radius = 2.35;
+              warning = "Esporos • recue para longe da Matriarca";
+            } else if (interior.n === 4) {
+              centers = [-6, -3, 0, 3, 6].map((z) => point(p.x, z));
+              radius = 1.8;
+              warning = "Corredor de vento • saia para os lados";
+            } else if (interior.n === 5) {
+              centers = [point(p.x, p.z), point(-p.x, -p.z), point(0, 0)];
+              radius = 1.85;
+              warning = "Reflexos • evite o centro e sua imagem";
+            } else if (interior.n === 6) {
+              centers = [-4, -2, 0, 2, 4].map((k) => point(p.x + k, p.z + k));
+              radius = 1.56;
+              warning = "Teia diagonal • corte caminho pela lateral";
+            } else if (interior.n === 8) {
+              centers = Array.from({ length: 5 }, (_, k) =>
+                point(e.x + ((p.x - e.x) * k) / 4, e.z + ((p.z - e.z) * k) / 4),
+              );
+              radius = 1.65;
+              warning = "Perfuração • saia da linha da broca";
+            } else if (interior.n === 7) {
               centers = [-4, 0, 4].map((x) => point(x, p.z));
               radius = 2.1;
             }
@@ -3407,7 +3480,12 @@ function createDungeons() {
             interior.hazards.push({
               ...c,
               r: radius,
-              life: n === 2 ? 1.18 : 1.02,
+              life:
+                interior.n === 8
+                  ? 0.75 + centers.indexOf(c) * 0.19
+                  : n === 2
+                    ? 1.18
+                    : 1.02,
               m,
               owner: e,
             });
@@ -3526,7 +3604,12 @@ function createDungeons() {
       ctx.fillStyle = r <= current().runes ? "#384353" : "#202635";
       ctx.fillRect(-8, rooms[r] - 6.7, 16, 13.4);
       if (r < 3) {
-        ctx.fillStyle = r < current().runes ? "#83e6aa" : "#fb7a6e";
+        ctx.fillStyle =
+          r === pos().back
+            ? "#21ffdc"
+            : r < current().runes
+              ? "#83e6aa"
+              : "#fb7a6e";
         ctx.fillRect(-2, gateZ[r] - 0.35, 4, 0.7);
       }
     }
@@ -4029,6 +4112,7 @@ function createLandmarks() {
         const bud = group(root, 0, 1.24, -1.6);
         beam(jade, [0, -1, -1.6], [0, 1.5, -1.6], 0.21);
         bloom(0, 0, 0, 2, bud);
+        motions.push((on) => (bud.visible = !on));
         motions.push(() =>
           bud.scale.set(
             S.hour >= 19 || S.hour < 6 ? 1 : 0.24,
@@ -4039,6 +4123,17 @@ function createLandmarks() {
         break;
       }
       case 13:
+        {
+          const plant = group(root, 0, 0.18, 0.8);
+          beam(jade, [0, 0, 0], [0, 1.12, 0], 0.07, plant);
+          bloom(0, 1.1, 0, 1.23, plant);
+          let growth = S.voyages[3] > 1 ? 1 : 0;
+          motions.push((on) => {
+            plant.visible = on;
+            if (on)
+              plant.scale.setScalar((growth = Math.min(1, growth + 0.028)));
+          });
+        }
         for (const s of sides)
           for (let j = 0; j < 5; j++) {
             block(wood, 2 * s, 0.17, j - 2, 2.1, 0.47, 0.88);
@@ -4143,10 +4238,14 @@ function createLandmarks() {
             0.52 + 0.36 * j,
             1.4,
           );
-        ring(brass, 0, 3.7, -1.8, 0.85);
-        block(brass, 0, 1.81, -1.8, 0.32, 2.56, 0.26);
-        for (let j = 0; j < 2; j++)
-          block(brass, 0.39, 0.68 + j * 0.72, -1.8, 0.87, 0.33, 0.33);
+        {
+          const key = goldKey(root);
+          key.position.set(0, 1.65, -1.8);
+          motions.push((on) => {
+            key.visible = !on;
+            key.rotation.y = time;
+          });
+        }
         break;
       case 21:
         wheel(-2, 2, -2, 1.86, 1.5);
@@ -4857,6 +4956,7 @@ function createVoyages() {
         -a,
       );
     }
+    bossCrest(m, i, theme.tint);
     guards.push({
       expedition: true,
       i,
@@ -4970,6 +5070,8 @@ function createVoyages() {
           ? "Escolha a bênção"
           : "Vença o Arauto";
     const stage = S.voyages[i];
+    if (i === 3 && stage === 0 && S.hour >= 6 && S.hour < 19)
+      return "Descanse até as 19h na fogueira";
     if (i === 0 && stage === 2)
       return "Silêncio • " + Math.floor(silence * 25) + "%";
     if (i === 4 && stage === 2 && S.duel) return "Vença o Corsário";
@@ -4985,11 +5087,13 @@ function createVoyages() {
       p = goal(i);
     effects.scatter(p, 30, 1, t.tint);
     soundtrack?.chime();
+    S.pin = null;
     S.track = i + 5;
     dungeon.clearTarget();
     const stage = ++S.voyages[i];
     if (i === 1) S.race = stage === 1 ? 9 : 0;
     if (stage === 4) {
+      cinema.queue(p, t.title, t.end, i);
       S.pots += 2;
       S.hp = maxHP();
       S.mp = 100;
@@ -5004,7 +5108,10 @@ function createVoyages() {
           chapters[next].region,
         [["Seguir a trilha", () => trackQuest(next)], ["Explorar"]],
       );
-    } else notice(t.region + " • " + hint(i));
+    } else {
+      pilgrimage.guide();
+      notice(threads[i][stage] + " • " + hint(i));
+    }
     persist();
   }
   function won(e) {
@@ -5033,6 +5140,12 @@ function createVoyages() {
     S.hp = maxHP();
     followNext();
     soundtrack?.chime();
+    cinema.queue(
+      pole,
+      "A sétima estrela",
+      "As seis luzes se unem. A última estrela deixa o céu e passa a acompanhar seus passos.",
+      9,
+    );
     effects.scatter(pole, 85, 2, lastStar.tint);
     panel(
       "Um céu inteiro",
@@ -5648,6 +5761,25 @@ function createLabyrinth(n, t, save) {
   part(altar, column, stone, 0, 0, 0, 0.9, 0.38, 0.9);
   const gem = shape(altar, "gem", t.accent, 0, 1.63, 0, 0.38, 0.68, 0.38);
   aura(altar, 2.5, t.accent, 1.5);
+  const keyModel = goldKey(altar);
+  keyModel.position.y = 1.8;
+  const back = group(world);
+  for (const side of [-1, 1]) {
+    shape(
+      back,
+      "gem",
+      0x21ffdc,
+      side * 0.34,
+      0,
+      0,
+      0.113,
+      0.58,
+      0.13,
+      -side * 0.84,
+    );
+    shape(back, "gem", 0x21ffdc, side * 1.5, 0.65, 0, 0.1, 0.88, 0.1);
+  }
+  aura(back, 2, 0x21ffdc);
   const pool = [false, false, false, true].map((boss, j) => {
     const m = knight(true, boss, (n + j) % 4);
     world.add(m);
@@ -5655,6 +5787,7 @@ function createLabyrinth(n, t, save) {
     const ring = shape(m, "ring", 0xff4132, 0, 0.12, 0, 1);
     ring.rotation.x = PI / 2;
     if (boss) {
+      bossCrest(m, n, t.accent);
       aura(m, 4, t.accent, 1.35);
       for (let k = 0; k < 8; k++)
         shape(
@@ -5756,6 +5889,15 @@ function createLabyrinth(n, t, save) {
     if (!save.visited.includes(p.id)) save.visited.push(p.id);
     const pos = S.dungeonPosition;
     pos.room = p.id;
+    if (!restore) pos.back = from < 0 ? -1 : (from + 2) % 4;
+    back.visible = !!p.links[pos.back];
+    if (back.visible) {
+      const [, x, z] = passages[pos.back];
+      back.position.set(x * 0.83, 1, z * 0.83);
+      back.rotation.y = x ? PI / 2 : 0;
+    }
+    keyModel.visible = id === "K";
+    gem.visible = !keyModel.visible;
     if (!restore) {
       pos.x = from < 0 ? 0 : -passages[from][1] * 0.61;
       pos.z = from < 0 ? 1.9 : -passages[from][2] * 0.61;
@@ -5997,7 +6139,10 @@ function createLabyrinth(n, t, save) {
       S.hp = maxHP();
       S.mp = 100;
     }
-    if (id === "E") S.pots += 4;
+    if (id === "E") {
+      S.hp = Math.min(maxHP(), S.hp + 35);
+      S.mp = 100;
+    }
     if (id === "T") save.visited = t.nodes.map((p) => p.id);
     effects.scatter(altar.position, 28, 1, t.accent);
     sync();
@@ -6006,7 +6151,8 @@ function createLabyrinth(n, t, save) {
     notice(
       {
         H: "Vida e energia restauradas",
-        E: "+4 poções",
+        E: "Suprimentos • até 35 de vida e energia cheia",
+        K: "Chave recolhida • " + hint(),
         T: "Planta revelada",
         O: "K guarda a chave • A guarda o selo",
         F: "+2 de espada",
@@ -6043,12 +6189,12 @@ function createLabyrinth(n, t, save) {
         () => {
           if (save.reward) return;
           save.reward = true;
-          S.pots += 2;
+
           if (t.castle) S.hp += 12;
           sync();
           persist();
           soundtrack?.chime();
-          panel(t.relic, t.reward + " • +2 poções", [
+          panel(t.relic, t.reward, [
             ["Continuar"],
             ["Voltar à superfície", () => dungeon.returnSurface()],
           ]);
@@ -6061,13 +6207,17 @@ function createLabyrinth(n, t, save) {
       if (!clear()) return ["Passagem selada", () => notice(hint())];
       if (next.id === "B" && locks().length)
         return ["Faltam " + locks().join(" • "), () => notice(hint())];
-      return [next.name, () => load(next.id, j)];
+      return [
+        (j === pos.back ? "↩ Voltar • " : "") + next.name,
+        () => load(next.id, j),
+      ];
     }
   }
   function tick(dt) {
     const p = S.dungeonPosition;
     lantern.position.set(p.x, 3, p.z + 0.7);
-    gem.rotation.y = time * 1.8;
+    gem.rotation.y = keyModel.rotation.y = time * 1.8;
+    back.position.y = 1.1 + 0.15 * sin(time * 3);
     if (pads[0].visible) {
       const pad = pads.findIndex((m) => dist(p, m.position) < 1.3);
       if (pad >= 0 && pad !== lastPad) {
@@ -6127,6 +6277,15 @@ function createLabyrinth(n, t, save) {
           c.lineTo(q.x * s, q.y * s);
           c.stroke();
         }
+    const prev = room().links[S.dungeonPosition.back];
+    if (prev) {
+      c.strokeStyle = "#21ffdc";
+      c.lineWidth = s * 0.14;
+      c.beginPath();
+      c.moveTo(room().x * s, room().y * s);
+      c.lineTo(prev.x * s, prev.y * s);
+      c.stroke();
+    }
     for (const p of t.nodes) {
       c.fillStyle =
         p === room()
@@ -6203,6 +6362,7 @@ function atlas() {
         (S.dungeons[i].reward ? "Relíquia obtida" : t.relic),
     );
   });
+  locals.places().forEach((p) => add(p, p.name, 3, p.info));
   tales.places().forEach((p) => add(p, p.name, 3, p.info));
   frontier.lands.forEach(({ i }) => {
     if (!finished(i + 5))
@@ -6335,14 +6495,11 @@ function atlas() {
       ctx.stroke();
     }
     ctx.restore();
-    ctx.strokeStyle = "#ffed9a";
-    ctx.setLineDash([3, 2]);
-    ctx.lineWidth = 2.2 / scale;
-    ctx.beginPath();
-    ctx.moveTo(S.x, S.z);
-    for (const p of trail(point(S.x, S.z), point(selected.x, selected.z)))
-      ctx.lineTo(p.x, p.z);
-    ctx.stroke();
+    drawRoute(
+      ctx,
+      trail(point(S.x, S.z), point(selected.x, selected.z)),
+      scale,
+    );
     ctx.restore();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -6393,6 +6550,24 @@ function atlas() {
       ctx.fill();
       ctx.stroke();
       if (p.k === 3) label("?", x, y, 10, "#fff");
+    }
+    if (zoom >= 2.4) {
+      const boxes = [screen(selected), screen(S)];
+      for (const p of visible()) {
+        const [lx, ly] = screen(p);
+        if (
+          lx < 60 ||
+          lx > w - 60 ||
+          ly < 30 ||
+          ly > h - 24 ||
+          boxes.some(
+            ([a, b]) => Math.abs(a - lx) < 135 && Math.abs(b - ly) < 40,
+          )
+        )
+          continue;
+        label(p.name, lx, ly - 16, 11, colors[p.k]);
+        boxes.push([lx, ly]);
+      }
     }
     const [x, y] = screen(selected),
       [u, v] = screen(S);
@@ -6999,13 +7174,618 @@ function createTales() {
 }
 </script>
     <script>"use strict";
+const threads = [
+  [
+    "Os esporos perderam a luz da árvore-mãe",
+    "O espírito procura o ninho",
+    "O Ceifador caça pelo som",
+    "A passagem está livre",
+  ],
+  [
+    "A carta traz o rumo da frota",
+    "O selo dura nove segundos",
+    "O Lanceiro confiscou o óleo",
+    "O farol já tem combustível",
+  ],
+  [
+    "A luneta perdeu o reflexo da lua",
+    "O enigma indica o astro",
+    "O reflexo precisa apontar ao norte",
+    "A lente está alinhada",
+  ],
+  [
+    "Só o luar abre o botão",
+    "A semente precisa de terra",
+    "O Jardineiro quer arrancar o broto",
+    "Os canteiros voltaram à vida",
+  ],
+  [
+    "A frota espera água para partir",
+    "A água chegou à cisterna",
+    "Os feridos precisam de duas poções",
+    "O cais está livre",
+  ],
+  [
+    "A chave dá partida no dínamo",
+    "A chave exige duas cargas",
+    "O motor despertou o Colosso",
+    "As engrenagens estão soltas",
+  ],
+];
+function missionNote(n) {
+  if (finished(n)) return "";
+  if (n >= 5 && n <= 10) {
+    const i = n - 5,
+      j = S.voyages[i];
+    return (
+      "<p>" +
+      threads[i][j] +
+      ".</p>" +
+      stopNames[i]
+        .map((s, k) => (k < j ? "✓ " : k === j ? "◆ " : "· ") + s)
+        .join("<br>")
+    );
+  }
+  if (n < 3)
+    return (
+      "<p>" +
+      siteNames
+        .slice(n * 4, n * 4 + 4)
+        .map(
+          (s, k) =>
+            (cleared(n * 4 + k)
+              ? "✓ "
+              : k === 3 && seals(n) < 3
+                ? "🔒 "
+                : "◆ ") + s,
+        )
+        .join("<br>") +
+      "</p>"
+    );
+  return "";
+}
+function placeTitle(p) {
+  if (!p) return null;
+  for (const l of frontier.lands) {
+    const j = l.stops.indexOf(p);
+    if (j >= 0) return stopNames[l.i][j];
+  }
+  return (
+    siteNames[sites.indexOf(p)] ||
+    (p === mira ? "Mira" : p === frontier.pole ? "Observatório do Norte" : null)
+  );
+}
+
+function drawRoute(ctx, route, scale) {
+  if (!route.length) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(S.x, S.z);
+  for (const p of route) ctx.lineTo(p.x, p.z);
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.lineWidth = 6 / scale;
+  ctx.strokeStyle = "#102337";
+  ctx.stroke();
+  ctx.lineWidth = 3 / scale;
+  ctx.strokeStyle = "#ffe778";
+  ctx.stroke();
+  ctx.setLineDash([2 / scale, 11 / scale]);
+  ctx.lineDashOffset = (-time * 12) / scale;
+  ctx.strokeStyle = "#fff";
+  ctx.stroke();
+  ctx.restore();
+}
+
+function goldKey(parent) {
+  const m = group(parent),
+    box = cached("keyBar", () => new T.BoxGeometry());
+  part(m, hoop, brass, 0, 0.5, 0, 0.28);
+  part(m, box, brass, 0, -0.18, 0, 0.13, 0.94, 0.14);
+  for (const y of [-0.58, -0.33])
+    part(m, box, brass, 0.15, y, 0, 0.31, 0.11, 0.14);
+  shape(m, "gem", 0xffdf72, 0, 0.5, 0, 0.113, 0.15, 0.11);
+  return m;
+}
+
+// Each shot holds simulation time, including combat cooldowns and delivery timers.
+const cinema = {
+  queue(p, title, line, i) {
+    if (profile.calm) return;
+    this.shot = { p, title, line, i, t: 0 };
+  },
+  stop() {
+    if (this.lights) this.lights.visible = false;
+    this.shot = null;
+    this.playing = false;
+    this.bar?.remove();
+    $("#hud").style.visibility = "";
+    held.clear();
+    stickX = stickY = 0;
+    attackPointers.clear();
+  },
+  tick(dt) {
+    const q = this.shot;
+    if (!q || dialog.open || dungeon.active()) return false;
+    if (!this.playing) {
+      this.playing = true;
+      if (!this.lights) {
+        this.lights = group();
+        for (let j = 0; j < 30; j++)
+          shape(this.lights, "gem", 0xffe181, 0, 0, 0, 0.045, 0.11, 0.045);
+      }
+      this.lights.visible = true;
+      this.lights.position.set(q.p.x, height(q.p.x, q.p.z), q.p.z);
+      this.bar = document.createElement("button");
+      this.bar.id = "film";
+      this.bar.onclick = () => this.stop();
+      this.bar.innerHTML =
+        "<strong>" + q.title + "</strong>" + q.line + "<small>Pular ›</small>";
+      document.body.append(this.bar);
+      $("#hud").style.visibility = "hidden";
+      soundtrack?.chime();
+      refreshLandmarks();
+    }
+    q.t += dt;
+    if (q.t > 5.6) {
+      this.stop();
+      return false;
+    }
+    const { p, i } = q,
+      u = q.t / 5.6,
+      k = u * u * (3 - 2 * u);
+    const [radius, alt, focus, sweep] = [
+      [9, 6, 3, 1.5],
+      [14, 10, 5, -1],
+      [12, 9, 4, 1.9],
+      [7, 4, 2, -1.6],
+      [15, 12, 6, 1],
+      [12, 13, 2, -2],
+      [13, 8, 4, 1.2],
+      [14, 10, 5, -1.2],
+      [15, 9, 5, 1.4],
+      [14, 11, 5, 2],
+    ][i];
+    const a = (k - 0.5) * sweep,
+      r = radius * (0.6 + 0.4 * k),
+      y = height(p.x, p.z);
+    this.lights.children.forEach((m, j) => {
+      const t = j * 2.4 + q.t,
+        rise = (j / 30 + u) % 1;
+      const radius = i === 9 ? (1 - k) * 5 : 1 + rise * 2;
+      m.position.set(sin(t) * radius, 0.35 + rise * focus * 2, cos(t) * radius);
+      m.rotation.z = t;
+      m.scale.setScalar(0.09 * sin(PI * rise));
+    });
+    camera.position.set(
+      p.x + sin(a) * r,
+      y + alt * (1 - 0.6 * k),
+      p.z + cos(a) * r,
+    );
+    camera.position.y = Math.max(
+      camera.position.y,
+      height(camera.position.x, camera.position.z) + 1,
+    );
+    camera.lookAt(p.x, y + focus * (0.45 + 0.55 * k), p.z);
+    sky.position.copy(camera.position);
+    if (q.t - dt < 2.4 && q.t >= 2.4) sound(660, 0.8, 990);
+    return true;
+  },
+};
+
+function bossCrest(m, i, color) {
+  const crest = group(m.body, 0, 0.56, 0.32);
+  const wings = [1, 3, 4, 9].includes(i);
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 3 + (i % 4); j++) {
+      const a = 0.28 + j * 0.24;
+      const piece = part(
+        crest,
+        i === 0 ? sphere : jewel,
+        j % 2 ? material("steel", color) : material("light", color),
+        side * (0.48 + sin(a) * 0.45),
+        cos(a) * 0.54,
+        0.1,
+        0.09 + (i === 0 ? 0.12 : 0),
+        wings ? 0.76 : 0.28,
+        0.12,
+        -side * a,
+      );
+      if (i === 5 || i === 8) piece.scale.x = 0.21;
+    }
+  }
+  if ([2, 5, 6, 10].includes(i))
+    shape(crest, "ring", color, 0, 0.24, 0.16, 1.01);
+}
+
+function frontierVolley(e) {
+  const phase = (e.phase = (e.phase || 0) + 1);
+  const fan = (count, gap, shift = 0) =>
+    Array.from(
+      { length: count },
+      (_, j) => (j - (count - 1) / 2) * gap + shift,
+    );
+  e.speed = [3, 11, 7, 4, 8, 5, 7][e.i];
+  switch (e.i) {
+    case 0:
+      return fan(8, PI / 4, phase * 0.35);
+    case 1:
+      spellClock = phase % 3 ? 0.62 : 3;
+      return [0];
+    case 2:
+      return fan(6, 0.31);
+    case 3:
+      return fan(5, 0.55, phase % 2 ? 0.26 : -0.26);
+    case 4:
+      return phase % 2 ? [-0.72, -0.36, 0.36, 0.72] : [-0.13, 0, 0.13];
+    case 5:
+      return fan(10, PI / 5, phase * 0.31);
+    default:
+      spellClock = phase % 4 ? 0.68 : 3;
+      return fan(6, PI / 3, phase * 0.38);
+  }
+}
+
+function createLocals() {
+  // Each trail starts with a witness. The other character can also be found first.
+  const stories = [
+    [
+      "O mel das sombras",
+      "Nara",
+      "Bento",
+      "As abelhas de Bento só pousam no escuro. Uma lanterna ficou acesa na colmeia.",
+      "O enxame está fugindo. Como guio as abelhas de volta?",
+      ["Apagar a lanterna", "Queimar a colmeia"],
+      0,
+      "Na escuridão, as abelhas desenham a entrada com luz verde.",
+    ],
+    [
+      "A vela rasgada",
+      "Ivo",
+      "Lia",
+      "Lia perdeu o leme. Para voltar, precisa soltar o pano quando o vento vier do sul.",
+      "A bússola aponta para o norte. De onde deve soprar o vento?",
+      ["Do norte", "Do sul", "Do poente"],
+      1,
+      "Uma rajada infla a vela. Lia retoma a rota do correio.",
+    ],
+    [
+      "O eco do gelo",
+      "Suri",
+      "Élio",
+      "O lago rachou ao terceiro golpe. Élio precisa repetir o sinal da margem oposta, agudo, grave, agudo.",
+      "Qual foi o sinal dos mineiros?",
+      [
+        "Grave • agudo • grave",
+        "Agudo • agudo • grave",
+        "Agudo • grave • agudo",
+      ],
+      2,
+      "Três notas respondem do outro lado. Os mineiros estão vivos.",
+    ],
+    [
+      "Vigília de seda",
+      "Mai",
+      "Lino",
+      "Os casulos de Lino só se abrem à noite. Leve uma vigília até eles depois das 19h.",
+      "A lua subiu. Há um movimento sob a seda.",
+      ["Aguardar em silêncio"],
+      0,
+      "Uma nuvem de mariposas escapa para o luar.",
+    ],
+    [
+      "O bote sem nome",
+      "Ema",
+      "Dário",
+      "Dário encontrou um bote. A mãe do remador bordou uma concha na vela.",
+      "Qual destas velas pertence ao sobrevivente?",
+      ["A da âncora", "A da concha"],
+      1,
+      "Dário ergue a vela e a família responde da praia.",
+    ],
+    [
+      "A última sombra",
+      "Ravi",
+      "Ada",
+      "O poço escondido fica na direção da sombra quando o sol nasce.",
+      "Onde começamos a cavar?",
+      ["Leste", "Norte", "Oeste"],
+      2,
+      "A areia escurece e água fresca brota do poço.",
+    ],
+  ];
+  S.favors ??= Array(6).fill(0);
+  const people = [];
+  let vigil = 0,
+    completeVigil;
+  for (const { camp, i, theme, x, sign } of frontier.lands) {
+    const story = stories[i];
+    for (let j = 0; j < 2; j++) {
+      const origin = j
+        ? point(x - 20, sign * 119)
+        : point(camp.x + 6, camp.z + sign * 2);
+      const p =
+        Array.from({ length: 24 }, (_, k) =>
+          point(
+            origin.x + Math.cos(k * 2.4) * k * 0.32,
+            origin.z + Math.sin(k * 2.4) * k * 0.32,
+          ),
+        ).find(
+          (q) =>
+            obstacles.every((o) => dist(q, o) > o.r + 1.25) &&
+            dungeon.entries.every((o) => dist(q, o) > 4) &&
+            bases.every((o) => dist(q, o) > 5.6),
+        ) || origin;
+      const m = healer.clone();
+      scene.add(m);
+      m.position.set(p.x, height(p.x, p.z), p.z);
+      m.scale.setScalar(0.87 + 0.04 * ((2 * i + j) % 6));
+      for (const c of m.children) {
+        if (c.material === cloak || c.material === tunic)
+          c.material = material("silk", j ? theme.tint : theme.ground);
+        if (c.isSprite || c.geometry === jewel) c.visible = false;
+      }
+      if (j) part(m, sphere, leather, 0, 1.98, 0, 0.47, 0.084, 0.46);
+      else part(m, sphere, leather, 0, 1, -0.34, 0.32, 0.4, 0.2);
+      const marker = shape(m, "gem", theme.tint, 0, 2.65, 0, 0.12, 0.25, 0.12);
+      people.push({
+        ...p,
+        m,
+        marker,
+        i,
+        j,
+        name: story[j + 1],
+        info: story[0],
+      });
+    }
+  }
+  // Small landscape clusters away from quest landmarks, batched per region.
+  const patches = frontier.lands.map(({ x, sign, i, theme, stops }) => {
+    const root = group(),
+      light = material("light", theme.tint),
+      skin = material("silk", theme.leaf);
+    for (let k = 0; k < 48; k++) {
+      const a = x + 32 * sin(27 * k + 4),
+        b = sign * (63 + ((k * 43) % 119));
+      if (path(a, b) < 4 || stops.some((p) => dist(p, point(a, b)) < 9))
+        continue;
+      const m = group(root, a, height(a, b), b);
+      m.rotation.y = k * 2.4;
+      m.scale.setScalar(0.55 + 0.48 * Math.abs(sin(k)));
+      for (let n = -1; n <= 1; n++) {
+        const h = 1.35 - 0.56 * Math.abs(n);
+        if (i === 0) {
+          part(m, sphere, leather, n * 0.55, h * 0.43, 0, 0.09, h * 0.55, 0.09);
+          part(m, sphere, light, n * 0.55, h, 0, 0.42, 0.19, 0.42);
+        } else if (i === 1) {
+          part(m, sphere, skin, n * 0.35, h * 0.5, 0, 0.045, h, 0.05, -0.23);
+          part(
+            m,
+            sphere,
+            brass,
+            n * 0.35 + 0.23 * h,
+            h * 1.48,
+            0,
+            0.1,
+            0.32,
+            0.1,
+            -0.23,
+          );
+        } else if (i === 2)
+          part(
+            m,
+            jewel,
+            n ? skin : light,
+            n * 0.38,
+            0.37,
+            0,
+            0.3,
+            h * 1.6,
+            0.3,
+            -n * 0.42,
+          );
+        else if (i === 3) {
+          for (let l = 0; l < 5; l++)
+            part(
+              m,
+              sphere,
+              skin,
+              n * 0.58,
+              0.15 + 0.19 * h,
+              0,
+              0.13,
+              0.34,
+              0.13,
+              l * 1.26,
+            );
+          part(m, sphere, light, n * 0.58, 0.37, 0.13, 0.12);
+        } else if (i === 4) {
+          for (let l = 0; l < 4; l++)
+            part(
+              m,
+              sphere,
+              skin,
+              n * 0.58,
+              0.26,
+              0,
+              0.1,
+              h * 0.58,
+              0.12,
+              (l - 1.5) * 0.53,
+            );
+        } else {
+          part(
+            m,
+            boulder,
+            n ? leather : brass,
+            n * 0.62,
+            0.08,
+            0,
+            0.47,
+            h,
+            0.45,
+            -n * 0.38,
+          );
+          if (!n) part(m, hoop, brass, 0, 1, 0, 0.82);
+        }
+      }
+    }
+    for (const cluster of [...root.children]) {
+      for (const mesh of [...cluster.children]) root.attach(mesh);
+      root.remove(cluster);
+    }
+    packDecor(root);
+    return { root, x, z: sign * 122 };
+  });
+  function talk(p) {
+    const { i, j } = p,
+      [title, a, b, clue, ask, choices, correct, end] = stories[i];
+    if (S.favors[i] === 2) return panel(p.name, end, [["Até logo"]]);
+    if (!j)
+      return panel(title, a + " • " + clue, [
+        [
+          "Encontrar " + b,
+          () => {
+            S.favors[i] = 1;
+            markPlace(people[i * 2 + 1], b);
+          },
+        ],
+        ["Depois"],
+      ]);
+    if (i === 3 && S.hour >= 6 && S.hour < 19)
+      return panel(
+        title,
+        "Lino • Volte depois das 19h. Pode descansar na fogueira.",
+        [["Voltar"]],
+      );
+    const finish = () => {
+      S.favors[i] = 2;
+      S.hp = maxHP();
+      S.mp = 100;
+      effects.scatter(p, 48, 1, reaches[i].tint);
+      soundtrack?.chime();
+      persist();
+      panel(
+        title,
+        end +
+          "<p>Descanso completo • " +
+          S.favors.filter((v) => v === 2).length +
+          "/6 histórias</p>",
+        [["Continuar"]],
+      );
+    };
+    if (i === 3) {
+      if (!vigil)
+        return panel(
+          title,
+          "Lino • Fique perto dos casulos por seis segundos sem atacar.",
+          [
+            [
+              "Iniciar vigília",
+              () => {
+                vigil = 6;
+                completeVigil = finish;
+              },
+            ],
+            ["Voltar"],
+          ],
+        );
+      return notice("Aguarde em silêncio");
+    }
+    if (i === 1) {
+      const aligned = cos(yaw) > 0.965;
+      return panel(
+        title,
+        "Lia • O vento chega do sul. Aponte a câmera para o norte e solte a vela.",
+        [
+          [
+            "Soltar vela",
+            () =>
+              aligned
+                ? finish()
+                : notice("Gire a câmera até N ficar no centro"),
+          ],
+          ["Voltar"],
+        ],
+      );
+    }
+    if (i === 2) {
+      const play = (step = 0) =>
+        panel(title, "Élio • Reproduza o sinal dos mineiros. " + step + "/3", [
+          ...["Grave", "Agudo"].map((name, k) => [
+            name,
+            () => {
+              sound(k ? 740 : 330);
+              if (k === step % 2)
+                return notice("O eco se perdeu • Suri conhece o sinal");
+              if (step === 2) finish();
+              else play(step + 1);
+            },
+          ]),
+          ["Voltar"],
+        ]);
+      return play();
+    }
+    panel(title, b + " • " + ask, [
+      ...choices.map((s, k) => [
+        s,
+        () => {
+          if (k !== correct) return notice("Peça uma pista a " + a);
+          finish();
+        },
+      ]),
+      ["Ouvir " + a, () => markPlace(people[2 * i], a)],
+      ["Voltar"],
+    ]);
+  }
+  return {
+    places: () => people.filter((p) => S.favors[p.i] === p.j),
+    offer() {
+      const p = people.find((q) => dist(q, S) < 2.65);
+      return p && ["Falar com " + p.name, () => talk(p)];
+    },
+    tick(dt) {
+      if (vigil > 0 && !dialog.open) {
+        const p = people[7];
+        if (
+          dist(p, S) > 3 ||
+          hit > 0 ||
+          dash > 0 ||
+          (S.hour >= 6 && S.hour < 19)
+        ) {
+          vigil = 0;
+          notice("Vigília interrompida");
+        } else {
+          vigil -= dt;
+          notice("Vigília • " + Math.ceil(vigil) + " s");
+          if (vigil <= 0 && !dialog.open) {
+            vigil = 0;
+            completeVigil();
+          }
+        }
+      }
+      for (const patch of patches) patch.root.visible = dist(patch, S) < 132;
+      for (const p of people) {
+        p.m.visible = dist(p, S) < 42;
+        if (!p.m.visible) continue;
+        p.m.rotation.y = atan2(S.x - p.x, S.z - p.z);
+        p.marker.visible = S.favors[p.i] === p.j;
+        p.marker.position.y = 2.66 + 0.11 * sin(time * 3 + p.i);
+        p.marker.rotation.y = time;
+        if (p.j && S.favors[p.i] === 2 && Math.random() < dt * 5)
+          effects.scatter(p, 2, 1.7, reaches[p.i].tint);
+      }
+    },
+  };
+}
+</script>
+    <script>"use strict";
 const chapters = [
   {
     title: "Os Três Selos",
     region: "Vale de Eldora",
     boss: "Rei da Névoa",
     goal: "Recupere os selos",
-    desc: "Derrote os guardiões nos três portais do vale para romper a barreira da fortaleza.",
+    desc: "O Rei da Névoa trancou a estrada das caravanas. Derrote os guardiões nos três portais do vale para romper a barreira da fortaleza.",
     end: "Os sinos voltam a tocar no vale. A névoa já não guarda os portões de Eldora.",
   },
   {
@@ -7013,7 +7793,7 @@ const chapters = [
     region: "Serra de Nival",
     boss: "Rainha da Geada",
     goal: "Acenda os faróis",
-    desc: "Siga para oeste. Fique dentro de cada círculo azul por oito segundos e elimine as sentinelas para acender o farol.",
+    desc: "Sem as caravanas, a serra ficou sem óleo para os faróis. Sua presença pode reacendê-los. Siga para oeste. Fique dentro de cada círculo azul por oito segundos e elimine as sentinelas para acender o farol.",
     end: "Três fachos de luz atravessam a nevasca. Os viajantes voltaram a encontrar o caminho da serra.",
   },
   {
@@ -7021,7 +7801,7 @@ const chapters = [
     region: "Terras de Brasa",
     boss: "Senhor das Cinzas",
     goal: "Destrua as forjas",
-    desc: "A leste, use duas vezes o pulso arcano (Q) a menos de 6 m de cada forja. Evite os círculos de fogo e derrote a guarda.",
+    desc: "A fumaça das forjas alimenta a névoa e apaga os faróis. A leste, use duas vezes o pulso arcano (Q) a menos de 6 m de cada forja. Evite os círculos de fogo e derrote a guarda.",
     end: "As forjas se calam. Pela primeira vez em cem anos, a montanha adormece.",
   },
   {
@@ -7640,7 +8420,9 @@ const combine = pass(`vec3 c=texture2D(src,v).rgb+texture2D(glow,v).rgb*.23;
 const quad = new T.Mesh(new T.PlaneGeometry(2, 2), extract);
 const heroDepth = { value: 0 };
 function draw() {
-  heroDepth.value = camera.position.distanceTo(player.position);
+  heroDepth.value = dungeon?.active()
+    ? 0
+    : camera.position.distanceTo(player.position);
   const { width: w, height: h } = renderer.domElement,
     bw = Math.ceil(w / 4),
     bh = Math.ceil(h / 4);
@@ -9615,21 +10397,43 @@ const circles = sites.map((p, i) => {
 let spellClock = 2.5;
 function volley(e, a) {
   spellClock = e.hp < e.max / 2 ? 2.45 : 3.5;
-  for (let offset of e.site === 7
-    ? [-0.86, -0.43, 0, 0.43, 0.86]
-    : e.site === 11
-      ? Array.from({ length: 12 }, (_, j) => (j * PI) / 6)
-      : [-0.43, 0, 0.43]) {
+  const pattern = e.expedition ? frontierVolley(e) : null;
+  for (let offset of pattern ||
+    (e.site === 7
+      ? [-0.86, -0.43, 0, 0.43, 0.86]
+      : e.site === 11
+        ? Array.from({ length: 12 }, (_, j) => (j * PI) / 6)
+        : [-0.43, 0, 0.43])) {
     let m = group();
-    shape(m, "gem", e.site === 7 ? "#72dfff" : "#ff8844", 0, 0, 0, 0.32);
-    aura(m, 2.6, e.site === 7 ? 0x59bfff : 0xff2618);
+    shape(
+      m,
+      "gem",
+      e.expedition
+        ? (reaches[e.i] || lastStar).tint
+        : e.site === 7
+          ? "#72dfff"
+          : "#ff8844",
+      0,
+      0,
+      0,
+      0.32,
+    );
+    aura(
+      m,
+      2.6,
+      e.expedition
+        ? (reaches[e.i] || lastStar).tint
+        : e.site === 7
+          ? 0x59bfff
+          : 0xff2618,
+    );
     spells.push({
       owner: e,
       m,
       x: e.x,
       z: e.z,
-      u: sin(a + offset) * 6,
-      v: cos(a + offset) * 6,
+      u: sin(a + offset) * (e.speed || 6),
+      v: cos(a + offset) * (e.speed || 6),
       life: 2.8,
     });
   }
@@ -9788,30 +10592,40 @@ function trackQuest(n) {
   notice(chapters[n].title + " • " + progress(n));
 }
 function journal() {
-  panel("Diário de aventuras", "Escolha uma missão para seguir pela bússola.", [
-    ["Atlas de Eldora", atlas],
-    ...chapters.map((c, n) => [
-      (finished(n) ? "✓ " : n === S.track ? "◆ " : "") +
-        c.title +
-        " • " +
-        progress(n),
-      () => {
-        panel(
-          c.title,
-          "<em>" + c.region + "</em><p>" + c.desc + "</p>" + progress(n),
-          [
-            ...(finished(n)
-              ? []
-              : [["Acompanhar missão", () => trackQuest(n)]]),
-            ["Voltar ao diário", journal],
-            ["Retomar jogo"],
-          ],
-        );
-      },
-    ]),
-    ["Masmorras", () => dungeon.journalPanel()],
-    ["Voltar ao jogo"],
-  ]);
+  panel(
+    "Diário de aventuras",
+    "A névoa cortou as estradas. Liberte as três fortalezas para reunir a coroa. Nas fronteiras, cada povo guarda uma estrela que enfraquece o Eclipse. Siga as seis até o Observatório.",
+    [
+      ["Atlas de Eldora", atlas],
+      ...chapters.map((c, n) => [
+        (finished(n) ? "✓ " : n === S.track ? "◆ " : "") +
+          c.title +
+          " • " +
+          progress(n),
+        () => {
+          panel(
+            c.title,
+            "<em>" +
+              c.region +
+              "</em><p>" +
+              c.desc +
+              "</p>" +
+              progress(n) +
+              missionNote(n),
+            [
+              ...(finished(n)
+                ? []
+                : [["Acompanhar missão", () => trackQuest(n)]]),
+              ["Voltar ao diário", journal],
+              ["Retomar jogo"],
+            ],
+          );
+        },
+      ]),
+      ["Masmorras", () => dungeon.journalPanel()],
+      ["Voltar ao jogo"],
+    ],
+  );
 }
 function campMenu(travel = -1) {
   if (
@@ -9865,11 +10679,16 @@ function completeSite(i) {
   soundtrack?.chime();
   persist();
   if (i % 4 !== 3) {
+    if (S.track === Math.floor(i / 4) && !S.pin && !dungeon.selected()) {
+      pilgrimage.guide();
+      notice(siteNames[i] + " ✓  →  " + placeTitle(objective()));
+    }
     advance();
     return;
   }
   const n = Math.floor(i / 4),
     c = chapters[n];
+  cinema.queue(sites[i], c.title, c.end, n + 6);
   followNext();
   const ending = [0, 1, 2].every(finished);
   panel(
@@ -10198,11 +11017,12 @@ function fallen() {
 }
 function action(k) {
   if (dialog.open) return;
+  if (cinema.playing) return cinema.stop();
   if (dungeon?.active()) return dungeon.actionKey(k);
   if (k === "escape") return menu();
   if (k === "g") return pilgrimage.guide();
   if (k === "t") {
-    const extra = tales.offer();
+    const extra = locals.offer() || tales.offer();
     if (extra && !atmosphere.state.battle) return extra[1]();
     if (!voyages.interact() && !dungeon.interact()) pilgrimage.interact();
     return;
@@ -10430,6 +11250,7 @@ function update(dt) {
   voyages.tick(dt);
   refreshLandmarks();
   tales.tick(dt);
+  locals.tick(dt);
   if (S.pin && dist(S.pin, S) < 2.2) {
     S.pin = null;
     persist();
@@ -10527,7 +11348,7 @@ function update(dt) {
   pilgrimage.tick(dt, state);
   dungeon.surfaceHint();
   voyages.prompt(!!nearest);
-  const offer = tales.offer();
+  const offer = locals.offer() || tales.offer();
   if (offer && !nearest) {
     $("#interact").hidden = false;
     $("#interact").textContent = offer[0] + " • T";
@@ -10577,7 +11398,9 @@ function drawMap(canvas, full = false) {
   ctx.scale(s, s);
   if (!full) ctx.translate(-S.x, -S.z);
   ctx.drawImage(mapLayer, -125, -200, 250, 400);
+  drawRoute(ctx, pilgrimage.route(), s);
   voyages.map(ctx, icon, full);
+  for (const p of locals.places()) icon(p, "#94ffdc", 1.45, PI / 4);
   ctx.strokeStyle = "#23162a";
   ctx.lineWidth = 0.45;
   function icon(p, c, size, rot) {
@@ -10665,6 +11488,22 @@ function hud() {
   let dest = destination();
   $("#quest div").innerHTML = "<em>◆</em> " + chapters[S.track].title;
   $("#goal").textContent = progress(S.track);
+  if (!interiorInfo && dest) {
+    const named = S.pin?.name || dungeon.selected()?.name;
+    $("#quest div").textContent =
+      "◆ " + (named || placeTitle(dest) || chapters[S.track].title);
+    if (S.track === 11 && !named && dest !== frontier.pole) {
+      const land = frontier.lands.find((l) => l.stops.includes(dest));
+      if (land) $("#goal").textContent = voyages.hint(land.i);
+    }
+    if (named) $("#goal").textContent = "Rota marcada • M para alterar";
+    else if (S.track < 3 && seals(S.track) < 3)
+      $("#goal").textContent = [
+        "Vença a guarda",
+        "Fique 8 s na luz e vença a guarda",
+        "2 pulsos (Q) e vença a guarda",
+      ][S.track];
+  }
   if (interiorInfo) {
     $("#quest div").textContent = interiorInfo.title;
     $("#goal").textContent = interiorInfo.progress;
@@ -10706,6 +11545,10 @@ function frame(now) {
   let dt = clamp((now - last) / 1000, 0, 0.08);
   last = now;
   if (dialog.open && !dirty) return;
+  if (cinema.tick(dt)) {
+    draw();
+    return;
+  }
   update(dt);
   if (now >= nextUI || dirty) {
     hud();
@@ -10727,6 +11570,7 @@ const effects = createEffects(),
 dungeon = createDungeons();
 const voyages = createVoyages(),
   tales = createTales();
+const locals = createLocals();
 const refreshLandmarks = createLandmarks();
 $("#hud").classList.toggle("minimal", !!profile.minimal);
 if (window.eldoraContext) wake();
