@@ -436,3 +436,239 @@ dialog canvas {
     transform-origin: bottom left;
   }
 }
+#home {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background:
+    linear-gradient(90deg, #02091788, transparent 67%),
+    url(capa.webp) center/cover;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  padding: 44px 0;
+  color: #fbe5b0;
+}
+#home[hidden] {
+  display: none;
+}
+#home * {
+  touch-action: pan-y;
+}
+#front {
+  margin: auto 0 auto 7vw;
+  text-align: center;
+  width: min(43vw, 630px);
+  filter: drop-shadow(0 4px 12px #020518a8);
+}
+#home h1 {
+  margin: 0;
+  font: clamp(58px, 7.9vw, 114px)/1.16 Cinzel;
+  letter-spacing: 0.036em;
+  background: linear-gradient(#fffff7 20%, #ffe5a1 60%, #b68146 90%);
+  background-clip: text;
+  color: transparent;
+}
+.sigil svg {
+  width: 39%;
+  display: block;
+  margin: auto auto -0.55em;
+}
+.sub {
+  font: clamp(13px, 1.45vw, 22px) Cinzel;
+  letter-spacing: 0.21em;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  justify-content: center;
+  color: #ffe4ab;
+}
+.sub:before,
+.sub:after {
+  content: "";
+  height: 1px;
+  width: 12%;
+  background: linear-gradient(90deg, transparent, #e4b56a);
+}
+.sub:after {
+  transform: rotate(180deg);
+}
+#home nav {
+  margin-top: clamp(32px, 7vh, 82px);
+}
+#home button {
+  color: #ffe6ae;
+  font: clamp(16px, 1.48vw, 23px) Cinzel;
+  letter-spacing: 0.045em;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  margin: 6px auto;
+  width: min(95%, 354px);
+  padding: 0.67em 0;
+  position: relative;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+#home button:hover,
+#home button:focus-visible {
+  background: linear-gradient(90deg, transparent, #b4813e55, transparent);
+  transform: translateY(-2px);
+}
+#home button svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+#home button.principal {
+  margin-bottom: 14px;
+  background: linear-gradient(
+    90deg,
+    #ac6923,
+    #ffdf91 42%,
+    #ffd990 60%,
+    #ae6c25
+  );
+  color: #25170f;
+  clip-path: polygon(0 50%, 5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%);
+  padding: 0.88em 0;
+}
+#home .principal:before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  background: #67400c;
+  clip-path: polygon(
+    0 50%,
+    5% 0,
+    95% 0,
+    100% 50%,
+    95% 100%,
+    5% 100%,
+    0 50%,
+    0.45% 50%,
+    5.25% 98%,
+    94.75% 98%,
+    99.55% 50%,
+    94.75% 2%,
+    5.25% 2%,
+    0.45% 50%
+  );
+}
+#home .principal svg {
+  fill: currentColor;
+}
+#utilities {
+  position: fixed;
+  top: 25px;
+  right: 27px;
+  display: flex;
+  gap: 12px;
+}
+#utilities button {
+  width: 44px;
+  background: #0a1324b8;
+  border: 1px solid #fdce77b0;
+  border-radius: 50%;
+  height: 44px;
+  padding: 10px;
+}
+#utilities span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#home p {
+  color: #f5e5ca;
+  line-height: 1.65;
+  margin: 18px auto;
+  max-width: 440px;
+}
+#front:not([data-page="title"]) {
+  padding: 24px;
+  border-block: 1px solid #d8a7566b;
+  background: linear-gradient(90deg, #061123ba, #061123e8, #061123ba);
+}
+#front h2 {
+  font: clamp(24px, 3vw, 42px) Cinzel;
+  margin: 6px 0 24px;
+}
+.tales {
+  text-align: left;
+}
+.tales details {
+  border-bottom: 1px solid #c694534d;
+  padding: 14px 0;
+}
+.tales summary {
+  font: 19px Cinzel;
+  cursor: pointer;
+}
+@media (max-width: 740px) and (orientation: portrait) {
+  #home {
+    background-position: 76% center;
+    background-image:
+      linear-gradient(0deg, #030e21 1%, #041127ba 56%, transparent 90%),
+      url(capa.webp);
+    padding: 78px 0 28px;
+  }
+  #front {
+    margin: auto auto 0;
+    width: 94%;
+  }
+  #home h1 {
+    font-size: 16vw;
+  }
+  #home nav {
+    margin-top: 30px;
+  }
+  #utilities {
+    top: 10px;
+    right: 14px;
+  }
+}
+@media (max-height: 550px) {
+  #home {
+    padding: 15px 0;
+  }
+  #home nav {
+    margin-top: 15px;
+  }
+  #home button {
+    padding: 0.34em;
+  }
+  #home button.principal {
+    padding: 0.55em;
+  }
+  #home h1 {
+    font-size: 8.4vh;
+  }
+  #front .sigil svg {
+    height: 8vh;
+  }
+  #front p {
+    margin: 6px auto;
+  }
+}
+dialog canvas {
+  border-radius: 5px;
+  width: 100%;
+}
+dialog:has(canvas) {
+  width: min(760px, 94vw);
+}
+dialog article,
+dialog p,
+dialog button {
+  touch-action: pan-y;
+}
+#quest {
+  pointer-events: auto;
+  cursor: pointer;
+}

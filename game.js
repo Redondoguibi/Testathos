@@ -7,26 +7,30 @@ const T = THREE,
   dist = (a, b) => hypot(a.x - b.x, a.z - b.z),
   point = (x, z) => ({ x, z }),
   vec = (...a) => new T.Vector3(...a);
-const key = "eldora-v1";
-let resetting = false,
-  save;
-try {
-  save = JSON.parse(localStorage.getItem(key));
-} catch {}
-const S = save || {
-  seed: Math.floor(Math.random() * 999999),
-  x: 0,
-  z: 29,
-  hp: 100,
-  mp: 100,
-  pots: 3,
-  kills: [],
-  loot: [],
-  power: 0,
-  vigor: 0,
-  magic: 0,
-  muted: false,
-};
+const key = saveName;
+const S = Object.assign(
+  {
+    track: 0,
+    charges: Array(12).fill(0),
+    herbs: [],
+    delivered: false,
+    camps: [0],
+    checkpoint: 0,
+  },
+  journey,
+);
+const bossSite = (n) => 4 * n + 3,
+  regionAt = (x) => (x < -45 ? 1 : x > 45 ? 2 : 0);
+const bases = [point(0, 29), point(-72, 27), point(72, 27)];
+const mira = point(-3, 25);
+const plants = [
+  point(0, 17),
+  point(-36, 28),
+  point(36, 28),
+  point(-85, 19),
+  point(85, 19),
+];
+let lastArea = regionAt(S.x);
 let seed = S.seed;
 function random() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -42,7 +46,11 @@ renderer.shadowMap.type = T.PCFSoftShadowMap;
 function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+  renderer.setPixelRatio(
+    profile.low
+      ? Math.min(0.8, devicePixelRatio)
+      : Math.min(devicePixelRatio, 1.6),
+  );
   renderer.setSize(innerWidth, innerHeight);
 }
 onresize = resize;
@@ -222,7 +230,7 @@ Object.assign(sun.shadow.camera, {
   near: 1,
   far: 120,
 });
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.setScalar(profile.low ? 1024 : 2048);
 sun.shadow.normalBias = 0.028;
 sun.shadow.bias = -0.00018;
 scene.add(sun, sun.target);
@@ -259,7 +267,7 @@ const hdr =
   renderer.extensions.has("EXT_color_buffer_float");
 const frameBuffer = new T.WebGLRenderTarget(1, 1, {
   type: hdr ? T.HalfFloatType : T.UnsignedByteType,
-  samples: hdr && innerWidth > 850 ? 2 : 0,
+  samples: hdr && !profile.low && innerWidth > 850 ? 2 : 0,
 });
 const blurA = new T.WebGLRenderTarget(1, 1, { depthBuffer: false }),
   blurB = blurA.clone();
@@ -395,7 +403,7 @@ function part(
   if (p !== terrain) p.add(m);
   else {
     m.updateMatrix();
-    let k = geo.id + ":" + mat.id;
+    let k = geo.id + ":" + mat.id + ":" + regionAt(x);
     if (!batches.has(k)) batches.set(k, []);
     batches.get(k).push(m);
   }
@@ -595,6 +603,14 @@ const spawn = point(0, 29),
     point(range(-34, -26), range(-19, -9)),
     point(range(26, 34), range(-19, -9)),
     point(0, -42),
+    point(-95, 11),
+    point(-57, -5),
+    point(-108, -17),
+    point(-81, -41),
+    point(95, 11),
+    point(57, -5),
+    point(108, -17),
+    point(81, -41),
   ];
 const roads = [
   [spawn, sites[0]],
@@ -604,6 +620,19 @@ const roads = [
   [sites[1], sites[3]],
   [sites[2], sites[3]],
 ];
+for (let n of [1, 2]) {
+  const [a, b, c, d] = sites.slice(n * 4, n * 4 + 4);
+  roads.push(
+    [spawn, bases[n]],
+    [bases[n], a],
+    [bases[n], b],
+    [a, c],
+    [b, d],
+    [c, d],
+    [a, b],
+    [b, sites[n]],
+  );
+}
 function path(x, z) {
   let best = 100;
   for (let [a, b] of roads) {
@@ -621,11 +650,11 @@ function height(x, z) {
     0.55 * cos(z * 0.24 + x * 0.06) +
     0.19 * sin(z * 0.5 + x * 0.4) +
     1.1 * sin(x * 0.09 + z * 0.08) +
-    Math.max(0, hypot(x, z) - 48) * -0.65
+    Math.max(0, Math.abs(x) - 119, Math.abs(z) - 48) * -0.68
   );
 }
 function ground() {
-  let g = new T.PlaneGeometry(128, 128, 256, 256).rotateX(-PI / 2),
+  let g = new T.PlaneGeometry(264, 128, 528, 256).rotateX(-PI / 2),
     v = g.attributes.position,
     colors = [];
   for (let i = 0; i < v.count; i++) {
@@ -641,6 +670,22 @@ function ground() {
       col.lerp(
         new T.Color(0x268360),
         clamp(0.4 + 0.32 * sin(0.4 * x + 0.3 * z) + 0.2 * cos(0.63 * z)),
+      );
+    if (x < -37)
+      col.lerp(
+        new T.Color(p < 1.65 ? 0x7895bd : 0xe6f6ff),
+        clamp((-37 - x) / 14),
+      );
+    if (x > 37)
+      col.lerp(
+        new T.Color(
+          p < 1.65
+            ? 0xac623d
+            : sin(x * 0.36 + z * 0.48) > 0.85
+              ? 0x833531
+              : 0x493a49,
+        ),
+        clamp((x - 37) / 14),
       );
     col.multiplyScalar(range(0.77, 1.13)).toArray(colors, i * 3);
   }
@@ -667,7 +712,19 @@ for (let i = 0; i < 135; i++) {
     r = range(64, 116),
     h = range(14, 39),
     w = range(9, 26);
-  part(terrain, mountain, peaks, sin(a) * r, -9, cos(a) * r, w, h, w, 0, a);
+  part(
+    terrain,
+    mountain,
+    peaks,
+    sin(a) * (r + 76),
+    -9,
+    cos(a) * (r + 10),
+    w,
+    h,
+    w,
+    0,
+    a,
+  );
 }
 // Preserve the legacy cloud draws so existing worlds retain their collision layout.
 for (let i = 0; i < 40 * (2 + 6 * 3); i++) random();
@@ -677,11 +734,41 @@ function pine(x, z, h) {
   trees.push(point(x, z));
   obstacles.push({ x, z, r: h * 0.044 + 0.32 });
   let y = height(x, z);
+  if (x > 44) {
+    for (let j = -1; j <= 1; j++) {
+      const h2 = h * (j === 0 ? 0.79 : 0.39);
+      part(
+        terrain,
+        jewel,
+        material("stone", 0x372635),
+        x + j * 0.53,
+        y + 0.32 * h2,
+        z,
+        0.79,
+        h2 * 0.67,
+        0.64,
+        -j * 0.29,
+      );
+      part(
+        terrain,
+        jewel,
+        material("light", 0xff4512),
+        x + j * 0.53,
+        y + 0.32 * h2,
+        z + 0.48,
+        0.113,
+        h2 * 0.32,
+        0.13,
+        -j * 0.29,
+      );
+    }
+    return;
+  }
   part(terrain, trunk, material("wood", 0x58372c), x, y, z, h);
   part(
     terrain,
     branches,
-    foliage[Math.floor(art() * 3)],
+    x < -44 ? snowBranch : foliage[Math.floor(art() * 3)],
     x,
     y,
     z,
@@ -692,12 +779,16 @@ function pine(x, z, h) {
     art() * 6.28,
   );
 }
-for (let i = 0; i < 670; i++) {
-  let x = range(-52, 52),
+const snowBranch = foliage[1].clone();
+snowBranch.color.setRGB(2.8, 2.65, 4.5);
+snowBranch.emissive.set(0x24486c);
+for (let i = 0; i < 1190; i++) {
+  let x = range(-120, 120),
     z = range(-53, 52),
     p = path(x, z);
   if (
-    hypot(x, z) > 52 ||
+    Math.abs(z) > 50 ||
+    bases.some((b) => dist(b, { x, z }) < 6) ||
     p < 4 ||
     sites.some((s) => dist(s, { x, z }) < 6) ||
     (Math.abs(x) < 6 && z > 20)
@@ -722,6 +813,24 @@ for (let i = 0; i < 670; i++) {
   }
 }
 for (let x of [-6, 6]) pine(x, 22, 8);
+for (let i = 0; i < 115; i++) {
+  let x = range(-117, -50),
+    z = range(-43, 43);
+  if (path(x, z) < 5) continue;
+  for (let j = -1; j < 2; j++)
+    part(
+      terrain,
+      jewel,
+      material("steel", 0x66ddff),
+      x + j * 0.4,
+      height(x, z) + 0.64,
+      z,
+      0.32,
+      range(0.8, 2.34),
+      0.35,
+      -j * 0.35,
+    );
+}
 let blades = [],
   tints = [];
 for (let i = 0; i < 34000; i++) {
@@ -729,7 +838,7 @@ for (let i = 0; i < 34000; i++) {
     z = range(-49, 49),
     y = height(x, z) - 0.06,
     p = path(x, z);
-  if (y < -3) continue;
+  if (y < -3 || Math.abs(x) > 43) continue;
   if (p < 1.75) {
     if (random() < 0.09)
       part(
@@ -999,6 +1108,18 @@ const pennant = grid(20, 10, (u, v) => [
 ]);
 for (let j = -3; j <= 3; j++)
   tower(j * 4, -49 + Math.abs(j), 21 - Math.abs(j) * 4, 4);
+for (let n of [1, 2]) {
+  let o = sites[bossSite(n)];
+  for (let j = -2; j <= 2; j++) {
+    let x = o.x + j * 4;
+    if (n === 1) tower(x, -47, 18 - 4 * Math.abs(j), 3.65);
+    else {
+      let h = 24 - 5 * Math.abs(j);
+      part(terrain, finial, iron, x, -3, -49, 6, h, 6, -j * 0.12);
+      part(terrain, jewel, fire, x, h * 0.37, -47, 1, h * 0.25, 1);
+    }
+  }
+}
 for (let x of [-3.6, 3.6]) {
   let y = height(x, 18);
   part(
@@ -1071,7 +1192,54 @@ const column = loft(
 );
 sites.forEach(({ x, z }, i) => {
   let y = height(x, z),
-    accent = material("light", [0xffac30, 0x6defff, 0xe289ff, 0xff3f30][i]);
+    accent = material(
+      "light",
+      i < 4
+        ? [0xffac30, 0x6defff, 0xe289ff, 0xff3f30][i]
+        : i < 8
+          ? 0x6beeff
+          : 0xff4913,
+    );
+  if (i >= 4 && i % 4 !== 3) {
+    for (let j = 0; j < 3; j++)
+      part(
+        terrain,
+        moulding,
+        slate,
+        x,
+        y + 0.13 + j * 0.22,
+        z,
+        1.27 - j * 0.2,
+        0.32,
+        1.27 - j * 0.2,
+      );
+    for (let j = 0; j < 8; j++) {
+      let a = (PI * j) / 4;
+      part(
+        terrain,
+        finial,
+        i < 8 ? brass : iron,
+        x + sin(a) * 1.1,
+        y + 0.22,
+        z + cos(a) * 1.1,
+        0.24,
+        1.65,
+        0.24,
+      );
+      part(
+        terrain,
+        jewel,
+        accent,
+        x + sin(a) * 1.1,
+        y + 1.85,
+        z + cos(a) * 1.1,
+        0.065,
+        0.22,
+        0.065,
+      );
+    }
+    return;
+  }
   for (let s of [-1, 1]) {
     let px = x + s * 2.6;
     obstacles.push({ x: px, z, r: 0.94 });
@@ -1133,6 +1301,47 @@ sites.forEach(({ x, z }, i) => {
     part(terrain, jewel, accent, x, y + 6.47, z + j * 0.68, 0.22, 0.44, 0.15);
   }
 });
+for (const b of bases) {
+  const x = b.x + 3,
+    z = b.z - 2,
+    y = height(x, z);
+  for (let i = 0; i < 9; i++)
+    part(
+      terrain,
+      boulder,
+      slate,
+      x + 0.8 * sin(i * 0.698),
+      y + 0.12,
+      z + 0.8 * cos(i * 0.698),
+      0.35,
+      0.23,
+      0.28,
+    );
+  for (let j = -1; j <= 1; j++)
+    part(
+      terrain,
+      jewel,
+      fire,
+      x + j * 0.29,
+      y + 0.6,
+      z,
+      0.31,
+      j ? 0.57 : 0.96,
+      0.26,
+      -j * 0.26,
+    );
+  part(
+    terrain,
+    finial,
+    material("silk", 0x9e4d35),
+    b.x + 5,
+    height(b.x + 5, b.z + 2),
+    b.z + 2,
+    2.1,
+    3.5,
+    2.1,
+  );
+}
 flush();
 function treasure(m) {
   const lid = loft(
@@ -1584,9 +1793,27 @@ const player = knight(false),
   chests = [],
   runes = [];
 function spawnGuard(x, z, i, boss = false) {
-  let m = knight(true, boss, i),
-    max = boss ? 450 : 65 + i * 13;
+  let m = knight(true, boss, i < 4 ? i : i < 8 ? 1 : 2),
+    max = boss
+      ? [450, 590, 710][Math.floor(i / 4)]
+      : 65 + (i % 4) * 13 + Math.floor(i / 4) * 20;
   m.scale.setScalar(boss ? 1.72 : 1);
+  if (i >= 4 && boss)
+    for (let j = 0; j < 7; j++) {
+      const a = (j * PI) / 3.5;
+      part(
+        m.body,
+        jewel,
+        material("light", i < 8 ? 0x61edff : 0xff4a0e),
+        0.78 * sin(a),
+        0.92 + 0.68 * cos(a),
+        0.42,
+        0.07,
+        0.18,
+        0.08,
+        -a,
+      );
+    }
   m.position.set(x, height(x, z), z);
   let ring = shape(m, "ring", "#ff4d35", 0, 0.14, 0, 1);
   ring.rotation.x = PI / 2;
@@ -1611,18 +1838,29 @@ function spawnGuard(x, z, i, boss = false) {
 }
 sites.forEach(({ x, z }, i) => {
   let m = group(scene, x, height(x, z) + 2, z);
-  shape(m, "gem", light, 0, 0, 0, 0.33, 0.74, 0.33);
+  shape(
+    m,
+    "gem",
+    i < 4 ? light : i < 8 ? "#69dfff" : "#ff5314",
+    0,
+    0,
+    0,
+    0.33,
+    0.74,
+    0.33,
+  );
   shape(m, "ring", "#ffcd42", 0, 0, 0, 0.94);
-  aura(m, 4, 0xffac24);
+  aura(m, 4, i < 4 ? 0xffac24 : i < 8 ? 0x58d9ff : 0xff3f11);
   runes.push(m);
-  if (i === 3) spawnGuard(x, z + 3, i, true);
+  if (i % 4 === 3) spawnGuard(x, z + 3, i, true);
   else {
     spawnGuard(x - 1.28, z + 2.5, i);
     spawnGuard(x + 1.34, z + 1.4, i);
-    if (i) spawnGuard(x, z - 1.6, i);
+    if (i % 4) spawnGuard(x, z - 1.6, i);
   }
 });
 for (let j = 0; j < roads.length; j++) {
+  if (j >= 6 && ![7, 8, 10, 15, 16, 18].includes(j)) continue;
   let [a, b] = roads[j],
     x = (a.x + b.x) * 0.5 + 2.25,
     z = (a.z + b.z) * 0.5,
@@ -1635,14 +1873,136 @@ for (let j = 0; j < roads.length; j++) {
 const fx = [],
   particles = [],
   spells = [];
+// Mira has a hood, a staff and a distinct silhouette from the sentinels.
+const healer = group(scene, mira.x, height(mira.x, mira.z), mira.z);
+const cloak = material("silk", 0x177c6a),
+  tunic = material("silk", 0xf1deaf);
+part(
+  healer,
+  loft([
+    [0, 0.47, 0.39],
+    [0.16, 0.43, 0.36],
+    [0.62, 0.32, 0.28],
+    [1.02, 0.24, 0.23],
+    [1.38, 0.356, 0.241],
+    [1.55, 0.2, 0.17],
+    [1.57, 0],
+  ]),
+  cloak,
+);
+part(healer, moulding, brass, 0, 1.03, 0, 0.272, 0.073, 0.245);
+part(healer, moulding, brass, 0, 0.11, 0, 0.465, 0.047, 0.383);
+part(healer, sphere, cloak, 0, 1.72, -0.07, 0.316, 0.442, 0.29);
+part(
+  healer,
+  sphere,
+  material("silk", 0x572f37),
+  0,
+  1.73,
+  0.108,
+  0.25,
+  0.273,
+  0.14,
+);
+part(
+  healer,
+  sphere,
+  material("stone", 0xe0a579),
+  0,
+  1.73,
+  0.167,
+  0.196,
+  0.233,
+  0.137,
+);
+for (let s of [-1, 1]) {
+  part(healer, sphere, iron, s * 0.082, 1.748, 0.294, 0.024, 0.034, 0.021);
+  part(healer, sphere, tunic, s * 0.315, 1.26, 0, 0.123, 0.296, 0.143, s * 0.3);
+  part(healer, sphere, leather, s * 0.405, 1.06, 0.1, 0.09, 0.1, 0.12);
+  part(
+    healer,
+    pipe(
+      [
+        [s * 0.24, 1.45, 0.12],
+        [s * 0.14, 1.36, 0.226],
+        [0, 1.23, 0.237],
+      ],
+      0.022,
+    ),
+    brass,
+  );
+}
+part(
+  healer,
+  jewel,
+  material("light", 0x39ffad),
+  0,
+  1.27,
+  0.241,
+  0.052,
+  0.104,
+  0.05,
+);
+part(
+  healer,
+  pipe(
+    [
+      [0.43, 0, 0.13],
+      [0.42, 1, 0.13],
+      [0.48, 1.86, 0.13],
+    ],
+    0.04,
+  ),
+  leather,
+);
+part(healer, hoop, brass, 0.48, 1.89, 0.13, 0.153);
+part(
+  healer,
+  jewel,
+  material("light", 0x61ffaa),
+  0.48,
+  1.89,
+  0.13,
+  0.059,
+  0.113,
+  0.058,
+);
+aura(healer, 1.24, 0x4cffa8, 2.27);
+const flag = shape(healer, "gem", "#7dffcf", 0, 2.49, 0, 0.095, 0.18, 0.095);
+const pickups = plants.map((p) => {
+  let m = group(scene, p.x, height(p.x, p.z) + 0.74, p.z);
+  for (let s of [-1, 0, 1])
+    shape(m, "gem", "#58ff9d", s * 0.18, 0, 0, 0.15, 0.42, 0.15, -s * 0.56);
+  aura(m, 2, 0x44ff99);
+  return m;
+});
+const circles = sites.map((p, i) => {
+  if (i < 4 || i % 4 === 3) return null;
+  let m = shape(
+    scene,
+    "ring",
+    i < 8 ? "#6deaff" : "#ff5018",
+    p.x,
+    height(p.x, p.z) + 0.32,
+    p.z,
+    i < 8 ? 4 : 6,
+  );
+  m.rotation.x = PI / 2;
+  return m;
+});
 let spellClock = 2.5;
 function volley(e, a) {
   spellClock = e.hp < e.max / 2 ? 2.2 : 3.6;
-  for (let offset of [-0.43, 0, 0.43]) {
+  for (let offset of e.site === 7
+    ? [-0.86, -0.43, 0, 0.43, 0.86]
+    : e.site === 11
+      ? Array.from({ length: 12 }, (_, j) => (j * PI) / 6)
+      : [-0.43, 0, 0.43]) {
     let m = group();
-    shape(m, "gem", "#ff8844", 0, 0, 0, 0.32);
-    aura(m, 2.6, 0xff2618);
+    shape(m, "gem", e.site === 7 ? "#72dfff" : "#ff8844", 0, 0, 0, 0.32);
+    aura(m, 2.6, e.site === 7 ? 0x59bfff : 0xff2618);
     spells.push({
+      owner: e,
       m,
       x: e.x,
       z: e.z,
@@ -1675,8 +2035,8 @@ function fly(dt) {
     b.life -= dt;
     b.m.position.set(b.x, height(b.x, b.z) + 1, b.z);
     let contact = dist(S, b) < 0.81;
-    if (contact && !cleared(3)) wound(17);
-    if (contact || b.life <= 0 || cleared(3)) {
+    if (contact && b.owner.hp) wound(17);
+    if (contact || b.life <= 0 || !b.owner.hp) {
       scene.remove(b.m);
       spells.splice(i, 1);
     }
@@ -1742,23 +2102,295 @@ let zoom = 7.5,
   dirty = true;
 const timers = [0, 0, 0, 0],
   duration = [0.43, 3.5, 1, 0.7];
-const maxHP = () => 100 + 30 * S.vigor,
+const maxHP = () => 100 + 30 * S.vigor + (S.delivered ? 25 : 0),
   level = () => 1 + S.power + S.magic + S.vigor;
 function cleared(i) {
-  return enemies.every((e) => e.site !== i || !e.hp);
+  return (
+    (i < 4 || i % 4 === 3 || S.charges[i] >= (i < 8 ? 8 : 2)) &&
+    enemies.every((e) => e.site !== i || !e.hp)
+  );
 }
-function seals() {
-  return [0, 1, 2].filter(cleared).length;
+function seals(n = 0) {
+  return [0, 1, 2].filter((i) => cleared(i + n * 4)).length;
+}
+const ranks = () => seals() + seals(1) + seals(2);
+function finished(n) {
+  return n === 3 ? S.delivered : cleared(bossSite(n));
 }
 function objective() {
-  return sites
-    .filter((s, i) => !cleared(i) && (i < 3 || seals() === 3))
-    .sort((a, b) => dist(a, S) - dist(b, S))[0];
+  const n = S.track;
+  if (finished(n)) return null;
+  const choices =
+    n === 3
+      ? S.herbs.length === 5
+        ? [mira]
+        : plants.filter((p, i) => !S.herbs.includes(i))
+      : sites.filter(
+          (p, i) =>
+            Math.floor(i / 4) === n &&
+            !cleared(i) &&
+            (i % 4 !== 3 || seals(n) === 3),
+        );
+  return choices.sort((a, b) => dist(a, S) - dist(b, S))[0];
+}
+function progress(n) {
+  if (finished(n)) return "Concluída";
+  if (n === 3)
+    return S.herbs.length === 5
+      ? "Volte a Mira"
+      : "Ervas • " + S.herbs.length + "/5";
+  return seals(n) === 3
+    ? "Derrote " + (n === 1 ? "a " : "o ") + chapters[n].boss
+    : chapters[n].goal + " • " + seals(n) + "/3";
+}
+function trackQuest(n) {
+  S.track = n;
+  persist();
+  notice(chapters[n].title + " • " + progress(n));
+}
+function journal() {
+  panel("Diário de aventuras", "Escolha uma missão para seguir pela bússola.", [
+    ...chapters.map((c, n) => [
+      (finished(n) ? "✓ " : n === S.track ? "◆ " : "") +
+        c.title +
+        " • " +
+        progress(n),
+      () => {
+        panel(
+          c.title,
+          "<em>" + c.region + "</em><p>" + c.desc + "</p>" + progress(n),
+          [
+            ...(finished(n)
+              ? []
+              : [["Acompanhar missão", () => trackQuest(n)]]),
+            ["Voltar ao diário", journal],
+            ["Retomar jogo"],
+          ],
+        );
+      },
+    ]),
+    ["Voltar ao jogo"],
+  ]);
+}
+function campMenu() {
+  if (
+    enemies.some(
+      (e) =>
+        e.hp &&
+        (!e.boss || seals(Math.floor(e.site / 4)) === 3) &&
+        dist(e, S) < 13,
+    )
+  ) {
+    notice("Afaste-se dos inimigos para viajar");
+    return;
+  }
+  panel(
+    "Fogueiras",
+    "Visite as fogueiras para liberar a viagem rápida. Descansar recupera vida e energia.",
+    [
+      ...S.camps.map((n) => [
+        chapters[n].region,
+        () => {
+          Object.assign(S, bases[n], { hp: maxHP(), mp: 100, checkpoint: n });
+          yaw = 0;
+          inv = 2;
+          dash = hit = 0;
+          persist();
+          notice("Descanso • " + chapters[n].region);
+        },
+      ]),
+      ["Voltar", menu],
+    ],
+  );
+}
+function followNext() {
+  if (finished(S.track)) {
+    let n = chapters.findIndex((_, i) => !finished(i));
+    if (n >= 0) S.track = n;
+  }
+  persist();
+}
+function completeSite(i) {
+  S.pots++;
+  persist();
+  if (i % 4 !== 3) {
+    advance();
+    return;
+  }
+  const n = Math.floor(i / 4),
+    c = chapters[n];
+  followNext();
+  const ending = [0, 1, 2].every(finished);
+  panel(
+    ending ? "A coroa de Eldora" : n === 0 ? "Eldora renasce" : c.title,
+    c.end +
+      (ending
+        ? "<p>As três fortalezas estão livres. Os povos da serra, do vale e das cinzas entregam a você a coroa do reino.</p>"
+        : "") +
+      "<p>Nível " +
+      level() +
+      " • " +
+      [0, 1, 2].filter(finished).length +
+      "/3 fortalezas • " +
+      S.loot.length +
+      "/12 baús</p>",
+    [
+      ["Continuar explorando"],
+      ["Diário de aventuras", journal],
+      ["Menu principal", leave],
+    ],
+  );
+}
+function advance() {
+  if (level() <= ranks())
+    panel(
+      "Nível " + (level() + 1),
+      "Escolha uma bênção permanente.",
+      [
+        ["Lâmina • +9 de dano", "power"],
+        ["Vigor • +30 de vida", "vigor"],
+        ["Arcano • +24 de magia", "magic"],
+      ].map(([l, k]) => [
+        l,
+        () => {
+          S[k]++;
+          S.hp = maxHP();
+          S.mp = 100;
+          persist();
+          advance();
+        },
+      ]),
+    );
+}
+let hazard = null,
+  ashClock = 2;
+function worldTick(dt) {
+  const region = regionAt(S.x);
+  if (region !== lastArea) {
+    lastArea = region;
+    notice(chapters[region].region);
+  }
+  scene.fog.color.lerp(
+    new T.Color([0xffbc91, 0xbedafa, 0xe48361][region]),
+    clamp(dt * 1.6),
+  );
+  sun.color.lerp(
+    new T.Color([0xffcf86, 0xbfe6ff, 0xff833a][region]),
+    clamp(dt * 1.6),
+  );
+  flag.visible = !S.delivered;
+  flag.position.y = 2.49 + sin(time * 3) * 0.087;
+  healer.rotation.y = atan2(S.x - mira.x, S.z - mira.z);
+  if (!S.delivered && S.met && dist(S, mira) < 2.6 && S.herbs.length < 5)
+    notice("Mira • Ervas " + S.herbs.length + "/5");
+  if (dialog.open) return;
+  for (let [i, b] of bases.entries()) {
+    if (dist(b, S) < 6 && S.checkpoint !== i) {
+      S.checkpoint = i;
+      if (!S.camps.includes(i)) S.camps.push(i);
+      S.hp = maxHP();
+      S.mp = 100;
+      persist();
+      sound(410, 0.44, 810);
+      notice("Fogueira • " + chapters[i].region);
+    }
+  }
+  pickups.forEach((m, i) => {
+    m.visible = !S.herbs.includes(i);
+    m.rotation.y = time;
+    if (m.visible && dist(S, plants[i]) < 1.9) {
+      m.visible = false;
+      S.herbs.push(i);
+      sound(620, 0.3, 1000);
+      persist();
+      notice(
+        S.herbs.length === 5
+          ? "Leve as ervas a Mira"
+          : "Erva de Mira • " + S.herbs.length + "/5",
+      );
+    }
+  });
+  if (!S.delivered && dist(S, mira) < 2.6) {
+    if (S.herbs.length === 5) {
+      S.delivered = true;
+      S.hp = maxHP();
+      followNext();
+      panel(
+        "A cura de Mira",
+        "“Com estas ervas, o inverno não levará mais ninguém.”<p>Mira lhe oferece uma infusão. Sua vida máxima aumentou em 25.</p>",
+        [["Continuar"], ["Diário", journal]],
+      );
+      return;
+    }
+    if (!S.met) {
+      S.met = true;
+      persist();
+      panel(
+        "Mira, a curandeira",
+        "“Preciso de cinco ervas luminosas para cuidar dos feridos. Você pode encontrá-las nas estradas.”",
+        [["Seguir A cura de Mira", () => trackQuest(3)], ["Mais tarde"]],
+      );
+      return;
+    }
+  }
+  for (let i = 4; i < 11; i++) {
+    let ring = circles[i];
+    if (!ring) continue;
+    let goal = i < 8 ? 8 : 2;
+    ring.visible = S.charges[i] < goal;
+    if (!ring.visible || dist(S, sites[i]) > (i < 8 ? 4 : 6)) continue;
+    if (i < 8) {
+      S.charges[i] = Math.min(8, S.charges[i] + dt);
+      if (S.charges[i] >= 8) {
+        burst(sites[i], "#96feff", 4);
+        sound(600, 0.5, 890);
+        if (cleared(i)) completeSite(i);
+        else {
+          notice("Farol aceso • Derrote a guarda");
+          persist();
+        }
+      } else
+        notice("Acendendo farol • " + Math.floor(S.charges[i] * 12.5) + "%");
+    } else {
+      notice("Pulso arcano na forja • " + S.charges[i] + "/2");
+      ashClock -= dt;
+      if (ashClock <= 0 && !hazard) {
+        ashClock = 2.6;
+        const m = shape(
+          scene,
+          "ring",
+          "#ff280d",
+          S.x,
+          height(S.x, S.z) + 0.19,
+          S.z,
+          2.35,
+        );
+        m.rotation.x = PI / 2;
+        hazard = { x: S.x, z: S.z, m, life: 1.25 };
+      }
+    }
+  }
+  if (hazard && (hazard.life -= dt) <= 0) {
+    scene.remove(hazard.m);
+    burst(hazard, "#ff6100", 2.35);
+    if (dist(S, hazard) < 2.35) wound(18);
+    hazard = null;
+  }
+}
+function pulseForge() {
+  for (let i = 8; i <= 10; i++)
+    if (dist(S, sites[i]) <= 6 && S.charges[i] < 2) {
+      S.charges[i]++;
+      persist();
+      burst(sites[i], "#ffc249", 3);
+      if (cleared(i)) completeSite(i);
+      else if (S.charges[i] === 2) notice("Forja destruída • Derrote a guarda");
+    }
 }
 function persist() {
-  if (resetting) return;
   try {
     localStorage.setItem(key, JSON.stringify(S));
+    return true;
   } catch {
     notice("Salvamento indisponível neste navegador");
   }
@@ -1785,6 +2417,8 @@ function wake() {
   audio?.resume();
 }
 function panel(title, body, buttons) {
+  drag = null;
+  $("#stick i").style.transform = "";
   held.clear();
   stickX = stickY = 0;
   article.innerHTML = "<h1>" + title + "</h1>" + body;
@@ -1799,36 +2433,34 @@ function panel(title, body, buttons) {
   }
   dialog.showModal();
 }
-function restart() {
-  resetting = true;
-  try {
-    localStorage.removeItem(key);
-  } catch {}
-  location.reload();
+function leave() {
+  if (persist()) location.reload();
+  else
+    panel(
+      "Falha ao salvar",
+      "O navegador não permitiu salvar. Se sair agora, você poderá perder o progresso.",
+      [["Continuar"], ["Sair sem salvar", () => location.reload()]],
+    );
 }
 function menu() {
   panel(
-    "Eldora",
-    "Derrote os guardiões dos três portais para enfrentar o Rei da Névoa na fortaleza.<p>WASD ou setas para andar • Arraste para olhar • J ou clique para atacar • Q para magia • Espaço para esquivar • F para curar • M para mapa • I para mochila</p>Semente " +
-      S.seed,
+    chapters[regionAt(S.x)].region,
+    chapters[S.track].title + " • " + progress(S.track),
     [
       ["Continuar"],
+      ["Diário de aventuras", journal],
+      ["Fogueiras • Viagem rápida", campMenu],
+      ["Controles", () => panel("Controles", controlsText, [["Voltar", menu]])],
       [
         "Som " + (S.muted ? "desligado" : "ligado"),
         () => {
-          S.muted = !S.muted;
+          profile.muted = S.muted = !S.muted;
+          storeSettings();
           persist();
           menu();
         },
       ],
-      [
-        "Novo mundo",
-        () =>
-          panel("Novo mundo", "Apagar esta aventura e gerar outro vale?", [
-            ["Cancelar", menu],
-            ["Gerar novo mundo", restart],
-          ]),
-      ],
+      ["Salvar e voltar ao menu", leave],
     ],
   );
 }
@@ -1849,52 +2481,16 @@ function inventory() {
       S.pots +
       " (60 de cura)<br>Baús encontrados • " +
       S.loot.length +
-      "/6</p>",
+      "/12</p>",
     [["Voltar"], ["Usar poção", () => action("f")]],
   );
 }
-function advance() {
-  if (cleared(3)) {
-    panel(
-      "Eldora renasce",
-      "O Rei da Névoa caiu. Os três selos voltaram a brilhar e as trilhas do vale estão seguras.<p>Nível " +
-        level() +
-        " • " +
-        S.loot.length +
-        "/6 baús • Semente " +
-        S.seed +
-        "</p>",
-      [["Explorar o vale"], ["Outra aventura", restart]],
-    );
-    return;
-  }
-  if (level() <= seals()) {
-    panel(
-      "Nível " + (level() + 1),
-      "Selo recuperado! Escolha uma bênção permanente.",
-      [
-        ["Lâmina • +9 de dano", "power"],
-        ["Vigor • +30 de vida", "vigor"],
-        ["Arcano • +24 de magia", "magic"],
-      ].map(([l, k]) => [
-        l,
-        () => {
-          S[k]++;
-          S.hp = maxHP();
-          S.mp = 100;
-          persist();
-          advance();
-        },
-      ]),
-    );
-  }
-}
 function fallen() {
-  panel("Você caiu", "Os selos e itens continuam com você.", [
+  panel("Você caiu", "Suas conquistas e itens continuam com você.", [
     [
-      "Voltar ao início do vale",
+      "Voltar à fogueira",
       () => {
-        Object.assign(S, spawn, {
+        Object.assign(S, bases[S.checkpoint], {
           hp: maxHP(),
           mp: 100,
           pots: Math.max(2, S.pots),
@@ -1910,11 +2506,12 @@ function fallen() {
 function action(k) {
   if (dialog.open) return;
   if (k === "escape") return menu();
+  if (k === "l") return journal();
   if (k === "i") return inventory();
   if (k === "m") {
     panel(
       "Mapa de Eldora",
-      '<canvas width="680" height="680"></canvas><p>▲ Você　 ◆ Portais　 ■ Baús<br>Vermelho indica a fortaleza.</p>',
+      '<canvas width="1000" height="440"></canvas><p>▲ Você　 ◎ Objetivo　 ■ Baús　 Verde • Ervas<br>Azul • Fogueiras　 Vermelho • Fortalezas</p>',
       [["Voltar"]],
     );
     drawMap($("article canvas"), true);
@@ -1941,7 +2538,10 @@ function action(k) {
     burst(S, "#ffd872", 1.6);
   } else {
     if (i && S.mp < 35) return notice("Energia insuficiente");
-    if (i) S.mp -= 35;
+    if (i) {
+      S.mp -= 35;
+      pulseForge();
+    }
     hit = 0.32;
     sound(i ? 690 : 185, i ? 0.36 : 0.14, 48);
     burst(S, i ? "#66ffff" : "#fff5bc", i ? 6 : 2.8);
@@ -1949,7 +2549,7 @@ function action(k) {
       .filter(
         (e) =>
           e.hp &&
-          (!e.boss || seals() === 3) &&
+          (!e.boss || seals(Math.floor(e.site / 4)) === 3) &&
           dist(e, S) < (i ? 6 : 2.85) + (e.boss ? 0.7 : 0),
       )
       .sort((a, b) => dist(a, S) - dist(b, S));
@@ -1968,11 +2568,15 @@ function action(k) {
         S.mp = Math.min(100, S.mp + 18);
         sound(380, 0.3, 780);
         if (cleared(e.site)) {
-          S.pots++;
-          persist();
-          advance();
+          completeSite(e.site);
         } else {
-          notice("Guardião derrotado");
+          notice(
+            e.site >= 4 && enemies.every((a) => a.site !== e.site || !a.hp)
+              ? e.site < 8
+                ? "Fique no círculo azul"
+                : "Use Q junto à forja"
+              : "Guardião derrotado",
+          );
           persist();
         }
       }
@@ -1982,7 +2586,7 @@ function action(k) {
 }
 dialog.oncancel = (e) => {
   e.preventDefault();
-  if (S.hp && level() > seals()) dialog.close();
+  if (S.hp && level() > ranks()) dialog.close();
 };
 onkeydown = (e) => {
   let k = e.key.toLowerCase();
@@ -2027,7 +2631,7 @@ document.querySelectorAll("#hud button").forEach(
 onpointerdown = (e) => {
   wake();
   if (dialog.open) return;
-  let btn = e.target.closest("button");
+  let btn = e.target.closest("button,#quest");
   if (btn) {
     let k = btn.id === "map" ? "m" : btn.dataset.k;
     if (k === "j") held.add("tap");
@@ -2082,9 +2686,8 @@ function update(dt) {
       S.z += (S.z - o.z) * (o.r / d - 1);
     }
   }
-  let scale = Math.max(1, hypot(S.x, S.z) / 47);
-  S.x /= scale;
-  S.z /= scale;
+  S.x = clamp(S.x, -116, 116);
+  S.z = clamp(S.z, -46, 46);
   Object.assign(player.position, { x: S.x, y: height(S.x, S.z), z: S.z });
   pose(player, Math.min(1, l), sin(PI * clamp(hit / 0.32)), time);
   player.body.rotation.x = dash > 0 ? -0.46 : 0;
@@ -2105,10 +2708,15 @@ function update(dt) {
       sound(550, 0.34, 900);
       persist();
     }
+  worldTick(dt);
   let nearest = null;
   for (let e of enemies) {
-    e.m.visible = !!e.hp && (!e.boss || seals() === 3);
+    e.m.visible = !!e.hp && (!e.boss || seals(Math.floor(e.site / 4)) === 3);
     if (!e.m.visible) continue;
+    if (dist(S, e) > 53) {
+      e.m.visible = false;
+      continue;
+    }
     let d = dist(e, S),
       a = atan2(S.x - e.x, S.z - e.z),
       walk = 0,
@@ -2129,7 +2737,10 @@ function update(dt) {
           e.hit = 0.35;
           e.cd = e.boss ? 0.88 : 1.28;
           burst(e, "#ff3434", reach);
-          if (d < reach) wound(e.boss ? 32 : 12 + e.site * 2);
+          if (d < reach)
+            wound(
+              e.boss ? 32 : 12 + (e.site % 4) * 2 + Math.floor(e.site / 4) * 3,
+            );
         }
       } else if (e.stun <= 0) {
         if (d > reach * 0.77) {
@@ -2147,15 +2758,23 @@ function update(dt) {
   }
   fly(dt);
   $("#target").innerHTML = nearest
-    ? (nearest.boss ? "Rei da Névoa" : "Guardião do selo") +
+    ? (nearest.boss
+        ? chapters[Math.floor(nearest.site / 4)].boss
+        : ["Guardião do selo", "Sentinela glacial", "Guarda da forja"][
+            Math.floor(nearest.site / 4)
+          ]) +
       '<i style="width:' +
       (100 * nearest.hp) / nearest.max +
       '%"></i>'
-    : seals() < 3 && dist(S, sites[3]) < 12
+    : sites.some(
+          (p, i) =>
+            i % 4 === 3 && seals(Math.floor(i / 4)) < 3 && dist(S, p) < 12,
+        )
       ? "Fortaleza selada"
       : "";
   runes.forEach((m, i) => {
-    m.visible = !cleared(i);
+    m.visible =
+      i < 4 || i % 4 === 3 ? !cleared(i) : S.charges[i] < (i < 8 ? 8 : 2);
     m.rotation.y = time * 1.3;
     m.position.y = height(sites[i].x, sites[i].z) + 2 + 0.25 * sin(time * 2);
   });
@@ -2168,13 +2787,19 @@ function update(dt) {
       fx.splice(i, 1);
     }
   }
-  particles.forEach((p, i) =>
+  particles.forEach((p, i) => {
+    p.material = material("light", [light, "#c8faff", "#ff5b22"][lastArea]);
     p.position.set(
       S.x + sin(i * 529.1 + time * 0.043) * 11,
-      player.position.y + 2.3 + 2 * sin(i + time * 0.7),
+      player.position.y +
+        (lastArea === 1
+          ? 7 - ((i * 3.47 + time * 1.48) % 7)
+          : lastArea === 2
+            ? (i * 3.47 + time * 1.36) % 7
+            : 2.3 + 2 * sin(i + time * 0.7)),
       S.z + cos(i * 21.7 + time * 0.058) * 12,
-    ),
-  );
+    );
+  });
   let behind = zoom * cos(pitch);
   camera.position.set(
     S.x - sin(yaw) * behind,
@@ -2191,18 +2816,16 @@ function update(dt) {
   sun.position.copy(player.position).add(vec(-31, 42, -20));
 }
 const mapLayer = document.createElement("canvas");
-mapLayer.width = mapLayer.height = 680;
+mapLayer.width = 1500;
+mapLayer.height = 660;
 let pen = mapLayer.getContext("2d");
-pen.translate(340, 340);
+pen.translate(750, 330);
 pen.scale(6, 6);
-pen.fillStyle = "#317582";
-pen.fillRect(-60, -60, 120, 120);
-for (let r = 51; r > 0; r -= 0.4) {
-  pen.fillStyle =
-    r > 49 ? "#c6b275" : "hsl(104 29% " + (31 + 6 * cos(r * 0.3)) + "%)";
-  pen.beginPath();
-  pen.arc(0, 0, r, 0, 7);
-  pen.fill();
+pen.fillStyle = "#28506b";
+pen.fillRect(-125, -55, 250, 110);
+for (let n of [0, 1, 2]) {
+  pen.fillStyle = ["#577542", "#94bad1", "#8f5041"][n];
+  pen.fillRect([-45, -118, 45][n], -48, n ? 73 : 90, 96);
 }
 for (let a of trees) {
   pen.fillStyle = "#124038aa";
@@ -2221,14 +2844,14 @@ for (let [a, b] of roads) {
 function drawMap(canvas, full = false) {
   let ctx = canvas.getContext("2d"),
     r = canvas.width / 2,
-    s = r / (full ? 56 : 32);
+    s = r / (full ? 125 : 32);
   ctx.save();
   ctx.fillStyle = "#265970";
   ctx.fillRect(0, 0, r * 2, r * 2);
-  ctx.translate(r, r);
+  ctx.translate(r, canvas.height / 2);
   ctx.scale(s, s);
   if (!full) ctx.translate(-S.x, -S.z);
-  ctx.drawImage(mapLayer, -340 / 6, -340 / 6, 680 / 6, 680 / 6);
+  ctx.drawImage(mapLayer, -125, -55, 250, 110);
   ctx.strokeStyle = "#23162a";
   ctx.lineWidth = 0.45;
   function icon(p, c, size, rot) {
@@ -2246,11 +2869,41 @@ function drawMap(canvas, full = false) {
   sites.forEach((p, i) =>
     icon(
       p,
-      cleared(i) ? "#5ae9bf" : i === 3 ? "#fc4743" : "#ffdd5c",
+      cleared(i) ? "#5ae9bf" : i % 4 === 3 ? "#fc4743" : "#ffdd5c",
       1.72,
       PI / 4,
     ),
   );
+  bases.forEach((p, i) =>
+    icon(p, S.camps.includes(i) ? "#65dfff" : "#4054bc", 1.75, 0),
+  );
+  plants.forEach((p, i) => {
+    if (!S.herbs.includes(i)) icon(p, "#46ff87", 1.32, PI / 4);
+  });
+  if (!S.delivered) icon(mira, "#48ffba", 1.38, 0);
+  let focus = objective();
+  if (focus) {
+    ctx.beginPath();
+    ctx.arc(focus.x, focus.z, 3.28, 0, 2 * PI);
+    ctx.strokeStyle = "#fffdbb";
+    ctx.lineWidth = 0.82;
+    ctx.stroke();
+    ctx.strokeStyle = "#23162a";
+  }
+  if (full) {
+    ctx.font = "4.8px Cinzel";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 0.85;
+    ctx.strokeStyle = "#11182f";
+    ctx.fillStyle = "#fff3c7";
+    for (let [i, b] of bases.entries()) {
+      ctx.strokeText(chapters[i].region, b.x, 41);
+      ctx.fillText(chapters[i].region, b.x, 41);
+    }
+    ctx.strokeText("Mira", -10, 21);
+    ctx.fillText("Mira", -10, 21);
+    ctx.lineWidth = 0.45;
+  }
   ctx.translate(S.x, S.z);
   ctx.rotate(yaw);
   ctx.fillStyle = "white";
@@ -2278,11 +2931,8 @@ function hud() {
       b.style.setProperty("--cd", 100 - (100 * timers[i]) / duration[i] + "%"),
     );
   let dest = objective();
-  $("#goal").textContent = !dest
-    ? "Vale libertado"
-    : seals() < 3
-      ? "Recupere os selos  •  " + seals() + " / 3"
-      : "Derrote o Rei da Névoa";
+  $("#quest div").innerHTML = "<em>◆</em> " + chapters[S.track].title;
+  $("#goal").textContent = progress(S.track);
   let ticks = "";
   for (let i = 0; i < 24; i++) {
     let a = (i * PI) / 12 - yaw,
@@ -2306,7 +2956,7 @@ function hud() {
       ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"][
         Math.round((a * 4) / PI + 8000) % 8
       ];
-  } else $("#region").textContent = "Vale de Eldora";
+  } else $("#region").textContent = chapters[regionAt(S.x)].region;
 }
 let last = performance.now(),
   nextUI = 0,
@@ -2328,6 +2978,16 @@ function frame(now) {
   draw();
   dirty = false;
 }
+$("#quest").onkeydown = (e) => {
+  if (e.key === "Enter") journal();
+};
+startScreen.hidden = true;
+$("#hud").hidden = false;
+followNext();
+// The extended road network may place a legacy save inside new scenery.
+if (!journey.camps && obstacles.some((o) => dist(S, o) < o.r))
+  Object.assign(S, bases[S.checkpoint]);
 if (!S.hp) fallen();
-else if (level() <= seals()) advance();
+else if (level() <= ranks()) advance();
+else notice("Diário de aventuras • L ou ☰");
 frame(last);

@@ -1,12 +1,33 @@
-# Eldora • Os Três Selos
+# Eldora • Crônicas do Reino
 
-RPG de ação 3D em português. Baixe [Eldora.html](https://github.com/Redondoguibi/Testathos/raw/refs/heads/main/Eldora.html) e abra o arquivo em um navegador moderno com WebGL. Tudo está incluído no HTML. A versão em arquivos separados abre pelo `index.html`.
+[Baixar o jogo em um arquivo HTML](https://github.com/Redondoguibi/Testathos/raw/refs/heads/main/Eldora.html)
 
-![Cavaleiro na trilha de Eldora](vale.png)
+Abra `Eldora.html` em um navegador com WebGL. Todas as texturas, fontes, scripts e a arte da capa estão incluídos. O jogo funciona offline. Em dispositivos com menos recursos, escolha **Opções → Gráficos leves** antes de jogar.
 
-## Aventura
+![Menu de Eldora](menu.png)
 
-Siga a seta sob o minimapa. Derrote os guardiões dos três portais dourados, escolha uma bênção por selo e entre na fortaleza vermelha. O Rei da Névoa dispara projéteis em leque. Saia dos círculos vermelhos antes do golpe. Cada baú concede duas poções e mais dois pontos de dano de espada.
+## Um reino para explorar
+
+Comece no vale. Siga as estradas para oeste até a Serra de Nival ou para leste até as Terras de Brasa. O mundo é contínuo e as novas partidas usam o mesmo mapa. O personagem conserva o equipamento, as bênçãos e a vida entre regiões.
+
+Abra o diário com **L** ou toque no título da missão. Acompanhar outra aventura muda a bússola. Você pode cumprir os objetivos em qualquer ordem.
+
+| Aventura | Objetivo |
+| --- | --- |
+| Os Três Selos | Derrote os guardiões dos portais e o Rei da Névoa. |
+| Luzes do Norte | Passe oito segundos dentro de cada círculo azul, elimine as sentinelas e enfrente a Rainha da Geada. |
+| Coração de Cinzas | Use o pulso arcano duas vezes perto de cada forja, vença a guarda e enfrente o Senhor das Cinzas. Saia dos círculos vermelhos antes da explosão. |
+| A cura de Mira | Recolha as cinco ervas verdes das estradas e entregue-as a Mira no vale. A recompensa acrescenta 25 pontos à vida máxima. |
+
+Cada objetivo regional concluído antes de um chefe dá uma escolha de bênção. Cada um dos 12 baús concede duas poções e dois pontos de dano de espada. A vitória sobre os três chefes rende a coroa de Eldora. Depois do final, você pode explorar livremente.
+
+![Vale de Eldora](vale.png)
+
+| Serra de Nival | Terras de Brasa |
+| --- | --- |
+| ![Farol na serra](serra.png) | ![Forja nas cinzas](brasa.png) |
+
+## Controles
 
 | Ação | Comando |
 | --- | --- |
@@ -16,25 +37,21 @@ Siga a seta sob o minimapa. Derrote os guardiões dos três portais dourados, es
 | Pulso arcano | Q |
 | Esquiva | Espaço |
 | Poção | F |
-| Mapa e mochila | M e I |
-| Pausa, som e novo mundo | Esc |
+| Mapa, mochila e diário | M, I e L |
+| Pausa, viagem rápida e menu principal | Esc |
 
-No celular, mova o controle à esquerda e toque nos ícones de ação à direita. Arraste o cenário para girar a câmera.
+No celular, use o controle esquerdo, arraste o cenário para girar a câmera e toque nos ícones de ação à direita. O botão ☰ abre a pausa.
 
-O progresso é salvo no armazenamento local do navegador. Inimigos feridos recuperam a vida ao recarregar. Inimigos derrotados continuam mortos. Trocar de navegador, endereço ou caminho do arquivo pode mudar o acesso ao salvamento. Para uma origem estável, use um servidor local.
+Visite as fogueiras para salvar pontos de retorno. Fora de combate, use **Esc → Fogueiras** para descansar e viajar a um acampamento descoberto. A derrota preserva equipamentos e objetivos. Recarregar restaura a vida de inimigos que sobreviveram.
+
+O salvamento automático depende do armazenamento local do navegador. Mudar de navegador, endereço ou caminho do arquivo pode mudar o acesso ao progresso. A edição aceita o salvamento anterior na mesma origem. Se o personagem estiver dentro de um novo obstáculo, ele retorna à fogueira. Iniciar outra aventura pelo menu pede confirmação antes de substituir o progresso.
 
 ## Desenvolvimento
 
-Edite `index.html`, `game.js` e `style.css`. Execute `python portable.py` para atualizar a edição portátil. Three.js r160 e as fontes Inter e Cinzel estão em `vendor/` com suas licenças.
+Edite `index.html`, `menu.js`, `game.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
 
-Para verificar a campanha, execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Com Playwright para Python e Chromium em `/usr/bin/chromium`, rode `python tests/journey.py` em outro terminal. O teste usa o navegador para carregar a página e operar menus e avança a simulação em passos fixos durante a travessia e os combates.
+Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal, com Playwright para Python e Chromium em `/usr/bin/chromium`, use os comandos abaixo.
 
-A geração conecta os pontos principais por seis trilhas e exclui árvores e rochas da faixa de passagem. A semente controla o relevo, os portais laterais e a distribuição da vegetação. As malhas repetidas são agrupadas por geometria e material com InstancedMesh.
-
-## Arte e verificação visual
-
-A iluminação do vale combina o sol baixo, luz de recorte, sombras filtradas e névoa. O renderizador usa texturas geradas em canvas, malhas de armadura articuladas e um passe de bloom em um quarto da largura e da altura da cena. O HUD permanece em HTML. A sequência aleatória usada para pintar materiais e gerar detalhes é independente da sequência do mapa.
-
-![Rei da Névoa na entrada da fortaleza](fortaleza.png)
-
-Com o mesmo servidor e dependências do teste de campanha, rode `python tests/visual.py /tmp/eldora` para capturar a entrada do vale, os três portais e a fortaleza na semente 245442. O teste verifica erros do WebGL e do navegador. Compare as imagens para inspecionar a luz, os materiais e a legibilidade dos personagens.
+- `python tests/journey.py` verifica menus, derrota, recuperação, travessia, as quatro aventuras, viagem rápida, salvamento e reinício. A simulação usa passos fixos durante as lutas e viagens.
+- `python tests/journey.py Eldora.html` verifica o mesmo percurso na edição portátil.
+- `python tests/visual.py /tmp/eldora` abre um salvamento do formato anterior, verifica erros de WebGL e captura as três regiões e seus chefes.

@@ -6,10 +6,14 @@
     content="width=device-width,initial-scale=1,user-scalable=no"
   />
   <link rel="icon" href="data:," />
-  <title>Eldora • Os Três Selos</title>
+  <title>Eldora • Crônicas do Reino</title>
   <link rel="stylesheet" href="style.css" />
   <body>
-    <div id="hud">
+    <main id="home">
+      <div id="front"></div>
+      <div id="utilities"></div>
+    </main>
+    <div id="hud" hidden>
       <section id="status">
         <div class="bar"><i id="life"></i><b>♥</b><span id="hp"></span></div>
         <div class="bar"><i id="mana"></i><b>ϟ</b><span id="mp"></span></div>
@@ -32,7 +36,13 @@
           ><strong id="lvl"></strong>
         </div>
       </section>
-      <section id="quest">
+      <section
+        id="quest"
+        role="button"
+        tabindex="0"
+        title="Diário de aventuras (L)"
+        data-k="l"
+      >
         <div><em>◆</em> Os Três Selos</div>
         <span id="goal"></span>
       </section>
@@ -55,6 +65,6 @@
     </div>
     <dialog><article></article></dialog>
     <script src="vendor/three.min.js"></script>
-    <script src="game.js"></script>
+    <script src="menu.js"></script>
   </body>
 </html>

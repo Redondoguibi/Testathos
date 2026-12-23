@@ -21,17 +21,20 @@ with sync_playwright() as pw:
     page.add_init_script("window.requestAnimationFrame=()=>0;"
                          f"localStorage.setItem('eldora-v1',JSON.stringify({json.dumps(save)}))")
     page.goto("http://127.0.0.1:8100/")
-    for site, name in enumerate(["vale", "portal", "oeste", "leste", "fortaleza"], -1):
+    page.get_by_role("button", name="Continuar").click()
+    page.wait_for_selector("#home",state="hidden")
+    for site, name in [(-1,"vale"),(3,"fortaleza"),(4,"serra"),(7,"geada"),(8,"brasa"),(11,"cinzas")]:
         if site >= 0:
             page.evaluate("""i=>{
-                S.x=sites[i].x; S.z=sites[i].z+(i===3?9:7);
-                if(i===3){
-                  S.kills=enemies.filter(e=>!e.boss).map(e=>e.id);
-                  enemies.filter(e=>!e.boss).forEach(e=>e.hp=0);
-                  S.power=3;
+                S.x=sites[i].x; S.z=sites[i].z+(i%4===3?9:7);
+                S.track=Math.floor(i/4);
+                if(i%4===3){
+                  S.kills=enemies.filter(e=>!e.boss&&e.site<i).map(e=>e.id);
+                  enemies.filter(e=>!e.boss&&e.site<i).forEach(e=>e.hp=0);
+                  S.charges.fill(8,0,i);S.power=ranks();
                 }
                 time+=.35;
-                update(.05);hud();draw()
+                for(let j=0;j<10;j++)update(.04);hud();draw()
             }""",site)
         page.screenshot(path=out / f"{name}.png")
         assert page.evaluate("renderer.getContext().getError()===0")
