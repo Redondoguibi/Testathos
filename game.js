@@ -7,6 +7,32 @@ const T = THREE,
   dist = (a, b) => hypot(a.x - b.x, a.z - b.z),
   point = (x, z) => ({ x, z }),
   vec = (...a) => new T.Vector3(...a);
+// Shared balance for the surface and dungeons. Values are in seconds or HP.
+const balance = Object.freeze({
+  bladeBase: 22, bladeRank: 6, chestBlade: 1, bladeSweep: .6,
+  arcaneBase: 50, arcaneRank: 30, arcaneCost: 30, evadeCost: 15,
+  cooldowns: Object.freeze([.52, 3.1, 1, 1.8]),
+  potHealBase: 35, potHealFraction: .18,
+  surfaceBossHP: Object.freeze([620, 980, 1450]),
+  surfaceBossHit: Object.freeze([26, 32, 38]),
+  surfaceSpellHit: Object.freeze([16, 20, 24]),
+  dungeonBossHP: Object.freeze([380, 650, 950]),
+});
+const potionHeal = () => Math.round(balance.potHealBase + maxHP()*balance.potHealFraction);
+const hitDamage = (magic, order) => magic ? dungeon.magic() :
+  Math.round(dungeon.sword() * (order === 0 ? 1 : balance.bladeSweep));
+function evadeDirection() {
+  const x=pressed("d","arrowright")-pressed("a","arrowleft")+stickX;
+  const z=pressed("w","arrowup")-pressed("s","arrowdown")+stickY;
+  const length=hypot(x,z);
+  if(length>.15){
+    dx=(x*cos(yaw)+z*sin(yaw))/length;
+    dz=(x*sin(yaw)-z*cos(yaw))/length;
+    player.rotation.y=atan2(-dx,-dz);
+  }else{
+    dx=-sin(player.rotation.y);dz=-cos(player.rotation.y);
+  }
+}
 const key = saveName;
 let dungeon = null;
 const S = Object.assign(
@@ -1874,8 +1900,8 @@ const player = knight(false),
 function spawnGuard(x, z, i, boss = false) {
   let m = knight(true, boss, i < 4 ? i : i < 8 ? 1 : 2),
     max = boss
-      ? [450, 590, 710][Math.floor(i / 4)]
-      : 65 + (i % 4) * 13 + Math.floor(i / 4) * 20;
+      ? balance.surfaceBossHP[Math.floor(i / 4)]
+      : 58 + (i % 4) * 11 + Math.floor(i / 4) * 19;
   m.scale.setScalar(boss ? 1.72 : 1);
   if (i >= 4 && boss)
     for (let j = 0; j < 7; j++) {
@@ -1909,7 +1935,7 @@ function spawnGuard(x, z, i, boss = false) {
     hp: S.kills.includes(id) ? 0 : max,
     max,
     ring,
-    cd: 0,
+    cd: boss ? .35 : .15 + (id % 3) * .28,
     wind: 0,
     hit: 0,
     stun: 0,
@@ -2071,7 +2097,7 @@ const circles = sites.map((p, i) => {
 });
 let spellClock = 2.5;
 function volley(e, a) {
-  spellClock = e.hp < e.max / 2 ? 2.2 : 3.6;
+  spellClock = e.hp < e.max / 2 ? 2.45 : 3.5;
   for (let offset of e.site === 7
     ? [-0.86, -0.43, 0, 0.43, 0.86]
     : e.site === 11
@@ -2115,7 +2141,7 @@ function fly(dt) {
     b.life -= dt;
     b.m.position.set(b.x, height(b.x, b.z) + 1, b.z);
     let contact = dist(S, b) < 0.81;
-    if (contact && b.owner.hp) wound(17);
+    if (contact && b.owner.hp) wound(balance.surfaceSpellHit[Math.floor(b.owner.site / 4)]);
     if (contact || b.life <= 0 || !b.owner.hp) {
       scene.remove(b.m);
       spells.splice(i, 1);
@@ -2181,7 +2207,7 @@ let zoom = 7.5,
   audio,
   dirty = true;
 const timers = [0, 0, 0, 0],
-  duration = [0.43, 3.5, 1, 0.7];
+  duration = balance.cooldowns;
 const maxHP = () => 100 + 30 * S.vigor + (S.delivered ? 25 : 0) + (dungeon?.bonusHP() || 0),
   level = () => 1 + S.power + S.magic + S.vigor;
 function cleared(i) {
@@ -2337,15 +2363,16 @@ function advance() {
       "Nível " + (level() + 1),
       "Escolha uma bênção permanente.",
       [
-        ["Lâmina • +9 de dano", "power"],
+        ["Lâmina • +" + balance.bladeRank + " de dano", "power"],
         ["Vigor • +30 de vida", "vigor"],
-        ["Arcano • +24 de magia", "magic"],
+        ["Arcano • +" + balance.arcaneRank + " de magia", "magic"],
       ].map(([l, k]) => [
         l,
         () => {
+          const oldMax=maxHP();
           S[k]++;
-          S.hp = maxHP();
-          S.mp = 100;
+          S.hp = Math.min(maxHP(), S.hp + maxHP()-oldMax + Math.round(maxHP()*.35));
+          S.mp = Math.min(100, S.mp + 40);
           persist();
           advance();
         },
@@ -2592,7 +2619,7 @@ function inventory() {
       maxHP() +
       " de vida<br>Poções • " +
       S.pots +
-      " (60 de cura)<br>Baús encontrados • " +
+      " (" + potionHeal() + " de cura)<br>Baús encontrados • " +
       S.loot.length +
       "/12</p>",
     [["Voltar"], ["Usar poção", () => action("f")]],
@@ -2646,23 +2673,22 @@ function action(k) {
     if (!S.pots || S.hp >= maxHP())
       return notice(S.pots ? "Vida cheia" : "Procure poções nos baús");
     S.pots--;
-    S.hp = Math.min(maxHP(), S.hp + 60);
+    S.hp = Math.min(maxHP(), S.hp + potionHeal());
     sound(420, 0.4, 820);
     burst(S, "#64ff99", 2);
     persist();
   } else if (i === 2) {
-    if (S.mp < 15) return notice("Energia insuficiente");
-    S.mp -= 15;
+    if (S.mp < balance.evadeCost) return notice("Energia insuficiente");
+    S.mp -= balance.evadeCost;
     dash = 0.2;
     inv = 0.36;
-    dx = -sin(player.rotation.y);
-    dz = -cos(player.rotation.y);
+    evadeDirection();
     sound(160);
     burst(S, "#ffd872", 1.6);
   } else {
-    if (i && S.mp < 35) return notice("Energia insuficiente");
+    if (i && S.mp < balance.arcaneCost) return notice("Energia insuficiente");
     if (i) {
-      S.mp -= 35;
+      S.mp -= balance.arcaneCost;
       pulseForge();
     }
     hit = 0.32;
@@ -2680,18 +2706,19 @@ function action(k) {
     if (victims.length)
       player.rotation.y = atan2(S.x - victims[0].x, S.z - victims[0].z);
     if (victims.length) soundtrack?.impact(victims[0], i);
-    for (let e of victims) {
+    for (let [order,e] of victims.entries()) {
       atmosphere.scatter(e, i ? 22 : 14);
       e.hp = Math.max(
         0,
-        e.hp - (i ? dungeon.magic() : dungeon.sword()),
+        e.hp - hitDamage(i,order),
       );
-      e.stun = i ? 0.54 : 0.12;
+      e.stun = i ? (e.boss ? .45 : .75) : .1;
+      if(i&&!e.boss){e.wind=0;e.cd=Math.max(e.cd,.35);}
       burst(e, "#ff6853", 1.05);
       if (!e.hp) {
         S.kills.push(e.id);
         e.m.visible = false;
-        S.mp = Math.min(100, S.mp + 18);
+        S.mp = Math.min(100, S.mp + 12);
         sound(380, 0.3, 780);
         if (cleared(e.site)) {
           completeSite(e.site);
@@ -2837,8 +2864,8 @@ function update(dt) {
     if (c.m.visible && dist(c, S) < 1.9) {
       c.m.visible = false;
       S.loot.push(c.j);
-      S.pots += 2;
-      notice("Baú aberto • +2 poções e +2 de dano");
+      S.pots++;
+      notice("Baú aberto • +1 poção e +1 de dano");
       sound(550, 0.34, 900);
       persist();
     }
@@ -2869,11 +2896,11 @@ function update(dt) {
         e.wind -= dt;
         if (e.wind <= 0) {
           e.hit = 0.35;
-          e.cd = e.boss ? 0.83 : 1.21;
+          e.cd = e.boss ? .78 : 1.32;
           burst(e, "#ff3434", reach);
           if (d < reach)
             wound(
-              e.boss ? 32 : 12 + (e.site % 4) * 2 + Math.floor(e.site / 4) * 3,
+              e.boss ? balance.surfaceBossHit[Math.floor(e.site / 4)] : 10 + (e.site % 4) * 2 + Math.floor(e.site / 4) * 4,
             );
         }
       } else if (e.stun <= 0) {
@@ -2882,7 +2909,7 @@ function update(dt) {
           e.x += sin(a) * step;
           e.z += cos(a) * step;
           walk = 1;
-        } else if (e.cd <= 0) e.wind = e.boss ? 0.81 : 0.59;
+        } else if (e.cd <= 0) e.wind = e.boss ? .86 : .66;
       }
     }
     e.ring.visible = e.wind > 0;

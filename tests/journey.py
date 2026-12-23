@@ -1,9 +1,9 @@
 """Play all four adventures from the title screen with fixed simulation steps."""
 from playwright.sync_api import sync_playwright
-import sys
+import os, sys
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path="/usr/bin/chromium",
+    browser = pw.chromium.launch(executable_path=os.getenv("ELDORA_CHROMIUM","/usr/bin/chromium"),
                                  args=["--no-sandbox", "--enable-unsafe-swiftshader"])
     page = browser.new_page(viewport={"width": 800, "height": 550})
     page.set_default_timeout(90000)

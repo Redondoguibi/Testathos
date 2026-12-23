@@ -2,9 +2,9 @@
 // Dungeons keep the surface coordinates and quest/kill IDs intact in eldora-v1.
 function createDungeons() {
   const themes = [
-    {name:"Cripta do Carvalho", region:"Vale de Eldora", boss:"O Guardião das Raízes", relic:"Selo do Carvalho", floor:0x514435, wall:0x726757, accent:0x8dff9a, hp:260, reward:"+6 dano de espada", rooms:["Vestíbulo","Claustro das raízes","Capela das runas","Santuário do carvalho"]},
-    {name:"Bastião de Cristal", region:"Serra de Nival", boss:"O Vigia de Cristal", relic:"Estrela de Nival", floor:0x425470, wall:0x5d7e97, accent:0x65dcff, hp:390, reward:"+20 vida máxima", rooms:["Pórtico glacial","Biblioteca congelada","Galeria dos cristais","Salão do vigia"]},
-    {name:"Fundição Subterrânea", region:"Terras de Brasa", boss:"O Mestre da Fornalha", relic:"Coração de Brasa", floor:0x4a3035, wall:0x6b4537, accent:0xff8846, hp:500, reward:"+18 dano arcano", rooms:["Pórtico de ferro","Oficina dos acólitos","Câmara da forja","Trono das brasas"]},
+    {name:"Cripta do Carvalho", region:"Vale de Eldora", boss:"O Guardião das Raízes", relic:"Selo do Carvalho", floor:0x514435, wall:0x726757, accent:0x8dff9a, hp:balance.dungeonBossHP[0], reward:"+6 dano de espada", rooms:["Vestíbulo","Claustro das raízes","Capela das runas","Santuário do carvalho"]},
+    {name:"Bastião de Cristal", region:"Serra de Nival", boss:"O Vigia de Cristal", relic:"Estrela de Nival", floor:0x425470, wall:0x5d7e97, accent:0x65dcff, hp:balance.dungeonBossHP[1], reward:"+20 vida máxima", rooms:["Pórtico glacial","Biblioteca congelada","Galeria dos cristais","Salão do vigia"]},
+    {name:"Fundição Subterrânea", region:"Terras de Brasa", boss:"O Mestre da Fornalha", relic:"Coração de Brasa", floor:0x4a3035, wall:0x6b4537, accent:0xff8846, hp:balance.dungeonBossHP[2], reward:"+18 dano arcano", rooms:["Pórtico de ferro","Oficina dos acólitos","Câmara da forja","Trono das brasas"]},
   ];
   const anchors = [point(12,29),point(-82,29),point(82,29)];
   const entries = anchors.map((p,n)=>{
@@ -171,7 +171,7 @@ function createDungeons() {
         m.scale.setScalar(boss?1.58:1);
         m.position.set(x,0,zz);
         let ring=shape(m,"ring",0xff5544,0,.09,0,1);ring.rotation.x=PI/2;ring.visible=false;
-        const max=boss?theme.hp:(50+n*20+r*13);
+        const max=boss?theme.hp:(48+n*22+r*11);
         foes.push({id,room:r,boss,x,z:zz,homeX:x,homeZ:zz,m,ring,max,hp:max,cd:.5+j*.22,wind:0,stun:0,hit:0,special:3.4});
       }
     }
@@ -282,31 +282,33 @@ function createDungeons() {
     const m=shape(interior.world,"ring",color,p.x,.13,p.z,1);m.rotation.x=PI/2;
     interior.fx.push({m,t:0,r});
   }
-  const sword=()=>23+9*S.power+S.loot.length*2+(get(0).reward?6:0);
-  const magic=()=>42+24*S.magic+(get(2).reward?18:0);
+  const sword=()=>balance.bladeBase+balance.bladeRank*S.power+S.loot.length*balance.chestBlade+(get(0).reward?6:0);
+  const magic=()=>balance.arcaneBase+balance.arcaneRank*S.magic+(get(2).reward?18:0);
   function combat(k){
     const i=["j","q"," ","f"].indexOf(k);
     if(i<0||timers[i]>0)return;
     const p=pos();
     if(i===3){
       if(!S.pots||S.hp>=maxHP())return notice(S.pots?"Vida cheia":"Sem poções");
-      S.pots--;S.hp=Math.min(maxHP(),S.hp+60);sound(420,.4,820);fx(p,0x64ff99,2);persist();
+      S.pots--;S.hp=Math.min(maxHP(),S.hp+potionHeal());sound(420,.4,820);fx(p,0x64ff99,2);persist();
     }else if(i===2){
-      if(S.mp<15)return notice("Energia insuficiente");
-      S.mp-=15;dash=.2;inv=.36;dx=-sin(player.rotation.y);dz=-cos(player.rotation.y);
+      if(S.mp<balance.evadeCost)return notice("Energia insuficiente");
+      S.mp-=balance.evadeCost;dash=.2;inv=.36;evadeDirection();
       sound(160);fx(p,0xffd872,1.6);
     }else{
-      if(i&&S.mp<35)return notice("Energia insuficiente");
-      if(i)S.mp-=35;
+      if(i&&S.mp<balance.arcaneCost)return notice("Energia insuficiente");
+      if(i)S.mp-=balance.arcaneCost;
       hit=.32;sound(i?690:230,.22,65);fx(p,i?0x66ffff:0xfff5bc,i?6:2.8);
       const victims=interior.foes.filter(e=>e.hp&&e.room===activeRoom()&&dist(e,p)<(i?6:2.85)+(e.boss?.7:0)&&line(p,e)).sort((a,b)=>dist(a,p)-dist(b,p));
       if(victims.length)player.rotation.y=atan2(p.x-victims[0].x,p.z-victims[0].z);
-      for(const e of victims){
-        e.hp=Math.max(0,e.hp-(i?magic():sword()));
-        e.stun=i?.54:.12;fx(e,0xff6853,1.1);
+      for(const [order,e] of victims.entries()){
+        e.hp=Math.max(0,e.hp-hitDamage(i,order));
+        e.stun=i?(e.boss?.45:.75):.1;
+        if(i&&!e.boss){e.wind=0;e.cd=Math.max(e.cd,.35);}
+        fx(e,0xff6853,1.1);
         if(!e.hp){
           if(!current().defeated.includes(e.id))current().defeated.push(e.id);
-          S.mp=Math.min(100,S.mp+18);sound(380,.3,780);
+          S.mp=Math.min(100,S.mp+12);sound(380,.3,780);
           if(isClear(e.room)){
             S.pots++;notice(e.room===3?"Guardião derrotado • recolha a relíquia":"Sala purificada • ative a runa");
           }
@@ -377,8 +379,8 @@ function createDungeons() {
       if(e.wind>0){
         e.wind-=dt;
         if(e.wind<=0){
-          e.hit=.35;e.cd=e.boss?.95:1.25;fx(e,0xff3434,reach);
-          if(d<reach&&line(e,p))wound(e.boss?26+interior.n*5:10+interior.n*3+r*2);
+          e.hit=.35;e.cd=e.boss?.85:1.35;fx(e,0xff3434,reach);
+          if(d<reach&&line(e,p))wound(e.boss?24+interior.n*6:9+interior.n*4+r*2);
           if(dialog.open)break;
         }
       }else if(e.stun<=0){
@@ -388,7 +390,7 @@ function createDungeons() {
           move(e,sin(a)*step,cos(a)*step,.48);
           if(roomAt(e.z)!==before)Object.assign(e,prev);
           walk=dist(prev,e)>.001?1:0;
-        }else if(d<=reach*.8&&e.cd<=0&&line(e,p))e.wind=e.boss?.8:.58;
+        }else if(d<=reach*.8&&e.cd<=0&&line(e,p))e.wind=e.boss?.9:.66;
       }
       e.ring.visible=e.wind>0;e.ring.scale.setScalar(reach/e.m.scale.x);
       e.m.position.set(e.x,0,e.z);pose(e.m,walk,e.wind>0?-.57:sin(clamp(e.hit/.35)*PI),time);
@@ -398,7 +400,7 @@ function createDungeons() {
       const h=interior.hazards[i];h.life-=dt;
       if(h.life<=0||!h.owner.hp){
         interior.world.remove(h.m);interior.hazards.splice(i,1);
-        if(h.owner.hp){fx(h,0xff6038,h.r);if(dist(h,p)<h.r&&line(h,p))wound(16+interior.n*5);}
+        if(h.owner.hp){fx(h,0xff6038,h.r);if(dist(h,p)<h.r&&line(h,p))wound(18+interior.n*6);}
       }
     }
     if(dialog.open)return;

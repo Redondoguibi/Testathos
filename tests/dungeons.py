@@ -53,7 +53,7 @@ with sync_playwright() as pw:
                 let d=dungeon.state(), p=S.dungeonPosition;
                 for(let e of d.foes.filter(v=>v.room==={room})){{
                     if(!e.hp)continue;
-                    for(let i=0;i<120&&e.hp;i++){{
+                    for(let i=0;i<500&&e.hp;i++){{
                         p.x=e.x;p.z=e.z+1.1;
                         action('j');action('q');if(S.hp<55)action('f');
                         update(.05);
@@ -82,7 +82,7 @@ with sync_playwright() as pw:
         p.keyboard.press("Escape");click("Voltar à superfície");click("Sair")
         assert run("!dungeon.active() && S.dungeonPosition===null")
     assert run("S.dungeons.every(x=>x.reward&&x.runes===3) && S.kills.length===0")
-    assert run("dungeon.sword()===65&&dungeon.magic()===132&&maxHP()===180")
+    assert run("dungeon.sword()===52&&dungeon.magic()===158&&maxHP()===180")
     # Re-enter a completed dungeon: no extra enemy or chest rewards.
     run("Object.assign(S,{x:dungeon.entries[0].x,z:dungeon.entries[0].z});update(.05)")
     p.keyboard.press("t");click("Entrar")

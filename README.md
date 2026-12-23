@@ -20,7 +20,7 @@ Abra o diário com **L** ou toque no título da missão. Acompanhar outra aventu
 | A cura de Mira | Recolha as cinco ervas verdes das estradas e entregue-as a Mira no vale. A recompensa acrescenta 25 pontos à vida máxima. |
 | O canto dos sinos | Acompanhe a missão pelo diário. Toque o sino de cada região com **T**. A primeira nota chama uma raposa e as três notas juntas aumentam a regeneração de energia de 9 para 13 por segundo. |
 
-Cada objetivo regional concluído antes de um chefe dá uma escolha de bênção. Cada um dos 12 baús concede duas poções e dois pontos de dano de espada. A vitória sobre os três chefes rende a coroa de Eldora. Depois do final, você pode explorar livremente.
+Cada objetivo regional concluído antes de um chefe dá uma escolha de bênção. Cada um dos 12 baús concede uma poção e um ponto de dano de espada. A vitória sobre os três chefes rende a coroa de Eldora. Depois do final, você pode explorar livremente.
 
 ![Vale de Eldora](vale.png)
 
@@ -41,6 +41,12 @@ Procure o ícone violeta no mapa (ou abra **L → Masmorras** e marque a entrada
 As conquistas e os itens são preservados após a derrota ou o retorno à superfície. Recarregar continua na posição salva; guardiões derrotados, runas e relíquias permanecem registrados. O baú do chefe só concede sua recompensa uma vez. Abra o menu de pausa para sair da masmorra com segurança. O salvamento mantém as coordenadas da superfície e registra o interior separadamente para compatibilidade com a versão anterior.
 
 A vegetação dos biomas recebeu mais detalhes decorativos sem alterar a geração das colisões. Os guardas da superfície se movem ligeiramente mais rápido e têm um intervalo de ataque um pouco menor. Nos celulares, os controles principais preservam alvos de toque de pelo menos 44 px e o ataque contínuo usa o identificador de seu próprio dedo.
+
+## Equilíbrio de combate
+
+A espada causa 22 de dano base, mais 6 por bênção de lâmina e 1 por baú encontrado. O golpe acerta o inimigo mais próximo com força total e os demais com 60% do dano. O pulso arcano causa 50 de dano base, mais 30 por bênção de arcano, custa 30 de energia e interrompe a preparação de ataques dos guardas comuns. A esquiva acompanha sua direção de movimento, inclusive no controle de toque, e custa 15 de energia. Cada bênção de vigor preserva seu aumento de 30 pontos de vida máxima; as bênçãos restauram 35% da vida máxima (além do aumento de vida) e até 40 de energia. As poções curam 35 + 18% da vida máxima, arredondado, com intervalo de 1,8 segundo. As fogueiras mantêm o descanso completo.
+
+Os chefes da superfície têm 620, 980 e 1.450 de vida, respectivamente. Os chefes das masmorras têm 380, 650 e 950. A dificuldade regional cresce com o equipamento e as bênçãos esperados; não há escalonamento de vida com o nível do jogador. A exploração e as relíquias continuam opcionais. O progresso salvo (inventário, níveis, relíquias e objetivos) permanece compatível.
 
 ## O reino depois do pôr do sol
 
@@ -86,6 +92,8 @@ Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal
 - `python tests/immersion.py /tmp/eldora-immersion` verifica a edição portátil, o descanso, os três sinos, o bônus de energia, o retorno da raposa após recarregar, o clima e o sinal de áudio antes e depois de silenciar.
 
 - `ELDORA_CHROMIUM=/caminho/chromium python tests/dungeons.py` verifica as três masmorras, portas, runas, combate, salvamento, relíquias não duplicáveis, retorno, e dimensões dos botões em retrato e paisagem. Use `Eldora.html` como argumento para testar o HTML portátil.
+
+- `ELDORA_CHROMIUM=/caminho/chromium python tests/balance.py` compara nove confrontos de chefes, usando três distribuições de bênçãos e ações reais em passos fixos. Os pré-requisitos são preparados pelo teste, não jogados manualmente.
 
 ## Referências de criação
 
