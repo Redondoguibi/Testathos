@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no"
+  />
+  <link rel="icon" href="data:," />
+  <title>Eldora • Os Três Selos</title>
+  <link rel="stylesheet" href="style.css" />
+  <body>
+    <div id="hud">
+      <section id="status">
+        <div class="bar"><i id="life"></i><b>♥</b><span id="hp"></span></div>
+        <div class="bar"><i id="mana"></i><b>ϟ</b><span id="mp"></span></div>
+        <div id="xp"><i></i></div>
+        <div id="portrait">
+          <svg viewBox="0 0 64 64">
+            <path fill="#ce4535" d="M28 21Q17 5 5 23Q9 1 35 9L40 20Z" />
+            <path
+              fill="#c6d8de"
+              d="M12 35Q11 15 32 13Q53 15 52 35L35 29V32L48 37L45 48L36 54V39L32 36L28 39V54L19 48L16 37L29 32V29Z"
+            />
+            <path
+              fill="#738493"
+              d="M32 14L32 35L28 39V54L19 48L16 37L29 32V29L12 35Q11 15 32 14"
+            />
+            <path
+              fill="#ffdb8b"
+              d="M9 32L27 25L32 9L37 25L55 32V36L35 30L32 42L29 30L9 36Z"
+            /></svg
+          ><strong id="lvl"></strong>
+        </div>
+      </section>
+      <section id="quest">
+        <div><em>◆</em> Os Três Selos</div>
+        <span id="goal"></span>
+      </section>
+      <div id="compass">
+        <div id="ticks"></div>
+        <b>▼</b>
+      </div>
+      <button id="map" title="Mapa (M)">
+        <canvas width="340" height="340"></canvas><b>N</b>
+      </button>
+      <div id="region">Vale de Eldora</div>
+      <div id="options">
+        <button data-k="i" title="Mochila (I)">🎒</button
+        ><button data-k="escape" title="Menu (Esc)">☰</button>
+      </div>
+      <div id="target"></div>
+      <div id="notice"></div>
+      <div id="hot"></div>
+      <div id="stick"><i></i></div>
+    </div>
+    <dialog><article></article></dialog>
+    <script src="vendor/three.min.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
