@@ -818,3 +818,5 @@ dialog button {
 @media (pointer:coarse) and (orientation:portrait) and (max-width:600px) {
   #target { top:max(212px,23%); }
 }
+dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+dialog canvas.atlas{width:min(100%,42vh);display:block;margin:0 auto}

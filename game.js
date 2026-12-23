@@ -38,6 +38,7 @@ let dungeon = null;
 const S = Object.assign(
   {
     track: 0,
+    voyages:Array(6).fill(0), caches:[], race:0, pulses:0, eclipse:false, starGift:'',
     bells: [],
     hour: 16.95,
     charges: Array(12).fill(0),
@@ -59,7 +60,7 @@ const plants = [
   point(-85, 19),
   point(85, 19),
 ];
-let lastArea = regionAt(S.x);
+let lastArea = placeName();
 let seed = S.seed;
 function random() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -710,9 +711,11 @@ for (let n of [1, 2]) {
     [b, sites[n]],
   );
 }
-function path(x, z) {
+const oldRoads=roads.slice();
+const frontier=planFrontier();
+function path(x,z,network=roads){
   let best = 100;
-  for (let [a, b] of roads) {
+  for (let [a,b] of network){
     let u = b.x - a.x,
       v = b.z - a.z,
       t = clamp(((x - a.x) * u + (z - a.z) * v) / (u * u + v * v));
@@ -723,15 +726,21 @@ function path(x, z) {
 let phase = range(0, 6);
 function height(x, z) {
   return (
+    clamp((Math.abs(z)-52)/23) * (1.9+1.72*sin(x*.075+z*.04)*cos(z*.084)+(x>38&&z>54?.94*cos(z*.33+x*.18):0)) +
     0.53 * sin(x * 0.23 + phase) +
     0.55 * cos(z * 0.24 + x * 0.06) +
     0.19 * sin(z * 0.5 + x * 0.4) +
     1.1 * sin(x * 0.09 + z * 0.08) +
-    Math.max(0, Math.abs(x) - 119, Math.abs(z) - 48) * -0.68
+    Math.max(0, Math.abs(x) - 119, Math.abs(z) - 194) * -0.68
   );
 }
 function ground() {
-  let g = new T.PlaneGeometry(264, 128, 528, 256).rotateX(-PI / 2),
+  const dirt=material("soil",0xffffff).clone();
+  dirt.vertexColors=true;
+  // Keep the original strip's RNG consumption unchanged.
+  for(const center of [0,-104,104,-176,176]){
+  const depth=center===0?128:Math.abs(center)===104?80:64;
+  let g=new T.PlaneGeometry(264,depth,528,center?depth:256).rotateX(-PI/2).translate(0,0,center),
     v = g.attributes.position,
     colors = [];
   for (let i = 0; i < v.count; i++) {
@@ -739,7 +748,7 @@ function ground() {
       z = v.getZ(i),
       y = height(x, z);
     v.setY(i, y);
-    let p = path(x, z) + range(-0.24, 0.24);
+    let p = path(x,z)+(center ? .24*sin(x*72+z*11) : range(-.24,.24));
     let col = new T.Color(
       p < 1.55 ? 0xce965d : p < 2 ? 0xb2a053 : y < -2 ? 0xb29c69 : 0x75a340,
     );
@@ -764,18 +773,19 @@ function ground() {
         ),
         clamp((x - 37) / 14),
       );
-    col.multiplyScalar(range(0.77, 1.13)).toArray(colors, i * 3);
+    terrainTint(col,x,z,p);
+    col.multiplyScalar(center ? .96+.13*cos(x*72+z*37) : range(.77,1.13)).toArray(colors, i * 3);
   }
   g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
   g.computeVertexNormals();
-  let dirt = material("soil", 0xffffff).clone();
-  dirt.vertexColors = true;
+  if(center){const uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setY(k,uv.getY(k)*depth/128)}
   let mesh = new T.Mesh(g, dirt);
   mesh.receiveShadow = true;
   scene.add(mesh);
+  }
   let water = part(
     scene,
-    new T.PlaneGeometry(350, 350),
+    new T.PlaneGeometry(430, 520),
     material("steel", 0x418697),
     0,
     -3.35,
@@ -794,9 +804,9 @@ for (let i = 0; i < 135; i++) {
     terrain,
     mountain,
     peaks,
-    sin(a) * (r + 76),
+    sin(a) * (r + 155),
     -9,
-    cos(a) * (r + 10),
+    cos(a) * (r + 226),
     w,
     h,
     w,
@@ -863,7 +873,7 @@ snowBranch.emissive.set(0x24486c);
 for (let i = 0; i < 1190; i++) {
   let x = range(-120, 120),
     z = range(-53, 52),
-    p = path(x, z);
+    p = path(x,z,oldRoads);
   if (
     Math.abs(z) > 50 ||
     bases.some((b) => dist(b, { x, z }) < 6) ||
@@ -872,6 +882,7 @@ for (let i = 0; i < 1190; i++) {
     (Math.abs(x) < 6 && z > 20)
   )
     continue;
+  if(path(x,z)<3.5){const tree=random()<.72;random();if(!tree)random();continue}
   if (random() < 0.72) pine(x, z, range(3, 10));
   else {
     obstacles.push({ x, z, r: 1.28 });
@@ -1641,6 +1652,8 @@ function landscape() {
 
 landscape();
 flush();
+buildFrontier();
+flush();
 function treasure(m) {
   const lid = loft(
     [
@@ -2396,7 +2409,7 @@ let zoom = 7.5,
   dirty = true;
 const timers = [0, 0, 0, 0],
   duration = balance.cooldowns;
-const maxHP = () => 100 + 30 * S.vigor + (S.delivered ? 25 : 0) + (dungeon?.bonusHP() || 0),
+const maxHP = () => 100 + (S.starGift==="life"?35:0) + 30 * S.vigor + (S.delivered ? 25 : 0) + (dungeon?.bonusHP() || 0),
   level = () => 1 + S.power + S.magic + S.vigor;
 function cleared(i) {
   return (
@@ -2409,6 +2422,7 @@ function seals(n = 0) {
 }
 const ranks = () => seals() + seals(1) + seals(2);
 function finished(n) {
+  if(n>=5)return n===11?!!S.starGift:S.voyages[n-5]===4;
   return n === 4
     ? S.bells.length === 3
     : n === 3
@@ -2418,6 +2432,7 @@ function finished(n) {
 function objective() {
   const n = S.track;
   if (finished(n)) return null;
+  if(n>=5)return voyages.goal(n-5);
   const choices =
     n === 4
       ? bells.filter((b) => !S.bells.includes(b.n))
@@ -2435,6 +2450,7 @@ function objective() {
 }
 function progress(n) {
   if (finished(n)) return "Concluída";
+  if(n>=5)return voyages.hint(n-5);
   if (n === 4) return "Toque os sinos • " + S.bells.length + "/3";
   if (n === 3)
     return S.herbs.length === 5
@@ -2445,6 +2461,7 @@ function progress(n) {
     : chapters[n].goal + " • " + seals(n) + "/3";
 }
 function trackQuest(n) {
+  dungeon.clearTarget();
   S.track = n;
   pilgrimage.guide();
   persist();
@@ -2477,10 +2494,10 @@ function journal() {
 }
 function campMenu() {
   if (
-    enemies.some(
+    enemies.concat(voyages.active()).some(
       (e) =>
         e.hp &&
-        (!e.boss || seals(Math.floor(e.site / 4)) === 3) &&
+        (e.expedition || !e.boss || seals(Math.floor(e.site / 4)) === 3) &&
         dist(e, S) < 13,
     )
   ) {
@@ -2492,14 +2509,14 @@ function campMenu() {
     "Visite as fogueiras para liberar a viagem rápida. Descansar recupera vida e energia.",
     [
       ...S.camps.map((n) => [
-        chapters[n].region,
+        campName(n),
         () => {
           Object.assign(S, bases[n], { hp: maxHP(), mp: 100, checkpoint: n });
           yaw = 0;
           inv = 2;
           dash = hit = 0;
           persist();
-          notice("Descanso • " + chapters[n].region);
+          notice("Descanso • " + campName(n));
         },
       ]),
       ["Voltar", menu],
@@ -2570,10 +2587,10 @@ function advance() {
 let hazard = null,
   ashClock = 2;
 function worldTick(dt) {
-  const region = regionAt(S.x);
+  const region = placeName();
   if (region !== lastArea) {
     lastArea = region;
-    notice(chapters[region].region);
+    notice(region);
   }
   flag.visible = !S.delivered;
   flag.position.y = 2.49 + sin(time * 3) * 0.087;
@@ -2589,7 +2606,7 @@ function worldTick(dt) {
       S.mp = 100;
       persist();
       sound(410, 0.44, 810);
-      notice("Fogueira • " + chapters[i].region);
+      notice("Fogueira • " + campName(i));
     }
   }
   pickups.forEach((m, i) => {
@@ -2724,6 +2741,7 @@ function panel(title, body, buttons) {
     article.append(b);
   }
   dialog.showModal();
+  dialog.scrollTop=0;
   soundtrack?.volume();
 }
 function leave() {
@@ -2738,7 +2756,7 @@ function leave() {
 function menu() {
   if (dungeon?.active()) return dungeon.pause();
   panel(
-    chapters[regionAt(S.x)].region,
+    placeName(),
     chapters[S.track].title + " • " + progress(S.track),
     [
       ["Continuar"],
@@ -2809,7 +2827,7 @@ function inventory() {
       S.pots +
       " (" + potionHeal() + " de cura)<br>Baús encontrados • " +
       S.loot.length +
-      "/12</p>",
+      "/12</p>Expedições • "+S.voyages.filter(v=>v===4).length+"/6　 Tesouros • "+S.caches.length+"/6"+(S.starGift?"<p>Estrela • "+(S.starGift==="life"?"+35 de vida":"+10 de espada")+"</p>":""),
     [["Voltar"], ["Usar poção", () => action("f")]],
   );
 }
@@ -2837,7 +2855,7 @@ function action(k) {
   if (dungeon?.active()) return dungeon.actionKey(k);
   if (k === "escape") return menu();
   if (k === "g") return pilgrimage.guide();
-  if (k === "t") { if (!dungeon.interact()) pilgrimage.interact(); return; }
+  if (k === "t") { if (!voyages.interact()&&!dungeon.interact()) pilgrimage.interact(); return; }
   if (k === "h") {
     profile.minimal = !profile.minimal;
     storeSettings();
@@ -2849,7 +2867,7 @@ function action(k) {
   if (k === "m") {
     panel(
       "Mapa de Eldora",
-      '<canvas width="1000" height="440"></canvas><p>▲ Você　 ◎ Objetivo　 ■ Baús　 Verde • Ervas<br>Lilás • Sinos　 Azul • Fogueiras　 Vermelho • Fortalezas</p>',
+      '<canvas class="atlas" width="850" height="1360"></canvas><p>▲ Você　 ◎ Objetivo　 ■ Baús　 Verde • Ervas<br>Rosa • Expedições　 Lilás • Sinos　 Azul • Fogueiras　 Vermelho • Fortalezas</p>',
       [["Voltar"]],
     );
     drawMap($("article canvas"), true);
@@ -2878,16 +2896,17 @@ function action(k) {
     if (i) {
       S.mp -= balance.arcaneCost;
       pulseForge();
+      voyages.pulse();
     }
     hit = 0.32;
     if (i) sound(690, 0.36, 48);
     else soundtrack?.slash();
     burst(S, i ? "#66ffff" : "#fff5bc", i ? 6 : 2.8);
-    let victims = enemies
+    let victims = enemies.concat(voyages.active())
       .filter(
         (e) =>
           e.hp &&
-          (!e.boss || seals(Math.floor(e.site / 4)) === 3) &&
+          (e.expedition || !e.boss || seals(Math.floor(e.site / 4)) === 3) &&
           dist(e, S) < (i ? 6 : 2.85) + (e.boss ? 0.7 : 0),
       )
       .sort((a, b) => dist(a, S) - dist(b, S));
@@ -2903,6 +2922,7 @@ function action(k) {
       if(i&&!e.boss){e.wind=0;e.cd=Math.max(e.cd,.35);}
       burst(e, "#ff6853", 1.05);
       if (!e.hp) {
+        if(e.expedition){voyages.won(e);continue}
         S.kills.push(e.id);
         e.m.visible = false;
         S.mp = Math.min(100, S.mp + 12);
@@ -3036,7 +3056,7 @@ function update(dt) {
     }
   }
   S.x = clamp(S.x, -116, 116);
-  S.z = clamp(S.z, -46, 46);
+  S.z = clamp(S.z,-192,192);
   Object.assign(player.position, { x: S.x, y: height(S.x, S.z), z: S.z });
   pose(player, Math.min(1, l), sin(PI * clamp(hit / 0.32)), time);
   player.body.rotation.x = dash > 0 ? -0.46 : 0;
@@ -3058,9 +3078,10 @@ function update(dt) {
       persist();
     }
   worldTick(dt);
+  voyages.tick(dt);
   let nearest = null;
-  for (let e of enemies) {
-    e.m.visible = !!e.hp && (!e.boss || seals(Math.floor(e.site / 4)) === 3);
+  for (let e of enemies.concat(voyages.active())) {
+    e.m.visible = !!e.hp && (e.expedition || !e.boss || seals(Math.floor(e.site / 4)) === 3);
     if (!e.m.visible) continue;
     if (dist(S, e) > 53) {
       e.m.visible = false;
@@ -3107,7 +3128,7 @@ function update(dt) {
   }
   fly(dt);
   $("#target").innerHTML = nearest
-    ? (nearest.boss
+    ? (nearest.expedition?nearest.name:nearest.boss
         ? chapters[Math.floor(nearest.site / 4)].boss
         : ["Guardião do selo", "Sentinela glacial", "Guarda da forja"][
             Math.floor(nearest.site / 4)
@@ -3144,17 +3165,19 @@ function update(dt) {
   const state = atmosphere.tick(dt, !!nearest);
   pilgrimage.tick(dt, state);
   dungeon.surfaceHint();
+  voyages.prompt(!!nearest);
   soundtrack?.tick(dt, state);
   $("#hud").classList.toggle("fighting", !!nearest);
 }
 const mapLayer = document.createElement("canvas");
 mapLayer.width = 1500;
-mapLayer.height = 660;
+mapLayer.height = 2400;
 let pen = mapLayer.getContext("2d");
-pen.translate(750, 330);
+pen.translate(750,1200);
 pen.scale(6, 6);
 pen.fillStyle = "#28506b";
-pen.fillRect(-125, -55, 250, 110);
+pen.fillRect(-125,-200,250,400);
+for(const l of frontier.lands){pen.fillStyle="#"+l.theme.ground.toString(16).padStart(6,"0");pen.fillRect(l.x-38,l.sign<0?-192:48,76,144)}
 for (let n of [0, 1, 2]) {
   pen.fillStyle = ["#577542", "#94bad1", "#8f5041"][n];
   pen.fillRect([-45, -118, 45][n], -48, n ? 73 : 90, 96);
@@ -3184,7 +3207,8 @@ function drawMap(canvas, full = false) {
   ctx.translate(r, canvas.height / 2);
   ctx.scale(s, s);
   if (!full) ctx.translate(-S.x, -S.z);
-  ctx.drawImage(mapLayer, -125, -55, 250, 110);
+  ctx.drawImage(mapLayer,-125,-200,250,400);
+  voyages.map(ctx,icon,full);
   ctx.strokeStyle = "#23162a";
   ctx.lineWidth = 0.45;
   function icon(p, c, size, rot) {
@@ -3215,7 +3239,7 @@ function drawMap(canvas, full = false) {
     if (!S.herbs.includes(i)) icon(p, "#46ff87", 1.32, PI / 4);
   });
   if (!S.delivered) icon(mira, "#48ffba", 1.38, 0);
-  let focus = objective();
+  let focus = dungeon.selected() || objective();
   if (focus) {
     ctx.beginPath();
     ctx.arc(focus.x, focus.z, 3.28, 0, 2 * PI);
@@ -3233,8 +3257,9 @@ function drawMap(canvas, full = false) {
     ctx.strokeStyle = "#11182f";
     ctx.fillStyle = "#fff3c7";
     for (let [i, b] of bases.entries()) {
-      ctx.strokeText(chapters[i].region, b.x, 41);
-      ctx.fillText(chapters[i].region, b.x, 41);
+      const y=i<3?41:b.z+Math.sign(b.z)*9;
+      ctx.strokeText(campName(i),b.x,y);
+      ctx.fillText(campName(i),b.x,y);
     }
     ctx.strokeText("Mira", -10, 21);
     ctx.fillText("Mira", -10, 21);
@@ -3301,7 +3326,7 @@ function hud() {
       ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"][
         Math.round((a * 4) / PI + 8000) % 8
       ];
-  } else $("#region").textContent = chapters[regionAt(S.x)].region;
+  } else $("#region").textContent = placeName();
 }
 let last = performance.now(),
   nextUI = 0,
@@ -3329,6 +3354,7 @@ $("#quest").onkeydown = (e) => {
 const effects = createEffects(), atmosphere = createAtmosphere(),
   pilgrimage = createPilgrimage();
 dungeon = createDungeons();
+const voyages=createVoyages();
 $("#hud").classList.toggle("minimal", !!profile.minimal);
 if (window.eldoraContext) wake();
 startScreen.hidden = true;

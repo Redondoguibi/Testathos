@@ -6,6 +6,23 @@ Abra `Eldora.html` em um navegador com WebGL. Todas as texturas, fontes, scripts
 
 ![Menu de Eldora](menu.png)
 
+## As seis fronteiras
+
+O mapa permanece fixo e contínuo. A área percorrível passou de 232 × 92 para 232 × 384 unidades. Os caminhos antigos continuam no centro. Ao sul, as estradas saem das três fogueiras originais. Ao norte, passam pelas fortalezas. Nos dois extremos há estradas transversais entre os novos acampamentos e entre os santuários.
+
+Abra **L** ou toque no nome da missão, escolha uma expedição e selecione **Acompanhar missão**. Use **G** para iluminar a estrada, **M** para abrir o mapa e **T** para interagir. Os losangos rosa indicam a próxima etapa em cada região. Há seis tesouros escondidos fora das estradas, um em cada nova região. Eles aparecem no mapa quando você se aproxima.
+
+| Rumo | Região | Aventura |
+| --- | --- | --- |
+| Noroeste | Mata de Lúmen | Em **A luz perdida**, guie o espírito dos cogumelos até o ninho. |
+| Norte | Altos do Vento | Em **Correio das nuvens**, leve uma carta ao moinho antes que o selo expire. |
+| Nordeste | Agulhas de Safira | Em **O céu partido**, decifre a inscrição da luneta para orientar um espelho. |
+| Sudoeste | Pomar de Seda | Em **Sementes da lua**, colha uma flor que só abre à noite. |
+| Sul | Costa de Nácar | Em **A voz das marés**, restaure o abastecimento de água e sinalize à frota. |
+| Sudeste | Deserto de Cobre | Em **Coração de bronze**, alimente o núcleo antigo com magia. |
+
+Cada rota inclui um guardião e uma estrela. Com as seis estrelas, siga pelo norte até o observatório para enfrentar o Arauto do Eclipse em **A sétima estrela**. A escolha final concede uma bênção permanente. As missões da coroa e as masmorras continuam independentes. As seis novas fogueiras aceitam viagem rápida após a primeira visita.
+
 ## Um reino para explorar
 
 Comece no vale. Siga as estradas para oeste até a Serra de Nival ou para leste até as Terras de Brasa. O mundo é contínuo e as novas partidas usam o mesmo mapa. O personagem conserva o equipamento, as bênçãos e a vida entre regiões.
@@ -90,7 +107,7 @@ O salvamento automático depende do armazenamento local do navegador. Mudar de n
 
 ## Desenvolvimento
 
-Edite `index.html`, `menu.js`, `game.js`, `dungeons.js`, `effects.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
+Edite `frontier.js`, `index.html`, `menu.js`, `game.js`, `dungeons.js`, `effects.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
 
 Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal, com Playwright para Python e Chromium em `/usr/bin/chromium`, use os comandos abaixo.
 
@@ -105,6 +122,9 @@ Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal
 - `ELDORA_CHROMIUM=/caminho/chromium python tests/balance.py` compara nove confrontos de chefes, usando três distribuições de bênçãos e ações reais em passos fixos. Os pré-requisitos são preparados pelo teste, não jogados manualmente.
 
 ## Referências de criação
+
+- [Nintendo, Ask the Developer, vol. 9, parte 3](https://www.nintendo.com/us/whatsnew/ask-the-developer-vol-9-the-legend-of-zelda-tears-of-the-kingdom-part-3/). A ideia de uma pista levar à próxima orientou a ligação entre as seis expedições e o observatório.
+- Athos Codes. As técnicas `tech.games.chunk-world-determinism` e `tech.games.procedural-generation-quality` orientaram a separação das sementes por região e a reserva dos caminhos entre objetivos.
 
 - [Nintendo, Ask the Developer, vol. 9, parte 4](https://www.nintendo.com/us/whatsnew/ask-the-developer-vol-9-the-legend-of-zelda-tears-of-the-kingdom-part-4/). A discussão sobre a textura sonora dos materiais inspirou a diferenciação entre os passos e o som de um golpe que acerta o alvo.
 - [GPU Gems, capítulo 7](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-7-rendering-countless-blades-waving-grass). A vegetação usa deslocamento dos vértices das pontas no shader, com a base fixa e rajadas que variam no espaço.

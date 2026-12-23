@@ -11,6 +11,7 @@ function createAtmosphere() {
     ":" +
     String(Math.floor((S.hour % 1) * 60)).padStart(2, "0");
   const sunTones = [0xffce92, 0xe1f4ff, 0xff9851].map((c) => new T.Color(c));
+  const frontierFog=reaches.map(t=>new T.Color(t.fog));
   const fogTones = [0xffbf99, 0xc2daff, 0xdd7859].map((c) => new T.Color(c));
   const daylight = new T.Color(0xffece4);
   const moonLight = new T.Color(0x8cb5ff),
@@ -246,7 +247,9 @@ function createAtmosphere() {
     return t * t * (3 - 2 * t);
   };
   function tick(dt, battle) {
-    const region = (state.region = regionAt(S.x));
+    const land=frontierIndex(S.x,S.z);
+    const region=state.region=land<0?regionAt(S.x):[0,0,1,0,0,2][land];
+    const chapter=land<0?region:land+5;
     S.hour = (S.hour + dt / 22) % 24;
     const a = ((S.hour - 6) * PI) / 12,
       elevation = sin(a);
@@ -254,11 +257,11 @@ function createAtmosphere() {
       night = (state.night = 1 - day);
     const storm = (state.storm =
       smooth(-0.02, 0.82, sin(((S.hour - 18) * PI) / 3)) *
-      (finished(region) ? 0.26 : 1));
+      (finished(chapter) ? 0.26 : 1));
     const gust = (state.gust =
       0.65 + 0.31 * sin(time * 1.7) + 0.23 * cos(time * 0.47) + storm);
     state.battle = battle;
-    state.fire = hearths[region];
+    state.fire = hearths[land<0?region:land+3];
     if ((lightning -= dt) < 0 && storm > 0.84 && !region && !profile.calm) {
       lightning = 10 + sample() * 14;
       flash = 0.43;
@@ -279,14 +282,14 @@ function createAtmosphere() {
     sun.color.copy(moonLight).lerp(sunTones[region], day);
     scene.fog.color
       .copy(nightFog)
-      .lerp(fogTones[region], day)
+      .lerp(land<0?fogTones[region]:frontierFog[land],day)
       .lerp(stormFog, storm * 0.78);
     scene.fog.density =
-      0.0138 + storm * 0.012 + night * 0.0025 - (finished(region) ? 0.004 : 0);
+      0.0138 + storm * 0.012 + night * 0.0025 - (finished(chapter) ? 0.004 : 0);
     sun.position
       .copy(player.position)
       .add(vec(-26 + 8 * cos(a), 18 + Math.abs(elevation) * 38, -29));
-    const lit = finished(region);
+    const lit = finished(chapter);
     sky.position.copy(camera.position);
     weather(dt, state);
     birds(state);
@@ -312,14 +315,14 @@ function createAtmosphere() {
               : "Entardecer");
     if ($("#hours").textContent !== text) $("#hours").textContent = text;
     if (opening > 0) opening -= dt;
-    if (state.previous !== region) {
-      state.previous = region;
+    if (state.previous !== chapter) {
+      state.previous = chapter;
       opening = 3.65;
       $("#arrival").innerHTML =
         "<span>" +
-        chapters[region].region +
+        chapters[chapter].region +
         "</span><small>" +
-        (lit ? "Terras libertadas" : chapters[region].title) +
+        (lit ? "Terras libertadas" : chapters[chapter].title) +
         "</small>";
     }
     $("#arrival").style.opacity = battle ? 0 : clamp(opening) * 0.96;

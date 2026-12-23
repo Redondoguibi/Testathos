@@ -221,13 +221,14 @@ function createEffects() {
     stepWaves(dt);
     const inside = S.dungeonPosition,
       hero = inside ?? S;
-    const region = inside ? inside.n : regionAt(hero.x),
+    const land = inside ? -1 : frontierIndex(hero.x,hero.z);
+    const region = inside ? inside.n : land<0 ? regionAt(hero.x) : [0,0,1,0,0,2][land],
       { gust, storm, night } = atmosphere.state;
     const wind = inside ? 0.09 : gust,
       wet = !inside && !region && storm > 0.35;
     const tint = inside
       ? accent
-      : region === 1
+      : land>=0 ? reaches[land].tint : region === 1
         ? 0xc5eeff
         : region === 2
           ? 0xff5013

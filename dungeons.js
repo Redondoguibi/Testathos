@@ -282,7 +282,7 @@ function createDungeons() {
     else notice("Aproxime-se de uma runa, relíquia ou saída");
     return true;
   }
-  const sword=()=>balance.bladeBase+balance.bladeRank*S.power+S.loot.length*balance.chestBlade+(get(0).reward?6:0);
+  const sword=()=>(S.starGift==="blade"?10:0)+balance.bladeBase+balance.bladeRank*S.power+S.loot.length*balance.chestBlade+(get(0).reward?6:0);
   const magic=()=>balance.arcaneBase+balance.arcaneRank*S.magic+(get(2).reward?18:0);
   function combat(k){
     const i=["j","q"," ","f"].indexOf(k);
@@ -450,5 +450,5 @@ function createDungeons() {
     info:()=>active()?{title:themes[interior.n].name,progress:"Sala "+(activeRoom()+1)+"/4 • Runas "+current().runes+"/3",region:themes[interior.n].rooms[activeRoom()]}:null,
     sword,magic,bonusHP:()=>get(1).reward?20:0,selected:()=>selected>=0?entries[selected]:null,
     // The ordinary action paths are tested against this live state, not alternate combat rules.
-    state:()=>interior,enter,blocked};
+    clearTarget:()=>{selected=-1},state:()=>interior,enter,blocked};
 }

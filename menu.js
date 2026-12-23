@@ -37,6 +37,7 @@ const chapters = [
     desc: "Toque um sino em cada região com T. O primeiro chama uma raposa que acompanha você. Com os três, a energia se regenera mais rápido.",
   },
 ];
+chapters.push(...reaches,lastStar);
 const saveName = "eldora-v1";
 function readJourney() {
   try {
