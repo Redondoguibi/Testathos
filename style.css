@@ -784,3 +784,33 @@ dialog button {
     top: 130px;
   }
 }
+
+/* Full-size touch targets without stretching desktop UI. */
+@media (pointer: coarse), (max-width: 600px) {
+  #options { scale: 1; width: 160px; right: 9px; display:flex; gap:6px; justify-content:flex-end; }
+  #options button { width:44px; height:44px; padding:9px; margin:0; }
+  #interact { min-height:44px; max-width: min(55vw,290px); }
+  #hot button { min-width:44px; min-height:44px; }
+  #quest { max-width: 78vw; padding-right:12px; }
+  #target { max-width:46vw; }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  #options { top:135px; }
+  #interact { top:auto; bottom:140px; }
+  #notice { bottom:200px; }
+  #hot { display:grid; grid-template-columns:repeat(2,48px); bottom:22px; gap:8px; }
+}
+@media (pointer: coarse) and (max-height:440px) and (orientation: landscape) {
+  #options { top:94px; }
+  #interact { top:auto; bottom:122px; }
+}
+#hud.underground #quest { border-color:#c19cff; }
+#hud.underground #hours { color:#d8c6ff; }
+@media (pointer: coarse) and (max-height:440px) and (orientation:landscape) {
+  #map { scale:.55; top:14px; }
+  #options { top:110px; }
+  #region { top:158px; }
+  #hours { top:185px; }
+  #interact { bottom:145px; }
+}
+#hud.underground #region { font-size:12px; line-height:1.12; }

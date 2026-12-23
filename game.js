@@ -8,6 +8,7 @@ const T = THREE,
   point = (x, z) => ({ x, z }),
   vec = (...a) => new T.Vector3(...a);
 const key = saveName;
+let dungeon = null;
 const S = Object.assign(
   {
     track: 0,
@@ -341,7 +342,7 @@ function draw() {
   blurA.setSize(bw, bh);
   blurB.setSize(bw, bh);
   renderer.setRenderTarget(frameBuffer);
-  renderer.render(scene, camera);
+  renderer.render(dungeon?.scene() || scene, camera);
   function renderPass(mat, src, dst) {
     quad.material = mat;
     mat.uniforms.src.value = src.texture;
@@ -1395,6 +1396,31 @@ for (const b of bases) {
     2.1,
   );
 }
+
+// Region-specific undergrowth, using only artistic RNG (unchanged map collisions).
+for (let n=0;n<3;n++) {
+  for (let j=0;j<180;j++) {
+    const x=(n===0?-39:n===1?-116:48)+art()*(n===0?78:68), z=-44+art()*85;
+    if(path(x,z)<2.6 || sites.some(p=>dist(p,{x,z})<4) || bases.some(p=>dist(p,{x,z})<5)) continue;
+    const y=height(x,z), scale=.45+art()*.6;
+    if(n===0){
+      // Golden and green ferns with pronounced fronds.
+      for(let k=0;k<5;k++){
+        const a=k*PI*2/5+art()*.5;
+        part(terrain,jewel,material("silk",j%3===0?0xc5ae4e:0x50894d),x+sin(a)*.34*scale,y+.27*scale,z+cos(a)*.34*scale,.12*scale,.55*scale,.16*scale,.55,a);
+      }
+    }else if(n===1){
+      for(let k=0;k<3;k++)
+        part(terrain,boulder,material("stone",k===0?0xe1effc:0x607e9c),x+(k-1)*.25,y+.14,z,.36*scale,.21*scale,.32*scale);
+    }else {
+      for(let k=0;k<3;k++){
+        const xx=x+(k-1)*.33;
+        part(terrain,jewel,material("stone",0x2e2230),xx,y+.19,z,.10,.3*scale,.1);
+        part(terrain,boulder,material("light",j%2?0xff8440:0xb374de),xx,y+.38*scale,z,.19*scale,.09,.19*scale);
+      }
+    }
+  }
+}
 flush();
 function treasure(m) {
   const lid = loft(
@@ -2156,7 +2182,7 @@ let zoom = 7.5,
   dirty = true;
 const timers = [0, 0, 0, 0],
   duration = [0.43, 3.5, 1, 0.7];
-const maxHP = () => 100 + 30 * S.vigor + (S.delivered ? 25 : 0),
+const maxHP = () => 100 + 30 * S.vigor + (S.delivered ? 25 : 0) + (dungeon?.bonusHP() || 0),
   level = () => 1 + S.power + S.magic + S.vigor;
 function cleared(i) {
   return (
@@ -2231,6 +2257,7 @@ function journal() {
         );
       },
     ]),
+    ["Masmorras", () => dungeon.journalPanel()],
     ["Voltar ao jogo"],
   ]);
 }
@@ -2469,6 +2496,7 @@ function panel(title, body, buttons) {
   drag = null;
   $("#stick i").style.transform = "";
   held.clear();
+  attackPointers.clear();
   stickX = stickY = 0;
   article.innerHTML = "<h1>" + title + "</h1>" + body;
   for (let [label, act] of buttons) {
@@ -2493,6 +2521,7 @@ function leave() {
     );
 }
 function menu() {
+  if (dungeon?.active()) return dungeon.pause();
   panel(
     chapters[regionAt(S.x)].region,
     chapters[S.track].title + " • " + progress(S.track),
@@ -2556,9 +2585,9 @@ function inventory() {
       " • " +
       S.kills.length +
       " inimigos derrotados<p>Espada de Eldora • " +
-      (23 + S.power * 9 + S.loot.length * 2) +
+      dungeon.sword() +
       " de dano<br>Pulso arcano • " +
-      (42 + S.magic * 24) +
+      dungeon.magic() +
       " de dano<br>Vitalidade • " +
       maxHP() +
       " de vida<br>Poções • " +
@@ -2574,6 +2603,7 @@ function fallen() {
     [
       "Voltar à fogueira",
       () => {
+        if (dungeon?.active()) { dungeon.returnSurface(true); advance(); return; }
         Object.assign(S, bases[S.checkpoint], {
           hp: maxHP(),
           mp: 100,
@@ -2589,9 +2619,10 @@ function fallen() {
 }
 function action(k) {
   if (dialog.open) return;
+  if (dungeon?.active()) return dungeon.actionKey(k);
   if (k === "escape") return menu();
   if (k === "g") return pilgrimage.guide();
-  if (k === "t") return pilgrimage.interact();
+  if (k === "t") { if (!dungeon.interact()) pilgrimage.interact(); return; }
   if (k === "h") {
     profile.minimal = !profile.minimal;
     storeSettings();
@@ -2653,7 +2684,7 @@ function action(k) {
       atmosphere.scatter(e, i ? 22 : 14);
       e.hp = Math.max(
         0,
-        e.hp - (i ? 42 + 24 * S.magic : 23 + 9 * S.power + S.loot.length * 2),
+        e.hp - (i ? dungeon.magic() : dungeon.sword()),
       );
       e.stun = i ? 0.54 : 0.12;
       burst(e, "#ff6853", 1.05);
@@ -2695,6 +2726,7 @@ onkeydown = (e) => {
 onkeyup = (e) => held.delete(e.key.toLowerCase());
 onblur = () => {
   held.clear();
+  attackPointers.clear();
   stickX = stickY = 0;
   persist();
 };
@@ -2706,6 +2738,7 @@ onwheel = (e) => {
   if (!dialog.open) zoom = clamp(zoom + e.deltaY * 0.005, 6, 12);
 };
 let drag;
+const attackPointers = new Set();
 const stick = $("#stick");
 function moveStick(e) {
   let b = stick.getBoundingClientRect(),
@@ -2729,7 +2762,11 @@ onpointerdown = (e) => {
   let btn = e.target.closest("button,#quest");
   if (btn) {
     let k = btn.id === "map" ? "m" : btn.dataset.k;
-    if (k === "j") held.add("tap");
+    if (k === "j") {
+      attackPointers.add(e.pointerId);
+      held.add("tap");
+      btn.setPointerCapture?.(e.pointerId);
+    }
     action(k);
   } else if (stick.contains(e.target)) {
     stick.setPointerCapture(e.pointerId);
@@ -2754,10 +2791,12 @@ onpointerup = onpointercancel = (e) => {
   } else if (drag?.id === e.pointerId) {
     if (drag.amount < 7) action("j");
     drag = null;
-  } else held.delete("tap");
+  }
+  if (attackPointers.delete(e.pointerId) && !attackPointers.size) held.delete("tap");
 };
 const pressed = (...keys) => +keys.some((k) => held.has(k));
 function update(dt) {
+  if (dungeon?.active()) return dungeon.update(dt);
   yaw = atan2(sin(yaw), cos(yaw));
   time += dt;
   let x = pressed("d", "arrowright") - pressed("a", "arrowleft") + stickX,
@@ -2830,7 +2869,7 @@ function update(dt) {
         e.wind -= dt;
         if (e.wind <= 0) {
           e.hit = 0.35;
-          e.cd = e.boss ? 0.88 : 1.28;
+          e.cd = e.boss ? 0.83 : 1.21;
           burst(e, "#ff3434", reach);
           if (d < reach)
             wound(
@@ -2839,7 +2878,7 @@ function update(dt) {
         }
       } else if (e.stun <= 0) {
         if (d > reach * 0.77) {
-          let step = dt * (e.boss ? 3.4 : 2.16);
+          let step = dt * (e.boss ? 3.55 : 2.25);
           e.x += sin(a) * step;
           e.z += cos(a) * step;
           walk = 1;
@@ -2910,6 +2949,7 @@ function update(dt) {
   sun.target.position.copy(player.position);
   const state = atmosphere.tick(dt, !!nearest);
   pilgrimage.tick(dt, state);
+  dungeon.surfaceHint();
   soundtrack?.tick(dt, state);
   $("#hud").classList.toggle("fighting", !!nearest);
 }
@@ -2940,6 +2980,7 @@ for (let [a, b] of roads) {
   pen.stroke();
 }
 function drawMap(canvas, full = false) {
+  if (dungeon?.active()) return dungeon.map(canvas);
   let ctx = canvas.getContext("2d"),
     r = canvas.width / 2,
     s = r / (full ? 125 : 32);
@@ -2961,6 +3002,7 @@ function drawMap(canvas, full = false) {
     ctx.strokeRect(-size, -size, 2 * size, 2 * size);
     ctx.restore();
   }
+  dungeon?.surfaceMapIcon(ctx, icon);
   chests.forEach((c) => {
     if (c.m.visible) icon(c, "#e79849", 0.86, 0);
   });
@@ -3030,9 +3072,18 @@ function hud() {
     .forEach((b, i) =>
       b.style.setProperty("--cd", 100 - (100 * timers[i]) / duration[i] + "%"),
     );
-  let dest = objective();
+  const interiorInfo = dungeon?.info();
+  let dest = dungeon?.selected() || objective();
   $("#quest div").innerHTML = "<em>◆</em> " + chapters[S.track].title;
   $("#goal").textContent = progress(S.track);
+  if(interiorInfo){
+    $("#quest div").textContent=interiorInfo.title;
+    $("#goal").textContent=interiorInfo.progress;
+    $("#region").textContent=interiorInfo.region;
+    $("#hours").textContent="Interior";
+    drawMap($("#map canvas"));
+    return;
+  }
   let ticks = "";
   for (let i = 0; i < 24; i++) {
     let a = (i * PI) / 12 - yaw,
@@ -3083,6 +3134,7 @@ $("#quest").onkeydown = (e) => {
 };
 const atmosphere = createAtmosphere(),
   pilgrimage = createPilgrimage();
+dungeon = createDungeons();
 $("#hud").classList.toggle("minimal", !!profile.minimal);
 if (window.eldoraContext) wake();
 startScreen.hidden = true;
@@ -3091,6 +3143,7 @@ followNext();
 // The extended road network may place a legacy save inside new scenery.
 if (!journey.camps && obstacles.some((o) => dist(S, o) < o.r))
   Object.assign(S, bases[S.checkpoint]);
+dungeon.restore();
 if (!S.hp) fallen();
 else if (level() <= ranks()) advance();
 else if (!S.bells.length) notice("G • Revelar trilha　 L • Diário");

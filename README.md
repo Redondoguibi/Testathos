@@ -28,6 +28,20 @@ Cada objetivo regional concluído antes de um chefe dá uma escolha de bênção
 | --- | --- |
 | ![Sino sob a aurora](serra.png) | ![Forja nas cinzas](brasa.png) |
 
+## Masmorras e relíquias
+
+Procure o ícone violeta no mapa (ou abra **L → Masmorras** e marque a entrada). Cada uma das três masmorras possui quatro salas, três altares de runa, portas físicas e um guardião final. Derrote todos os inimigos da sala e pressione **T** perto do altar para abrir a próxima porta. Os guardiões finais têm ataques anunciados por círculos no chão; saia do círculo ou esquive.
+
+| Local | Relíquia permanente |
+| --- | --- |
+| Cripta do Carvalho — Vale de Eldora | +6 de dano de espada |
+| Bastião de Cristal — Serra de Nival | +20 de vida máxima |
+| Fundição Subterrânea — Terras de Brasa | +18 de dano arcano |
+
+As conquistas e os itens são preservados após a derrota ou o retorno à superfície. Recarregar continua na posição salva; guardiões derrotados, runas e relíquias permanecem registrados. O baú do chefe só concede sua recompensa uma vez. Abra o menu de pausa para sair da masmorra com segurança. O salvamento mantém as coordenadas da superfície e registra o interior separadamente para compatibilidade com a versão anterior.
+
+A vegetação dos biomas recebeu mais detalhes decorativos sem alterar a geração das colisões. Os guardas da superfície se movem ligeiramente mais rápido e têm um intervalo de ataque um pouco menor. Nos celulares, os controles principais preservam alvos de toque de pelo menos 44 px e o ataque contínuo usa o identificador de seu próprio dedo.
+
 ## O reino depois do pôr do sol
 
 Um dia dura 8 minutos e 48 segundos de jogo ativo. Perto da fogueira, pressione **T** para escolher a hora de acordar. A serra tem aurora à noite. A chuva no vale, a nevasca na serra e as cinzas no leste mudam com a hora. Depois da vitória sobre um chefe, as tempestades na região perdem força e a névoa diminui. As áreas recuperadas ficam com uma luz verde.
@@ -62,7 +76,7 @@ O salvamento automático depende do armazenamento local do navegador. Mudar de n
 
 ## Desenvolvimento
 
-Edite `index.html`, `menu.js`, `game.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
+Edite `index.html`, `menu.js`, `game.js`, `dungeons.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
 
 Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal, com Playwright para Python e Chromium em `/usr/bin/chromium`, use os comandos abaixo.
 
@@ -70,6 +84,8 @@ Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal
 - `python tests/journey.py Eldora.html` verifica o mesmo percurso na edição portátil.
 - `python tests/visual.py /tmp/eldora` abre um salvamento do formato anterior, verifica erros de WebGL e captura as três regiões e seus chefes.
 - `python tests/immersion.py /tmp/eldora-immersion` verifica a edição portátil, o descanso, os três sinos, o bônus de energia, o retorno da raposa após recarregar, o clima e o sinal de áudio antes e depois de silenciar.
+
+- `ELDORA_CHROMIUM=/caminho/chromium python tests/dungeons.py` verifica as três masmorras, portas, runas, combate, salvamento, relíquias não duplicáveis, retorno, e dimensões dos botões em retrato e paisagem. Use `Eldora.html` como argumento para testar o HTML portátil.
 
 ## Referências de criação
 
