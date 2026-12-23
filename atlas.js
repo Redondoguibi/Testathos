@@ -45,16 +45,21 @@ function atlas() {
   tales.places().forEach((p) => add(p, p.name, 3, p.info));
   frontier.lands.forEach(({ i }) => {
     if (!finished(i + 5))
-      add(voyages.goal(i), reaches[i].title, 4, voyages.hint(i), -1, i + 5);
+      add(
+        voyages.goal(i),
+        stopNames[i][S.voyages[i]],
+        4,
+        reaches[i].title + " • " + voyages.hint(i),
+        -1,
+        i + 5,
+      );
   });
   if (!finished(11))
     add(frontier.pole, lastStar.title, 4, progress(11), -1, 11);
   sites.forEach((p, i) =>
     add(
       p,
-      i % 4 === 3
-        ? chapters[Math.floor(i / 4)].boss
-        : chapters[Math.floor(i / 4)].title,
+      siteNames[i],
       4,
       cleared(i) ? "Concluído" : progress(Math.floor(i / 4)),
     ),

@@ -12,6 +12,12 @@ Abra **M** ou toque no minimapa. Escolha uma categoria na lista, toque em um sí
 
 Procure os **?** verdes ou o filtro **Encontros**. As seis histórias são independentes do diário. Ouça o coro de líquens, solte as pipas de Íris, alinhe o prisma de Orla, siga uma mariposa, pesque uma estrela e escolha quem recebe o último gole no deserto. A mochila registra quantos encontros você concluiu. Cada um concede duas poções e restaura a energia.
 
+## Marcos das aventuras
+
+O atlas mostra o nome do destino atual de cada expedição. Na Mata de Lúmen, procure a água caindo da copa de um cogumelo e o ninho de galhos trançados. Nos Altos do Vento, a caixa vermelha marca a torre de onde sai a carta. Nas Agulhas de Safira, a luneta aponta para o céu e a fileira de lentes indica o norte.
+
+A flor do Pomar de Seda abre à noite. Na Costa de Nácar, a comporta sobe e a cisterna mostra o nível da água. No Deserto de Cobre, acompanhe o movimento das engrenagens do dínamo e a hora no relógio solar.
+
 ## As seis fronteiras
 
 O mapa permanece fixo e contínuo. A área percorrível passou de 232 × 92 para 232 × 384 unidades. Os caminhos antigos continuam no centro. Ao sul, as estradas saem das três fogueiras originais. Ao norte, passam pelas fortalezas. Nos dois extremos há estradas transversais entre os novos acampamentos e entre os santuários.
@@ -119,7 +125,7 @@ O salvamento automático depende do armazenamento local do navegador. Mudar de n
 
 ## Desenvolvimento
 
-Edite `atlas.js`, `tales.js`, `realms.js`, `frontier.js`, `index.html`, `menu.js`, `game.js`, `dungeons.js`, `effects.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
+Edite `landmarks.js`, `atlas.js`, `tales.js`, `realms.js`, `frontier.js`, `index.html`, `menu.js`, `game.js`, `dungeons.js`, `effects.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
 
 Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal, com Playwright para Python e Chromium em `/usr/bin/chromium`, use os comandos abaixo.
 

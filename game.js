@@ -1343,46 +1343,7 @@ sites.forEach(({ x, z }, i) => {
           ? 0x6beeff
           : 0xff4913,
     );
-  if (i >= 4 && i % 4 !== 3) {
-    for (let j = 0; j < 3; j++)
-      part(
-        terrain,
-        moulding,
-        slate,
-        x,
-        y + 0.13 + j * 0.22,
-        z,
-        1.27 - j * 0.2,
-        0.32,
-        1.27 - j * 0.2,
-      );
-    for (let j = 0; j < 8; j++) {
-      let a = (PI * j) / 4;
-      part(
-        terrain,
-        finial,
-        i < 8 ? brass : iron,
-        x + sin(a) * 1.1,
-        y + 0.22,
-        z + cos(a) * 1.1,
-        0.24,
-        1.65,
-        0.24,
-      );
-      part(
-        terrain,
-        jewel,
-        accent,
-        x + sin(a) * 1.1,
-        y + 1.85,
-        z + cos(a) * 1.1,
-        0.065,
-        0.22,
-        0.065,
-      );
-    }
-    return;
-  }
+  if (i >= 4 && i % 4 !== 3) return;
   for (let s of [-1, 1]) {
     let px = x + s * 2.6;
     obstacles.push({ x: px, z, r: 0.94 });
@@ -3204,6 +3165,7 @@ function update(dt) {
     }
   worldTick(dt);
   voyages.tick(dt);
+  refreshLandmarks();
   tales.tick(dt);
   if (S.pin && dist(S.pin, S) < 2.2) {
     S.pin = null;
@@ -3280,8 +3242,7 @@ function update(dt) {
       ? "Fortaleza selada"
       : "";
   runes.forEach((m, i) => {
-    m.visible =
-      i < 4 || i % 4 === 3 ? !cleared(i) : S.charges[i] < (i < 8 ? 8 : 2);
+    m.visible = i < 4 && !cleared(i);
     m.rotation.y = time * 1.3;
     m.position.y = height(sites[i].x, sites[i].z) + 2 + 0.25 * sin(time * 2);
   });
@@ -3503,6 +3464,7 @@ const effects = createEffects(),
 dungeon = createDungeons();
 const voyages = createVoyages(),
   tales = createTales();
+const refreshLandmarks = createLandmarks();
 $("#hud").classList.toggle("minimal", !!profile.minimal);
 if (window.eldoraContext) wake();
 startScreen.hidden = true;

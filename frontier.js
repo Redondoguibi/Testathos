@@ -175,16 +175,15 @@ function terrainTint(col, x, z, p) {
 // One stream per region. Detail settings only affect small plants.
 function buildFrontier() {
   landmarks();
-  const flat = hoop.clone().rotateX(PI / 2),
-    stem = loft(
-      [
-        [0, 1],
-        [0.22, 0.59],
-        [0.7, 0.41],
-        [1, 0.24],
-      ],
-      8,
-    );
+  const stem = loft(
+    [
+      [0, 1],
+      [0.22, 0.59],
+      [0.7, 0.41],
+      [1, 0.24],
+    ],
+    8,
+  );
   const hat = loft(
     [
       [0, 0.65],
@@ -234,6 +233,7 @@ function buildFrontier() {
         (Math.abs(px - x - 23) < 11 && Math.abs(pz - sign * 176) < 12) ||
         (i === 1 && px > x + 12 && px < x + 26 && pz > -123 && pz < -97) ||
         (i === 3 && px > x + 8 && px < x + 24 && pz > 95 && pz < 121) ||
+        stops.some((p) => dist(p, { x: px, z: pz }) < 6.7) ||
         path(px, pz) < 3.8 ||
         dist(cache, { x: px, z: pz }) < 4 ||
         dist(frontier.pole, { x: px, z: pz }) < 10
@@ -342,46 +342,6 @@ function buildFrontier() {
         r: i === 5 ? 1.85 : i === 2 ? 1.24 : 0.57,
       });
     }
-    for (const [j, p] of stops.entries()) {
-      const y = height(p.x, p.z),
-        r = j === 3 ? 3 : 2.35;
-      part(terrain, flat, lit, p.x, y + 0.17, p.z, r);
-      for (const s of [-1, 1]) {
-        const xx = p.x + r * s,
-          yy = height(xx, p.z),
-          h = j === 3 ? 9 : j === 2 ? 3 : 5;
-        part(terrain, stem, rock, xx, yy - 0.45, p.z, 0.81, h, 0.81);
-        part(
-          terrain,
-          moulding,
-          brass,
-          xx,
-          yy + h - 0.46,
-          p.z,
-          0.53,
-          0.24,
-          0.53,
-        );
-        part(terrain, jewel, lit, xx, yy + h + 0.22, p.z, 0.4, 1, 0.4);
-        part(
-          terrain,
-          pennant,
-          leaf,
-          xx,
-          yy + h - 1,
-          p.z,
-          0.9,
-          1.72,
-          1,
-          0,
-          s * 1.57,
-        );
-      }
-      if (j === 3) {
-        part(terrain, hoop, brass, p.x, y + 8, p.z, 2.9);
-        part(terrain, hoop, lit, p.x, y + 8, p.z, 2.45);
-      }
-    }
     for (let j = 0; j < 4; j++) {
       const px = camp.x + (j % 2 ? 1 : -1) * (10 + j * 2),
         pz = camp.z + sign * (j < 2 ? 7 : -7),
@@ -458,47 +418,6 @@ function landmarks() {
       part(terrain, jewel, heart, x, h - 2.8, w, 0.19, 0.69, 0.19);
     }
   }
-  const sapphire = material("light", 0xb4eaff);
-  for (const p of lands[2].stops.slice(0, 2)) {
-    const y = height(p.x, p.z);
-    for (let k = 0; k < 3; k++)
-      part(
-        terrain,
-        hoop,
-        k === 1 ? sapphire : brass,
-        p.x,
-        y + 3.3,
-        p.z,
-        2.4 + k * 0.4,
-        2.4 + k * 0.4,
-        2.4 + k * 0.4,
-        0.25,
-        k * 0.78,
-      );
-  }
-  const copper = material("steel", 0xd8753f);
-  for (const p of [lands[5].stops[1], lands[5].stops[3]]) {
-    const y = height(p.x, p.z),
-      flat = hoop.clone().rotateX(PI / 2);
-    for (let k = 0; k < 12; k++) {
-      const a = (k * PI) / 6,
-        x = p.x + 5 * cos(a),
-        z = p.z + 5 * sin(a);
-      part(
-        terrain,
-        finial,
-        copper,
-        x,
-        height(x, z) - 0.35,
-        z,
-        0.53,
-        1.7 + cos(a),
-        0.53,
-      );
-    }
-    part(terrain, flat, brass, p.x, y + 0.3, p.z, 4.4);
-    part(terrain, jewel, fire, p.x, y + 3, p.z, 0.72, 1.32, 0.72);
-  }
   // A low aqueduct runs alongside the coastal road.
   const blue = material("light", 0x47b5db);
   for (let k = 0; k < 7; k++) {
@@ -522,18 +441,6 @@ function landmarks() {
       );
     }
   }
-  const p = lands[4].stops[1];
-  part(
-    terrain,
-    moulding,
-    material("steel", 0x37a4ca),
-    p.x,
-    height(p.x, p.z) + 0.1,
-    p.z,
-    2.18,
-    0.16,
-    2.18,
-  );
 }
 
 function createVoyages() {
@@ -541,7 +448,6 @@ function createVoyages() {
   const count = () => S.voyages.filter((v) => v === 4).length;
   const highest = () => count() === 6;
   const guards = [],
-    markers = [],
     chests = [];
   function guardian(i, p, theme) {
     const m = knight(true, true, i % 4),
@@ -592,12 +498,6 @@ function createVoyages() {
     treasure(m);
     aura(m, 2.2, theme.tint, 0.76);
     chests.push(m);
-    const badge = group();
-    shape(badge, "gem", theme.tint, 0, 0, 0, 0.31, 0.74, 0.31);
-    aura(badge, 2.7, theme.tint);
-    const orbit = part(badge, hoop, brass, 0, 0, 0, 0.92);
-    orbit.rotation.z = 0.33;
-    markers.push(badge);
   }
   guardian(6, pole, lastStar);
   const star = group(scene, pole.x, height(pole.x, pole.z) + 5, pole.z);
@@ -940,20 +840,8 @@ function createVoyages() {
       p.z += (S.z - p.z) * speed;
       p.y = height(p.x, p.z) + 1.45 + 0.21 * sin(time * 4);
     }
-    for (const { i, cache, stops } of lands) {
+    for (const { i, cache } of lands)
       chests[i].visible = !S.caches.includes(i) && dist(S, cache) < 46;
-      const m = markers[i],
-        p = goal(i) ?? stops[3];
-      m.visible = dist(p, S) < 79 && (S.voyages[i] !== 2 || peaceful(i));
-      m.position.set(
-        p.x,
-        height(p.x, p.z) +
-          (S.voyages[i] === 4 ? 8 : 1.8) +
-          0.22 * sin(time * 2),
-        p.z,
-      );
-      m.rotation.y = time;
-    }
   }
   function map(ctx, icon, full) {
     for (const { i, cache, stops } of lands) {
@@ -968,5 +856,16 @@ function createVoyages() {
     }
     icon(pole, highest() ? "#ffffaa" : "#b1a6a0", 2.6, PI / 4);
   }
-  return { active, goal, hint, won, pulse, tick, prompt, interact, map };
+  return {
+    active,
+    goal,
+    hint,
+    won,
+    pulse,
+    tick,
+    prompt,
+    interact,
+    map,
+    waterLevel: () => filling / 5,
+  };
 }
