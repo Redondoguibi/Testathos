@@ -796,39 +796,240 @@ dialog button {
 
 /* Full-size touch targets without stretching desktop UI. */
 @media (pointer: coarse), (max-width: 600px) {
-  #options { scale: 1; width: 160px; right: 9px; display:flex; gap:6px; justify-content:flex-end; }
-  #options button { width:44px; height:44px; padding:9px; margin:0; }
-  #interact { min-height:44px; max-width: min(55vw,290px); }
-  #hot button { min-width:44px; min-height:44px; }
-  #quest { max-width: 78vw; padding-right:12px; }
-  #target { max-width:46vw; }
+  #options {
+    scale: 1;
+    width: 160px;
+    right: 9px;
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  #options button {
+    width: 44px;
+    height: 44px;
+    padding: 9px;
+    margin: 0;
+  }
+  #interact {
+    min-height: 44px;
+    max-width: min(55vw, 290px);
+  }
+  #hot button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #quest {
+    max-width: 78vw;
+    padding-right: 12px;
+  }
+  #target {
+    max-width: 46vw;
+  }
 }
 @media (pointer: coarse) and (orientation: portrait) {
-  #options { top:135px; }
-  #interact { top:auto; bottom:140px; }
-  #notice { bottom:200px; }
-  #hot { display:grid; grid-template-columns:repeat(2,48px); bottom:22px; gap:8px; }
+  #options {
+    top: 135px;
+  }
+  #interact {
+    top: auto;
+    bottom: 140px;
+  }
+  #notice {
+    bottom: 200px;
+  }
+  #hot {
+    display: grid;
+    grid-template-columns: repeat(2, 48px);
+    bottom: 22px;
+    gap: 8px;
+  }
 }
-@media (pointer: coarse) and (max-height:440px) and (orientation: landscape) {
-  #options { top:94px; }
-  #interact { top:auto; bottom:122px; }
+@media (pointer: coarse) and (max-height: 440px) and (orientation: landscape) {
+  #options {
+    top: 94px;
+  }
+  #interact {
+    top: auto;
+    bottom: 122px;
+  }
 }
-#hud.underground #quest { border-color:#c19cff; }
-#hud.underground #hours { color:#d8c6ff; }
-@media (pointer: coarse) and (max-height:440px) and (orientation:landscape) {
-  #map { scale:.55; top:14px; }
-  #options { top:110px; }
-  #region { top:158px; }
-  #hours { top:185px; }
-  #interact { bottom:145px; }
+#hud.underground #quest {
+  border-color: #c19cff;
 }
-#hud.underground #region { font-size:12px; line-height:1.12; }
-#hud.underground #arrival, #hud.fighting #arrival { display:none; }
-@media (pointer:coarse) and (orientation:portrait) and (max-width:600px) {
-  #target { top:max(212px,23%); }
+#hud.underground #hours {
+  color: #d8c6ff;
 }
-dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
-dialog canvas.atlas{width:min(100%,42vh);display:block;margin:0 auto}
+@media (pointer: coarse) and (max-height: 440px) and (orientation: landscape) {
+  #map {
+    scale: 0.55;
+    top: 14px;
+  }
+  #options {
+    top: 110px;
+  }
+  #region {
+    top: 158px;
+  }
+  #hours {
+    top: 185px;
+  }
+  #interact {
+    bottom: 145px;
+  }
+}
+#hud.underground #region {
+  font-size: 12px;
+  line-height: 1.12;
+}
+#hud.underground #arrival,
+#hud.fighting #arrival {
+  display: none;
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+  #target {
+    top: max(212px, 23%);
+  }
+}
+dialog {
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+dialog canvas.atlas {
+  width: min(100%, 42vh);
+  display: block;
+  margin: 0 auto;
+}
+dialog:has(#worldbook) {
+  width: min(960px, 96vw);
+  padding: 12px 18px;
+}
+dialog:has(#worldbook) h1 {
+  margin: 0;
+  font-size: 21px;
+}
+#worldbook {
+  display: grid;
+  grid-template-columns: 1fr min(34%, 300px);
+  gap: 14px;
+  line-height: 1.3;
+  text-align: left;
+}
+#worldbook section,
+.chart {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  height: clamp(235px, 66dvh, 780px);
+}
+#chart {
+  touch-action: none;
+  cursor: crosshair;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #ab8c5a;
+  width: 100%;
+  height: 0;
+}
+#worldbook button,
+#layers {
+  font:
+    12px Inter,
+    sans-serif;
+  letter-spacing: normal;
+  min-height: 40px;
+  border: 1px solid #866d45;
+  border-radius: 6px;
+  padding: 7px;
+  margin: 2px;
+  background: #1b3049;
+  color: #ffe5af;
+}
+#worldbook button:hover {
+  background: #325574;
+}
+#worldbook .lenses {
+  display: flex;
+}
+#worldbook .lenses button {
+  flex: 1;
+}
+#layers {
+  touch-action: manipulation;
+}
+#place {
+  padding: 8px 0;
+}
+#place small,
+#place strong {
+  display: block;
+  margin: 2px 0 5px;
+  color: #f8d899;
+}
+#place small {
+  color: #d4dce4;
+}
+#place button {
+  width: auto;
+}
+#destinations {
+  flex: 1;
+  overflow: auto;
+  min-height: 52px;
+  touch-action: pan-y;
+}
+#destinations button {
+  text-align: left;
+  border-left: 5px solid;
+  width: 96%;
+}
+@media (max-width: 630px) and (orientation: portrait) {
+  #worldbook {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  #worldbook section {
+    height: auto;
+  }
+  #worldbook .chart {
+    height: 46dvh;
+  }
+  #destinations {
+    max-height: 108px;
+  }
+  #place {
+    padding: 0;
+  }
+}
+@media (max-height: 460px) {
+  #worldbook section {
+    overflow: auto;
+    touch-action: pan-y;
+  }
+  #destinations {
+    flex: none;
+    height: 110px;
+  }
+}
+#worldbook section,
+#worldbook #destinations {
+  touch-action: pan-y;
+}
+#worldbook select {
+  width: 100%;
+  box-sizing: border-box;
+}
+dialog:has(#worldbook) article > button {
+  margin-bottom: 0;
+}
+dialog article > canvas:not(#chart) {
+  display: block;
+  max-height: 53dvh;
+  width: auto;
+  max-width: 100%;
+  margin: auto;
+}
 </style>
   <body>
     <main id="home">
@@ -1232,7 +1433,7 @@ function createAtmosphere() {
     ":" +
     String(Math.floor((S.hour % 1) * 60)).padStart(2, "0");
   const sunTones = [0xffce92, 0xe1f4ff, 0xff9851].map((c) => new T.Color(c));
-  const frontierFog=reaches.map(t=>new T.Color(t.fog));
+  const frontierFog = reaches.map((t) => new T.Color(t.fog));
   const fogTones = [0xffbf99, 0xc2daff, 0xdd7859].map((c) => new T.Color(c));
   const daylight = new T.Color(0xffece4);
   const moonLight = new T.Color(0x8cb5ff),
@@ -1337,15 +1538,28 @@ function createAtmosphere() {
   const wrap = (v, period) => v - Math.floor(v / period) * period;
   function weather(dt, state) {
     const { storm, region, night } = state;
-    const ash = region === 2,
-      snow = region === 1;
+    const biome = frontierIndex(S.x, S.z);
+    const ash = region === 2 || biome === 0,
+      snow = region === 1 || biome === 3;
     const density = snow
       ? 0.32 + 0.68 * storm
       : ash
         ? 0.11 + 0.34 * storm
         : storm;
-    flakes.mat.color.set(snow ? 0xe6faff : ash ? 0xff571d : 0xa6cfff);
-    flakes.mat.size = snow ? 0.145 : ash ? 0.119 : 0.086;
+    flakes.mat.color.set(
+      biome === 3
+        ? 0xff9dca
+        : biome === 0
+          ? 0x6affcd
+          : biome === 5
+            ? 0xffbf57
+            : snow
+              ? 0xe6faff
+              : ash
+                ? 0xff571d
+                : 0xa6cfff,
+    );
+    flakes.mat.size = biome === 3 ? 0.23 : snow ? 0.145 : ash ? 0.119 : 0.086;
     flakes.mat.opacity = snow ? 0.95 : ash ? 0.8 : 0.57;
     const total = Math.floor(count * density);
     flakes.cloud.visible = ash || snow;
@@ -1353,7 +1567,7 @@ function createAtmosphere() {
     shower.visible = !ash && !snow && storm > 0.02;
     shower.material.opacity = 0.12 + storm * 0.25;
     rainGeometry.setDrawRange(0, total * 2);
-    const wet = region === 0 ? storm : 0;
+    const wet = region === 0 && !snow && !ash ? storm : 0;
     soil.roughness = 0.87 - 0.47 * wet;
     soil.color.setScalar(1 - wet * 0.35);
     soil.metalness = 0.09 * wet;
@@ -1468,9 +1682,10 @@ function createAtmosphere() {
     return t * t * (3 - 2 * t);
   };
   function tick(dt, battle) {
-    const land=frontierIndex(S.x,S.z);
-    const region=state.region=land<0?regionAt(S.x):[0,0,1,0,0,2][land];
-    const chapter=land<0?region:land+5;
+    const land = frontierIndex(S.x, S.z);
+    const region = (state.region =
+      land < 0 ? regionAt(S.x) : [0, 0, 1, 0, 0, 2][land]);
+    const chapter = land < 0 ? region : land + 5;
     S.hour = (S.hour + dt / 22) % 24;
     const a = ((S.hour - 6) * PI) / 12,
       elevation = sin(a);
@@ -1482,7 +1697,7 @@ function createAtmosphere() {
     const gust = (state.gust =
       0.65 + 0.31 * sin(time * 1.7) + 0.23 * cos(time * 0.47) + storm);
     state.battle = battle;
-    state.fire = hearths[land<0?region:land+3];
+    state.fire = hearths[land < 0 ? region : land + 3];
     if ((lightning -= dt) < 0 && storm > 0.84 && !region && !profile.calm) {
       lightning = 10 + sample() * 14;
       flash = 0.43;
@@ -1503,7 +1718,7 @@ function createAtmosphere() {
     sun.color.copy(moonLight).lerp(sunTones[region], day);
     scene.fog.color
       .copy(nightFog)
-      .lerp(land<0?fogTones[region]:frontierFog[land],day)
+      .lerp(land < 0 ? fogTones[region] : frontierFog[land], day)
       .lerp(stormFog, storm * 0.78);
     scene.fog.density =
       0.0138 + storm * 0.012 + night * 0.0025 - (finished(chapter) ? 0.004 : 0);
@@ -1526,7 +1741,11 @@ function createAtmosphere() {
       paintClock() +
       "  ·  " +
       (storm > 0.45
-        ? ["Chuva", "Nevasca", "Cinzas"][region]
+        ? land < 0
+          ? ["Chuva", "Nevasca", "Cinzas"][region]
+          : ["Esporos", "Ventania", "Pó de gelo", "Pétalas", "Chuva", "Areia"][
+              land
+            ]
         : night > 0.5
           ? "Noite"
           : S.hour < 8
@@ -1676,7 +1895,7 @@ function createPilgrimage() {
     route = [],
     dest = null;
   function guide() {
-    if (!objective()) return notice("Todas as aventuras foram concluídas");
+    if (!destination()) return notice("Todas as aventuras foram concluídas");
     lead = 16;
     updateRoute = 0;
     if (!S.bells.length)
@@ -1709,7 +1928,7 @@ function createPilgrimage() {
     updateRoute -= dt;
     if (lead > 0 && updateRoute <= 0) {
       updateRoute = 0.34;
-      dest = objective();
+      dest = destination();
       route = dest ? trail(point(S.x, S.z), dest) : [];
     }
     let p = point(S.x, S.z),
@@ -2067,18 +2286,24 @@ function createEffects() {
     stepWaves(dt);
     const inside = S.dungeonPosition,
       hero = inside ?? S;
-    const land = inside ? -1 : frontierIndex(hero.x,hero.z);
-    const region = inside ? inside.n : land<0 ? regionAt(hero.x) : [0,0,1,0,0,2][land],
+    const land = inside ? -1 : frontierIndex(hero.x, hero.z);
+    const region = inside
+        ? inside.n % 3
+        : land < 0
+          ? regionAt(hero.x)
+          : [0, 0, 1, 0, 0, 2][land],
       { gust, storm, night } = atmosphere.state;
     const wind = inside ? 0.09 : gust,
-      wet = !inside && !region && storm > 0.35;
+      wet = !inside && !region && land !== 0 && land !== 3 && storm > 0.35;
     const tint = inside
       ? accent
-      : land>=0 ? reaches[land].tint : region === 1
-        ? 0xc5eeff
-        : region === 2
-          ? 0xff5013
-          : 0xffdc52;
+      : land >= 0
+        ? reaches[land].tint
+        : region === 1
+          ? 0xc5eeff
+          : region === 2
+            ? 0xff5013
+            : 0xffdc52;
     const budget = profile.calm ? 0.23 : low ? 0.56 : 1,
       rate = dt * budget;
     // Sample the actual blade in world space, including arm motion and turns.
@@ -2252,816 +2477,3871 @@ function createEffects() {
 // Dungeons keep the surface coordinates and quest/kill IDs intact in eldora-v1.
 function createDungeons() {
   const themes = [
-    {name:"Cripta do Carvalho", region:"Vale de Eldora", boss:"O Guardião das Raízes", relic:"Selo do Carvalho", floor:0x514435, wall:0x726757, accent:0x8dff9a, hp:balance.dungeonBossHP[0], reward:"+6 dano de espada", rooms:["Vestíbulo","Claustro das raízes","Capela das runas","Santuário do carvalho"]},
-    {name:"Bastião de Cristal", region:"Serra de Nival", boss:"O Vigia de Cristal", relic:"Estrela de Nival", floor:0x425470, wall:0x5d7e97, accent:0x65dcff, hp:balance.dungeonBossHP[1], reward:"+20 vida máxima", rooms:["Pórtico glacial","Biblioteca congelada","Galeria dos cristais","Salão do vigia"]},
-    {name:"Fundição Subterrânea", region:"Terras de Brasa", boss:"O Mestre da Fornalha", relic:"Coração de Brasa", floor:0x4a3035, wall:0x6b4537, accent:0xff8846, hp:balance.dungeonBossHP[2], reward:"+18 dano arcano", rooms:["Pórtico de ferro","Oficina dos acólitos","Câmara da forja","Trono das brasas"]},
+    {
+      name: "Cripta do Carvalho",
+      region: "Vale de Eldora",
+      boss: "O Guardião das Raízes",
+      relic: "Selo do Carvalho",
+      floor: 0x514435,
+      wall: 0x726757,
+      accent: 0x8dff9a,
+      hp: balance.dungeonBossHP[0],
+      reward: "+6 dano de espada",
+      rooms: [
+        "Vestíbulo",
+        "Claustro das raízes",
+        "Capela das runas",
+        "Santuário do carvalho",
+      ],
+    },
+    {
+      name: "Bastião de Cristal",
+      region: "Serra de Nival",
+      boss: "O Vigia de Cristal",
+      relic: "Estrela de Nival",
+      floor: 0x425470,
+      wall: 0x5d7e97,
+      accent: 0x65dcff,
+      hp: balance.dungeonBossHP[1],
+      reward: "+20 vida máxima",
+      rooms: [
+        "Pórtico glacial",
+        "Biblioteca congelada",
+        "Galeria dos cristais",
+        "Salão do vigia",
+      ],
+    },
+    {
+      name: "Fundição Subterrânea",
+      region: "Terras de Brasa",
+      boss: "O Mestre da Fornalha",
+      relic: "Coração de Brasa",
+      floor: 0x4a3035,
+      wall: 0x6b4537,
+      accent: 0xff8846,
+      hp: balance.dungeonBossHP[2],
+      reward: "+18 dano arcano",
+      rooms: [
+        "Pórtico de ferro",
+        "Oficina dos acólitos",
+        "Câmara da forja",
+        "Trono das brasas",
+      ],
+    },
   ];
-  const anchors = [point(12,29),point(-82,29),point(82,29)];
-  const entries = anchors.map((p,n)=>{
+  themes.push(...otherRealms());
+  const anchors = [
+    point(12, 29),
+    point(-82, 29),
+    point(82, 29),
+    ...themes.slice(3).map((t) => t.entry),
+  ];
+  const entries = anchors.map((p, n) => {
     // Use nearby free terrain; keep old roads and seeded obstacles unchanged.
-    const offsets = [[0,0],[0,-3],[0,3],[3,0],[-3,0],[3,-3],[-3,-3],[6,0],[-6,0]];
-    let q = offsets.map(([dx,dz])=>point(p.x+dx,p.z+dz)).find(a=>
-      obstacles.every(o=>dist(a,o)>o.r+2) &&
-      bases.every(b=>dist(a,b)>5) && sites.every(b=>dist(a,b)>5) &&
-      bells.every(b=>dist(a,b)>4) && dist(a,mira)>5) || p;
-    const m=group(scene,q.x,height(q.x,q.z),q.z), theme=themes[n];
-    const stone=material("wall",theme.wall), metal=material("steel",0x977649);
-    const box=new T.BoxGeometry(1,1,1);
-    for(const side of [-1,1]){
-      part(m,box,stone,side*1.3,1.3,0,0.66,2.6,0.95);
-      part(m,box,metal,side*1.3,0.17,0,0.92,.34,1.1);
-      part(m,jewel,material("light",theme.accent),side*1.3,2.87,0,.26,.48,.26);
+    const offsets = [
+      [0, 0],
+      [0, -3],
+      [0, 3],
+      [3, 0],
+      [-3, 0],
+      [3, -3],
+      [-3, -3],
+      [6, 0],
+      [-6, 0],
+    ];
+    let q =
+      offsets
+        .map(([dx, dz]) => point(p.x + dx, p.z + dz))
+        .find(
+          (a) =>
+            obstacles.every((o) => dist(a, o) > o.r + 2) &&
+            bases.every((b) => dist(a, b) > 5) &&
+            sites.every((b) => dist(a, b) > 5) &&
+            bells.every((b) => dist(a, b) > 4) &&
+            dist(a, mira) > 5,
+        ) || p;
+    const m = group(scene, q.x, height(q.x, q.z), q.z),
+      theme = themes[n];
+    const stone = material("wall", theme.wall),
+      metal = material("steel", 0x977649);
+    const box = new T.BoxGeometry(1, 1, 1);
+    for (const side of [-1, 1]) {
+      part(m, box, stone, side * 1.3, 1.3, 0, 0.66, 2.6, 0.95);
+      part(m, box, metal, side * 1.3, 0.17, 0, 0.92, 0.34, 1.1);
+      part(
+        m,
+        jewel,
+        material("light", theme.accent),
+        side * 1.3,
+        2.87,
+        0,
+        0.26,
+        0.48,
+        0.26,
+      );
     }
-    part(m,box,stone,0,2.8,0,3.3,.65,.95);
-    part(m,box,material("stone",0x1d2028),0,1.23,-.23,1.95,2.35,.12);
-    part(m,hoop,material("light",theme.accent),0,1.48,.12,.68);
-    aura(m,3,theme.accent,1.4);
-    return {...q,n,m};
+    part(m, box, stone, 0, 2.8, 0, 3.3, 0.65, 0.95);
+    part(m, box, material("stone", 0x1d2028), 0, 1.23, -0.23, 1.95, 2.35, 0.12);
+    part(m, hoop, material("light", theme.accent), 0, 1.48, 0.12, 0.68);
+    aura(m, 3, theme.accent, 1.4);
+    const entry = { ...q, n, m };
+    realmFacade(entry, theme);
+    if (theme.castle) {
+      obstacles.push(
+        { x: q.x - 4, z: q.z - 2, r: 2.25 },
+        { x: q.x + 4, z: q.z - 2, r: 2.25 },
+      );
+    }
+    return entry;
   });
-  if(!Array.isArray(S.dungeons)) S.dungeons=[];
-  for(let n=0;n<3;n++){
-    const v=S.dungeons[n]||{};
-    S.dungeons[n]={
-      defeated:Array.isArray(v.defeated)?[...new Set(v.defeated.filter(x=>typeof x==="string"&&/^[0-3]:[0-2]$/.test(x)))]:[],
-      runes:Number.isInteger(v.runes)?clamp(v.runes,0,3):0,
-      reward:v.reward===true,
+  if (!Array.isArray(S.dungeons)) S.dungeons = [];
+  for (let n = 0; n < themes.length; n++) {
+    const v = S.dungeons[n] || {};
+    S.dungeons[n] = {
+      defeated: Array.isArray(v.defeated)
+        ? [
+            ...new Set(
+              v.defeated.filter(
+                (x) => typeof x === "string" && /^[0-3A-Z]:[0-2]$/.test(x),
+              ),
+            ),
+          ]
+        : [],
+      runes: Number.isInteger(v.runes) ? clamp(v.runes, 0, 3) : 0,
+      reward: v.reward === true,
+      events: v.events || [],
+      visited: v.visited || [],
     };
   }
-  let interior=null, selected=-1, lastHint="", lastFoot=0;
-  const rooms = [0,-14,-28,-42], gateZ=[-7,-21,-35];
-  const roomAt=z=>clamp(Math.floor((7-z)/14),0,3);
-  const get = n=>S.dungeons[n];
-  const active=()=>interior!==null;
-  const current=()=>active()?get(interior.n):null;
-  const pos=()=>S.dungeonPosition;
-  const isClear=r=>interior.foes.every(e=>e.room!==r||e.hp<=0);
-  const activeRoom=()=>roomAt(pos().z);
-  function nearestEntry() {return entries.find(e=>dist(S,e)<3.6);}
+  let interior = null,
+    selected = -1,
+    lastHint = "",
+    lastFoot = 0;
+  const rooms = [0, -14, -28, -42],
+    gateZ = [-7, -21, -35];
+  const roomAt = (z) => clamp(Math.floor((7 - z) / 14), 0, 3);
+  const get = (n) => S.dungeons[n];
+  const active = () => interior !== null;
+  const current = () => (active() ? get(interior.n) : null);
+  const pos = () => S.dungeonPosition;
+  const isClear = (r) => interior.foes.every((e) => e.room !== r || e.hp <= 0);
+  const activeRoom = () =>
+    interior.room ? interior.lastRoom : roomAt(pos().z);
+  function nearestEntry() {
+    return entries.find((e) => dist(S, e) < 3.6);
+  }
   function seek(n) {
-    selected=n;
-    notice(themes[n].name+" • siga o símbolo violeta no mapa");
+    S.pin = null;
+    selected = n;
+    pilgrimage.guide();
+    notice(themes[n].name + " • siga o símbolo violeta no mapa");
   }
-  function journalPanel(){
-    panel("Masmorras de Eldora","Três caminhos esquecidos. Cada masmorra tem quatro salas; liberte três runas e derrote seu guardião. As relíquias são únicas.",[
-      ...themes.map((d,n)=>[(get(n).reward?"✓ ":"")+d.name+" • "+d.region,()=>panel(d.name,d.rooms.join(" → ")+"<p>"+d.relic+" • "+d.reward+"</p>",[["Marcar entrada",()=>seek(n)],["Voltar",journalPanel]])]),
-      ["Voltar",journal],
-    ]);
+  function journalPanel() {
+    panel(
+      "Masmorras de Eldora",
+      "Nove cavernas e dois castelos. Marque uma entrada para seguir pela trilha.",
+      [
+        ...themes.map((d, n) => [
+          (get(n).reward ? "✓ " : "") + d.name + " • " + d.region,
+          () =>
+            panel(
+              d.name,
+              (d.nodes
+                ? d.nodes.length + " salas • " + d.boss
+                : d.rooms.join(" → ")) +
+                "<p>" +
+                d.relic +
+                " • " +
+                d.reward +
+                "</p>",
+              [
+                ["Marcar entrada", () => seek(n)],
+                ["Voltar", journalPanel],
+              ],
+            ),
+        ]),
+        ["Voltar", journal],
+      ],
+    );
   }
-  function returnSurface(toCamp=false) {
-    if(!active())return;
-    const n=interior.n;
+  function returnSurface(toCamp = false) {
+    if (!active()) return;
+    const n = interior.n;
     effects.clear();
+    interior.reset?.();
     scene.add(player);
-    interior=null;
-    S.dungeonPosition=null;
-    if(toCamp) Object.assign(S,bases[S.checkpoint],{hp:maxHP(),mp:100,pots:Math.max(2,S.pots)});
+    interior = null;
+    S.dungeonPosition = null;
+    if (toCamp)
+      Object.assign(S, bases[S.checkpoint], {
+        hp: maxHP(),
+        mp: 100,
+        pots: Math.max(2, S.pots),
+      });
     else {
-      const e=entries[n], candidates=[point(e.x,e.z+2.2),point(e.x+2.2,e.z),point(e.x,e.z-2.2),point(e.x-2.2,e.z)];
-      const dest=candidates.find(p=>obstacles.every(o=>dist(o,p)>o.r+.5))||e;
-      Object.assign(S,{x:dest.x,z:dest.z});
+      const e = entries[n],
+        candidates = [
+          point(e.x, e.z + 2.2),
+          point(e.x + 2.2, e.z),
+          point(e.x, e.z - 2.2),
+          point(e.x - 2.2, e.z),
+        ];
+      const dest =
+        candidates.find((p) =>
+          obstacles.every((o) => dist(o, p) > o.r + 0.5),
+        ) || e;
+      Object.assign(S, { x: dest.x, z: dest.z });
     }
-    player.position.set(S.x,height(S.x,S.z),S.z);
-    dash=hit=0; inv=2; yaw=0;
-    stickX=stickY=0; held.clear();
-    $("#hud").classList.remove("fighting","underground");
-    persist();notice("De volta à superfície");
+    player.position.set(S.x, height(S.x, S.z), S.z);
+    dash = hit = 0;
+    inv = 2;
+    yaw = 0;
+    stickX = stickY = 0;
+    held.clear();
+    $("#hud").classList.remove("fighting", "underground");
+    persist();
+    notice("De volta à superfície");
   }
-  const cache=[];
-  function makeInterior(n){
-    const theme=themes[n], world=new T.Scene(), sconces=[];
-    world.background=new T.Color(0x111523);
-    world.fog=new T.Fog(0x111523,13,55);
-    world.add(new T.HemisphereLight(theme.accent,0x463534,.95));
-    const fill=new T.DirectionalLight(0xffeed0,1.1);
-    fill.position.set(-3,15,7);
+  const cache = [];
+  function makeInterior(n) {
+    const theme = themes[n],
+      world = new T.Scene(),
+      sconces = [];
+    world.background = new T.Color(0x111523);
+    world.fog = new T.Fog(0x111523, 13, 55);
+    world.add(new T.HemisphereLight(theme.accent, 0x463534, 0.95));
+    const fill = new T.DirectionalLight(0xffeed0, 1.1);
+    fill.position.set(-3, 15, 7);
     world.add(fill);
-    const cube=new T.BoxGeometry(1,1,1), stone=material("wall",theme.wall),
-      floor=material("stone",theme.floor), metal=material("steel",0x98754a),
-      lightMat=material("light",theme.accent);
-    function block(m,x,y,z,w,h,d){return part(world,cube,m,x,y,z,w,h,d);}
-    const doors=[],walls=[],foes=[],runes=[];
-    function barrier(x,z,w,d,door=-1){
-      walls.push({x,z,w,d,door});
+    const cube = new T.BoxGeometry(1, 1, 1),
+      stone = material("wall", theme.wall),
+      floor = material("stone", theme.floor),
+      metal = material("steel", 0x98754a),
+      lightMat = material("light", theme.accent);
+    function block(m, x, y, z, w, h, d) {
+      return part(world, cube, m, x, y, z, w, h, d);
     }
-    function wall(x,z,w,d,door=-1){
-      const m=block(stone,x,2.4,z,w,4.8,d);barrier(x,z,w,d,door);return m;
+    const doors = [],
+      walls = [],
+      foes = [],
+      runes = [];
+    function barrier(x, z, w, d, door = -1) {
+      walls.push({ x, z, w, d, door });
     }
-    function pillar(x,z){
-      block(stone,x,2.4,z,.8,4.8,.8);
-      block(metal,x,.15,z,1.1,.3,1.1);
-      block(metal,x,4.3,z,1.1,.28,1.1);
-      barrier(x,z,.8,.8);
+    function wall(x, z, w, d, door = -1) {
+      const m = block(stone, x, 2.4, z, w, 4.8, d);
+      barrier(x, z, w, d, door);
+      return m;
     }
-    for(let r=0;r<4;r++){
-      const z=rooms[r];
-      block(floor,0,-.23,z,17,.4,14);
+    function pillar(x, z) {
+      block(stone, x, 2.4, z, 0.8, 4.8, 0.8);
+      block(metal, x, 0.15, z, 1.1, 0.3, 1.1);
+      block(metal, x, 4.3, z, 1.1, 0.28, 1.1);
+      barrier(x, z, 0.8, 0.8);
+    }
+    for (let r = 0; r < 4; r++) {
+      const z = rooms[r];
+      block(floor, 0, -0.23, z, 17, 0.4, 14);
       // Inlaid aisle and ornamental floor seals distinguish the chambers.
-      for (let side of [-1,1]) {
-        block(metal,side*1.75,.018,z,.07,.035,13.3);
-        block(material("stone",theme.wall),side*2.2,.025,z,.7,.04,12.8);
+      for (let side of [-1, 1]) {
+        block(metal, side * 1.75, 0.018, z, 0.07, 0.035, 13.3);
+        block(
+          material("stone", theme.wall),
+          side * 2.2,
+          0.025,
+          z,
+          0.7,
+          0.04,
+          12.8,
+        );
       }
-      const seal=group(world,0,.055,z);
-      const circ=part(seal,hoop,lightMat,0,0,0,r===3?2.8:1.8);
-      circ.rotation.x=-PI/2;
-      for(let k=0;k<8;k++){
-        const a=k*PI/4,rad=r===3?2.65:1.65;
-        part(seal,cube,metal,sin(a)*rad,0,cos(a)*rad,.16,.045,.48,0,a);
+      const seal = group(world, 0, 0.055, z);
+      const circ = part(seal, hoop, lightMat, 0, 0, 0, r === 3 ? 2.8 : 1.8);
+      circ.rotation.x = -PI / 2;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * PI) / 4,
+          rad = r === 3 ? 2.65 : 1.65;
+        part(
+          seal,
+          cube,
+          metal,
+          sin(a) * rad,
+          0,
+          cos(a) * rad,
+          0.16,
+          0.045,
+          0.48,
+          0,
+          a,
+        );
       }
-      const lamp = new T.PointLight(theme.accent, r===3?38:20, 11, 2);
-      lamp.position.set(0,3.6,z-1.6); world.add(lamp);
-      for(let x=-7.5;x<=7.5;x+=3)
-        for(let zz=z-5.5;zz<z+6;zz+=3)
-          block(material("stone",(Math.round((x+8)/3)+Math.round((zz-z+6)/3))%2?theme.floor:theme.wall),x,-.04,zz,2.88,.09,2.88);
-      wall(-8.4,z,.8,14);wall(8.4,z,.8,14);
-      for(let side of [-1,1]){
-        pillar(side*6.7,z-3.8);
-        pillar(side*6.7,z+3.8);
-        const sconce=group(world,side*7.5,2.65,z);
-        part(sconce,cube,metal,0,-.3,0,.5,.5,.6);
-        part(sconce,jewel,lightMat,0,.15,0,.16,.42,.16);
-        sconces.push(aura(sconce,2.3,theme.accent,.16));
+      const lamp = new T.PointLight(theme.accent, r === 3 ? 38 : 20, 11, 2);
+      lamp.position.set(0, 3.6, z - 1.6);
+      world.add(lamp);
+      for (let x = -7.5; x <= 7.5; x += 3)
+        for (let zz = z - 5.5; zz < z + 6; zz += 3)
+          block(
+            material(
+              "stone",
+              (Math.round((x + 8) / 3) + Math.round((zz - z + 6) / 3)) % 2
+                ? theme.floor
+                : theme.wall,
+            ),
+            x,
+            -0.04,
+            zz,
+            2.88,
+            0.09,
+            2.88,
+          );
+      wall(-8.4, z, 0.8, 14);
+      wall(8.4, z, 0.8, 14);
+      for (let side of [-1, 1]) {
+        pillar(side * 6.7, z - 3.8);
+        pillar(side * 6.7, z + 3.8);
+        const sconce = group(world, side * 7.5, 2.65, z);
+        part(sconce, cube, metal, 0, -0.3, 0, 0.5, 0.5, 0.6);
+        part(sconce, jewel, lightMat, 0, 0.15, 0, 0.16, 0.42, 0.16);
+        sconces.push(aura(sconce, 2.3, theme.accent, 0.16));
         // Region-specific furnishings remain outside the main route.
-        if(n===0){
-          for(let j=0;j<4;j++)
-            part(world,boulder,material("stone",0x487d4f),side*(6.4+j*.24),.38,z-1+j*.4,.45,.65,.45);
-        }else if(n===1){
-          for(let j=0;j<4;j++)
-            part(world,jewel,lightMat,side*(6.2+j*.32),.7+j*.18,z-.55+j*.38,.38,.88+j*.18,.38,side*.18);
-        }else{
-          block(metal,side*6.5,.42,z,1.1,.84,2.1);
-          block(lightMat,side*6.5,.85,z,.76,.08,1.6);
+        if (n === 0) {
+          for (let j = 0; j < 4; j++)
+            part(
+              world,
+              boulder,
+              material("stone", 0x487d4f),
+              side * (6.4 + j * 0.24),
+              0.38,
+              z - 1 + j * 0.4,
+              0.45,
+              0.65,
+              0.45,
+            );
+        } else if (n === 1) {
+          for (let j = 0; j < 4; j++)
+            part(
+              world,
+              jewel,
+              lightMat,
+              side * (6.2 + j * 0.32),
+              0.7 + j * 0.18,
+              z - 0.55 + j * 0.38,
+              0.38,
+              0.88 + j * 0.18,
+              0.38,
+              side * 0.18,
+            );
+        } else {
+          block(metal, side * 6.5, 0.42, z, 1.1, 0.84, 2.1);
+          block(lightMat, side * 6.5, 0.85, z, 0.76, 0.08, 1.6);
         }
       }
-      if(r<3){
-        const zz=gateZ[r];
-        wall(-5.3,zz,6.2,.8);wall(5.3,zz,6.2,.8);
-        const m=block(metal,0,2.2,zz,3.8,4.4,.56);
-        for(let i=-1;i<=1;i++)part(m,cube,lightMat,i*.29,0,.55,.04,.85,.08);
-        doors.push(m);barrier(0,zz,3.8,.56,r);
-        for(const side of [-1,1]){
-          block(metal,side*2.12,2.4,zz,.34,4.8,1.06);
-          block(metal,side*2.12,4.6,zz,.65,.3,1.2);
-          part(world,jewel,lightMat,side*2.12,3.9,zz+.57,.18,.34,.18);
+      if (r < 3) {
+        const zz = gateZ[r];
+        wall(-5.3, zz, 6.2, 0.8);
+        wall(5.3, zz, 6.2, 0.8);
+        const m = block(metal, 0, 2.2, zz, 3.8, 4.4, 0.56);
+        for (let i = -1; i <= 1; i++)
+          part(m, cube, lightMat, i * 0.29, 0, 0.55, 0.04, 0.85, 0.08);
+        doors.push(m);
+        barrier(0, zz, 3.8, 0.56, r);
+        for (const side of [-1, 1]) {
+          block(metal, side * 2.12, 2.4, zz, 0.34, 4.8, 1.06);
+          block(metal, side * 2.12, 4.6, zz, 0.65, 0.3, 1.2);
+          part(
+            world,
+            jewel,
+            lightMat,
+            side * 2.12,
+            3.9,
+            zz + 0.57,
+            0.18,
+            0.34,
+            0.18,
+          );
         }
-        block(metal,0,4.6,zz,4.25,.4,1.05);
-        part(world,jewel,lightMat,0,4.61,zz+.62,.38,.41,.18);
+        block(metal, 0, 4.6, zz, 4.25, 0.4, 1.05);
+        part(world, jewel, lightMat, 0, 4.61, zz + 0.62, 0.38, 0.41, 0.18);
 
         // Rune altar is accessible against one side; enemies must fall first.
-        const p=point(r%2?-3.8:3.8,z-2.5);
-        const altar=group(world,p.x,.1,p.z);
-        part(altar,cube,stone,0,.31,0,1.35,.62,1.35);
-        const gem=part(altar,jewel,lightMat,0,1.1,0,.34,.66,.34);
-        aura(altar,2.3,theme.accent,1.1);
-        runes.push({...p,gem});
+        const p = point(r % 2 ? -3.8 : 3.8, z - 2.5);
+        const altar = group(world, p.x, 0.1, p.z);
+        part(altar, cube, stone, 0, 0.31, 0, 1.35, 0.62, 1.35);
+        const gem = part(altar, jewel, lightMat, 0, 1.1, 0, 0.34, 0.66, 0.34);
+        aura(altar, 2.3, theme.accent, 1.1);
+        runes.push({ ...p, gem });
       }
-      const count=r===3?1:2+(r===2?1:0);
-      for(let j=0;j<count;j++){
-        const boss=r===3, id=r+":"+j, x=boss?0:(j- (count-1)/2)*3.2, zz=z-1;
-        const m=knight(true,boss,n===0?0:n===1?1:2);
+      const count = r === 3 ? 1 : 2 + (r === 2 ? 1 : 0);
+      for (let j = 0; j < count; j++) {
+        const boss = r === 3,
+          id = r + ":" + j,
+          x = boss ? 0 : (j - (count - 1) / 2) * 3.2,
+          zz = z - 1;
+        const m = knight(true, boss, n === 0 ? 0 : n === 1 ? 1 : 2);
         world.add(m);
-        m.scale.setScalar(boss?1.58:1);
-        m.position.set(x,0,zz);
-        let ring=shape(m,"ring",0xff5544,0,.09,0,1);ring.rotation.x=PI/2;ring.visible=false;
-        const max=boss?theme.hp:(48+n*22+r*11);
-        foes.push({id,room:r,boss,x,z:zz,homeX:x,homeZ:zz,m,ring,max,hp:max,cd:.5+j*.22,wind:0,stun:0,hit:0,special:3.4});
+        m.scale.setScalar(boss ? 1.58 : 1);
+        m.position.set(x, 0, zz);
+        let ring = shape(m, "ring", 0xff5544, 0, 0.09, 0, 1);
+        ring.rotation.x = PI / 2;
+        ring.visible = false;
+        const max = boss ? theme.hp : 48 + n * 22 + r * 11;
+        foes.push({
+          id,
+          room: r,
+          boss,
+          x,
+          z: zz,
+          homeX: x,
+          homeZ: zz,
+          m,
+          ring,
+          max,
+          hp: max,
+          cd: 0.5 + j * 0.22,
+          wind: 0,
+          stun: 0,
+          hit: 0,
+          special: 3.4,
+        });
       }
     }
-    wall(0,7,17,.8);wall(0,-49,17,.8);
+    const cave = group(world);
+    rooms.forEach((z, i) => caveDress(cave, theme, n, z, i));
+    packDecor(cave);
+    wall(0, 7, 17, 0.8);
+    wall(0, -49, 17, 0.8);
     // Sculpted altar and banners form the boss hall's visual focal point.
-    block(metal,0,.08,-46,4.8,.16,3.7);
-    block(lightMat,0,.19,-47.35,3.7,.07,.11);
-    for (const side of [-1,1]){
-      block(metal,side*4.5,2.45,-48.4,.3,4.4,.25);
-      block(material("silk",theme.wall),side*4.5,2.2,-48.35,1.65,3.2,.1);
-      part(world,jewel,lightMat,side*4.5,3.05,-48.16,.5,.7,.08);
-      part(world,hoop,metal,side*4.5,2.1,-48.18,.59);
+    block(metal, 0, 0.08, -46, 4.8, 0.16, 3.7);
+    block(lightMat, 0, 0.19, -47.35, 3.7, 0.07, 0.11);
+    for (const side of [-1, 1]) {
+      block(metal, side * 4.5, 2.45, -48.4, 0.3, 4.4, 0.25);
+      block(
+        material("silk", theme.wall),
+        side * 4.5,
+        2.2,
+        -48.35,
+        1.65,
+        3.2,
+        0.1,
+      );
+      part(world, jewel, lightMat, side * 4.5, 3.05, -48.16, 0.5, 0.7, 0.08);
+      part(world, hoop, metal, side * 4.5, 2.1, -48.18, 0.59);
     }
-    part(world,hoop,lightMat,0,3.0,-48.45,1.35);
-    part(world,jewel,lightMat,0,3.0,-48.16,.56,1.05,.21);
-    aura(world,4,theme.accent,3).position.z=-48.2;
+    part(world, hoop, lightMat, 0, 3.0, -48.45, 1.35);
+    part(world, jewel, lightMat, 0, 3.0, -48.16, 0.56, 1.05, 0.21);
+    aura(world, 4, theme.accent, 3).position.z = -48.2;
 
-    const chestPoint=point(0,-46), chest=group(world,0,0,-46);
-    treasure(chest);aura(chest,2.6,theme.accent,.7);
-    const sign=group(world,0,0,5.2);
-    part(sign,hoop,lightMat,0,1.2,0,.75);aura(sign,2,theme.accent,1.2);
-    return {n,world,sconces,doors,walls,foes,runes,chest,chestPoint,hazards:[],lastRoom:0};
+    const chestPoint = point(0, -46),
+      chest = group(world, 0, 0, -46);
+    treasure(chest);
+    aura(chest, 2.6, theme.accent, 0.7);
+    const sign = group(world, 0, 0, 5.2);
+    part(sign, hoop, lightMat, 0, 1.2, 0, 0.75);
+    aura(sign, 2, theme.accent, 1.2);
+    return {
+      n,
+      world,
+      sconces,
+      doors,
+      walls,
+      foes,
+      runes,
+      chest,
+      chestPoint,
+      hazards: [],
+      lastRoom: 0,
+    };
   }
-  function blocked(x,z,r=.43){
-    return interior.walls.some(w=>(w.door<0||w.door>=current().runes)
-      && Math.abs(x-w.x)<w.w/2+r && Math.abs(z-w.z)<w.d/2+r);
+  function blocked(x, z, r = 0.43) {
+    if (interior.room) return Math.abs(x) > 7.72 - r || Math.abs(z) > 6.72 - r;
+    return interior.walls.some(
+      (w) =>
+        (w.door < 0 || w.door >= current().runes) &&
+        Math.abs(x - w.x) < w.w / 2 + r &&
+        Math.abs(z - w.z) < w.d / 2 + r,
+    );
   }
-  function move(p,u,v,r=.43){
+  function move(p, u, v, r = 0.43) {
     // Substeps make dodging through closed doors impossible.
-    const count=Math.max(1,Math.ceil(Math.hypot(u,v)/.18));
-    for(let i=0;i<count;i++){
-      if(!blocked(p.x+u/count,p.z,r))p.x+=u/count;
-      if(!blocked(p.x,p.z+v/count,r))p.z+=v/count;
+    const count = Math.max(1, Math.ceil(Math.hypot(u, v) / 0.18));
+    for (let i = 0; i < count; i++) {
+      if (!blocked(p.x + u / count, p.z, r)) p.x += u / count;
+      if (!blocked(p.x, p.z + v / count, r)) p.z += v / count;
     }
   }
-  function line(a,b){
-    const count=Math.ceil(dist(a,b)/.25);
-    for(let i=1;i<count;i++){
-      const t=i/count;
-      if(blocked(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,.05))return false;
+  function line(a, b) {
+    const count = Math.ceil(dist(a, b) / 0.25);
+    for (let i = 1; i < count; i++) {
+      const t = i / count;
+      if (blocked(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, 0.05))
+        return false;
     }
     return true;
   }
-  function sync(){
-    const rec=current();
-    interior.doors.forEach((d,i)=>{d.visible=i>=rec.runes;});
-    interior.runes.forEach((r,i)=>{r.gem.visible=i>=rec.runes;});
-    interior.chest.visible=isClear(3)&&!rec.reward;
-    interior.foes.forEach(e=>{e.m.visible=e.hp>0;});
-  }
-  function enter(n,restore=false){
-    if(!Number.isInteger(n)||n<0||n>=3||active())return;
-    selected=-1;
-    interior=cache[n] || (cache[n]=makeInterior(n));
-    effects.clear();
-    for(const f of interior.hazards) interior.world.remove(f.m);
-    interior.hazards=[];interior.lastRoom=0;
-    const rec=current();
-    interior.foes.forEach(e=>{
-      e.hp=rec.defeated.includes(e.id)?0:e.max;
-      e.x=e.homeX;e.z=e.homeZ;e.m.position.set(e.x,0,e.z);e.cd=.5;e.wind=e.stun=e.hit=0;e.special=3.4;e.ring.visible=false;
-      e.m.visible=!!e.hp;
+  function sync() {
+    if (interior.room) return interior.sync();
+    const rec = current();
+    interior.doors.forEach((d, i) => {
+      d.visible = i >= rec.runes;
     });
-    const old=S.dungeonPosition;
-    S.dungeonPosition=restore&&old?.n===n&&Number.isFinite(old.x)&&Number.isFinite(old.z)
-      ? {n,x:clamp(old.x,-7,7),z:clamp(old.z,-48,6)}:{n,x:0,z:4.6};
-    if(blocked(pos().x,pos().z)||roomAt(pos().z)>rec.runes)Object.assign(pos(),{x:0,z:rooms[Math.min(3,rec.runes)]+4.4});
-    interior.world.add(player);yaw=0;dash=hit=0;inv=1.4;
-    player.position.set(pos().x,0,pos().z);
-    held.clear();stickX=stickY=0;
-    $("#hud").classList.add("underground");
-    sync();persist();notice(themes[n].name+" • "+themes[n].rooms[activeRoom()]);
+    interior.runes.forEach((r, i) => {
+      r.gem.visible = i >= rec.runes;
+    });
+    interior.chest.visible = isClear(3) && !rec.reward;
+    interior.foes.forEach((e) => {
+      e.m.visible = e.hp > 0;
+    });
   }
-  function nearInteraction(){
-    const p=pos(),r=activeRoom();
-    if(dist(p,point(0,5.2))<2.5)return ["Sair da masmorra",()=>returnSurface()];
-    if(r<3&&dist(p,interior.runes[r])<2.2){
-      if(r<current().runes)return null;
-      return ["Ativar runa",()=>{
-        if(r!==current().runes||!isClear(r))return notice("Derrote todos os guardiões desta sala");
-        effects.scatter(interior.runes[r],32,1.3,themes[interior.n].accent);
-        current().runes++;sync();persist();soundtrack?.chime();notice("Runa "+current().runes+"/3 • passagem aberta");
-      }];
+  function enter(n, restore = false) {
+    if (!Number.isInteger(n) || n < 0 || n >= themes.length || active()) return;
+    selected = -1;
+    S.pin = null;
+    interior =
+      cache[n] ||
+      (cache[n] =
+        n < 3 ? makeInterior(n) : createLabyrinth(n, themes[n], get(n)));
+    if (interior.room) {
+      const old = S.dungeonPosition;
+      const resume =
+        restore &&
+        old?.n === n &&
+        Number.isFinite(old.x) &&
+        Number.isFinite(old.z) &&
+        themes[n].nodes.some((a) => a.id === old.room);
+      S.dungeonPosition = resume
+        ? { n, x: clamp(old.x, -7.25, 7.25), z: clamp(old.z, -6.25, 6.25) }
+        : { n, x: 0, z: 3.7 };
+      interior.world.add(player);
+      yaw = 0;
+      dash = hit = 0;
+      inv = 1.4;
+      $("#hud").classList.add("underground");
+      interior.load(resume ? old.room : "S", -1, resume);
+      persist();
+      return;
     }
-    if(r===3&&dist(p,interior.chestPoint)<2.6&&isClear(3)){
-      if(current().reward)return ["Relíquia coletada",()=>notice("Você já recebeu esta relíquia")];
-      return ["Recolher relíquia",()=>{
-        if(current().reward||!isClear(3)||current().runes!==3)return;
-        effects.scatter(interior.chestPoint,65,1,0xffce58);
-        current().reward=true;S.pots+=2;
-        if(interior.n===1)S.hp=Math.min(maxHP(),S.hp+20);
-        sync();persist();soundtrack?.chime();
-        panel("Relíquia conquistada",themes[interior.n].relic+"<p>"+themes[interior.n].reward+" • +2 poções</p>",[["Continuar"],["Voltar à superfície",()=>returnSurface()]]);
-      }];
+    effects.clear();
+    for (const f of interior.hazards) interior.world.remove(f.m);
+    interior.hazards = [];
+    interior.lastRoom = 0;
+    const rec = current();
+    interior.foes.forEach((e) => {
+      e.hp = rec.defeated.includes(e.id) ? 0 : e.max;
+      e.x = e.homeX;
+      e.z = e.homeZ;
+      e.m.position.set(e.x, 0, e.z);
+      e.cd = 0.5;
+      e.wind = e.stun = e.hit = 0;
+      e.special = 3.4;
+      e.ring.visible = false;
+      e.m.visible = !!e.hp;
+    });
+    const old = S.dungeonPosition;
+    S.dungeonPosition =
+      restore &&
+      old?.n === n &&
+      Number.isFinite(old.x) &&
+      Number.isFinite(old.z)
+        ? { n, x: clamp(old.x, -7, 7), z: clamp(old.z, -48, 6) }
+        : { n, x: 0, z: 4.6 };
+    if (blocked(pos().x, pos().z) || roomAt(pos().z) > rec.runes)
+      Object.assign(pos(), { x: 0, z: rooms[Math.min(3, rec.runes)] + 4.4 });
+    interior.world.add(player);
+    yaw = 0;
+    dash = hit = 0;
+    inv = 1.4;
+    player.position.set(pos().x, 0, pos().z);
+    held.clear();
+    stickX = stickY = 0;
+    $("#hud").classList.add("underground");
+    sync();
+    persist();
+    notice(themes[n].name + " • " + themes[n].rooms[activeRoom()]);
+  }
+  function nearInteraction() {
+    if (interior.room) return interior.interact();
+    const p = pos(),
+      r = activeRoom();
+    if (dist(p, point(0, 5.2)) < 2.5)
+      return ["Sair da masmorra", () => returnSurface()];
+    if (r < 3 && dist(p, interior.runes[r]) < 2.2) {
+      if (r < current().runes) return null;
+      return [
+        "Ativar runa",
+        () => {
+          if (r !== current().runes || !isClear(r))
+            return notice("Derrote todos os guardiões desta sala");
+          effects.scatter(
+            interior.runes[r],
+            32,
+            1.3,
+            themes[interior.n].accent,
+          );
+          current().runes++;
+          sync();
+          persist();
+          soundtrack?.chime();
+          notice("Runa " + current().runes + "/3 • passagem aberta");
+        },
+      ];
+    }
+    if (r === 3 && dist(p, interior.chestPoint) < 2.6 && isClear(3)) {
+      if (current().reward)
+        return [
+          "Relíquia coletada",
+          () => notice("Você já recebeu esta relíquia"),
+        ];
+      return [
+        "Recolher relíquia",
+        () => {
+          if (current().reward || !isClear(3) || current().runes !== 3) return;
+          effects.scatter(interior.chestPoint, 65, 1, 0xffce58);
+          current().reward = true;
+          S.pots += 2;
+          if (interior.n === 1) S.hp = Math.min(maxHP(), S.hp + 20);
+          sync();
+          persist();
+          soundtrack?.chime();
+          panel(
+            "Relíquia conquistada",
+            themes[interior.n].relic +
+              "<p>" +
+              themes[interior.n].reward +
+              " • +2 poções</p>",
+            [["Continuar"], ["Voltar à superfície", () => returnSurface()]],
+          );
+        },
+      ];
     }
     return null;
   }
-  function interact(){
-    if(!active()){
-      const e=nearestEntry();
-      if(!e)return false;
-      panel(themes[e.n].name,"Quatro salas, três runas e um guardião. Você pode voltar à superfície; as conquistas ficam salvas.",[["Entrar",()=>enter(e.n)],["Voltar"]]);
+  function interact() {
+    if (!active()) {
+      const e = nearestEntry();
+      if (!e) return false;
+      panel(
+        themes[e.n].name,
+        themes[e.n].nodes
+          ? themes[e.n].nodes.length +
+              " salas • " +
+              themes[e.n].boss +
+              "<p>Use T nos arcos para mudar de sala. M mostra a planta. Busque " +
+              themes[e.n].keys.split("").join(", ") +
+              ".</p>"
+          : "Quatro salas, três runas e um guardião. O progresso fica salvo.",
+        [["Entrar", () => enter(e.n)], ["Voltar"]],
+      );
       return true;
     }
-    const a=nearInteraction();
-    if(a)a[1]();
-    else notice("Aproxime-se de uma runa, relíquia ou saída");
+    const a = nearInteraction();
+    if (a) a[1]();
+    else
+      notice(
+        interior.room
+          ? interior.hint()
+          : "Aproxime-se de uma runa, relíquia ou saída",
+      );
     return true;
   }
-  const sword=()=>(S.starGift==="blade"?10:0)+balance.bladeBase+balance.bladeRank*S.power+S.loot.length*balance.chestBlade+(get(0).reward?6:0);
-  const magic=()=>balance.arcaneBase+balance.arcaneRank*S.magic+(get(2).reward?18:0);
-  function combat(k){
-    const i=["j","q"," ","f"].indexOf(k);
-    if(i<0||timers[i]>0)return;
-    const p=pos();
-    if(i===3){
-      if(!S.pots||S.hp>=maxHP())return notice(S.pots?"Vida cheia":"Sem poções");
-      S.pots--;S.hp=Math.min(maxHP(),S.hp+potionHeal());sound(420,.4,820);effects.burst(p,0x64ff99,2);persist();
-    }else if(i===2){
-      if(S.mp<balance.evadeCost)return notice("Energia insuficiente");
-      S.mp-=balance.evadeCost;dash=.2;inv=.36;evadeDirection();
-      sound(160);effects.burst(p,0xffd872,1.6);
-    }else{
-      if(i&&S.mp<balance.arcaneCost)return notice("Energia insuficiente");
-      if(i)S.mp-=balance.arcaneCost;
-      hit=.32;sound(i?690:230,.22,65);effects.burst(p,i?0x66ffff:0xfff5bc,i?6:2.8);
-      const victims=interior.foes.filter(e=>e.hp&&e.room===activeRoom()&&dist(e,p)<(i?6:2.85)+(e.boss?.7:0)&&line(p,e)).sort((a,b)=>dist(a,p)-dist(b,p));
-      if(victims.length)player.rotation.y=atan2(p.x-victims[0].x,p.z-victims[0].z);
-      for(const [order,e] of victims.entries()){
-        e.hp=Math.max(0,e.hp-hitDamage(i,order));
-        e.stun=i?(e.boss?.45:.75):.1;
-        if(i&&!e.boss){e.wind=0;e.cd=Math.max(e.cd,.35);}
-        effects.burst(e,0xff6853,1.1);
-        if(!e.hp){
-          if(!current().defeated.includes(e.id))current().defeated.push(e.id);
-          S.mp=Math.min(100,S.mp+12);sound(380,.3,780);
-          if(isClear(e.room)){
-            S.pots++;notice(e.room===3?"Guardião derrotado • recolha a relíquia":"Sala purificada • ative a runa");
+  const sword = () =>
+    2 * S.dungeons.filter((d) => d.events.includes("F")).length +
+    (S.starGift === "blade" ? 10 : 0) +
+    balance.bladeBase +
+    balance.bladeRank * S.power +
+    S.loot.length * balance.chestBlade +
+    (get(0).reward ? 6 : 0);
+  const magic = () =>
+    3 * S.dungeons.slice(3, 9).filter((d) => d.reward).length +
+    balance.arcaneBase +
+    balance.arcaneRank * S.magic +
+    (get(2).reward ? 18 : 0);
+  function combat(k) {
+    const i = ["j", "q", " ", "f"].indexOf(k);
+    if (i < 0 || timers[i] > 0) return;
+    const p = pos();
+    if (i === 3) {
+      if (!S.pots || S.hp >= maxHP())
+        return notice(S.pots ? "Vida cheia" : "Sem poções");
+      S.pots--;
+      S.hp = Math.min(maxHP(), S.hp + potionHeal());
+      sound(420, 0.4, 820);
+      effects.burst(p, 0x64ff99, 2);
+      persist();
+    } else if (i === 2) {
+      if (S.mp < balance.evadeCost) return notice("Energia insuficiente");
+      S.mp -= balance.evadeCost;
+      dash = 0.2;
+      inv = 0.36;
+      evadeDirection();
+      sound(160);
+      effects.burst(p, 0xffd872, 1.6);
+    } else {
+      if (i && S.mp < balance.arcaneCost) return notice("Energia insuficiente");
+      if (i) S.mp -= balance.arcaneCost;
+      hit = 0.32;
+      sound(i ? 690 : 230, 0.22, 65);
+      effects.burst(p, i ? 0x66ffff : 0xfff5bc, i ? 6 : 2.8);
+      const victims = interior.foes
+        .filter(
+          (e) =>
+            e.hp &&
+            e.room === activeRoom() &&
+            dist(e, p) < (i ? 6 : 2.85) + (e.boss ? 0.7 : 0) &&
+            line(p, e),
+        )
+        .sort((a, b) => dist(a, p) - dist(b, p));
+      if (victims.length)
+        player.rotation.y = atan2(p.x - victims[0].x, p.z - victims[0].z);
+      for (const [order, e] of victims.entries()) {
+        e.hp = Math.max(0, e.hp - hitDamage(i, order));
+        e.stun = i ? (e.boss ? 0.45 : 0.75) : 0.1;
+        if (i && !e.boss) {
+          e.wind = 0;
+          e.cd = Math.max(e.cd, 0.35);
+        }
+        effects.burst(e, 0xff6853, 1.1);
+        if (!e.hp) {
+          if (!current().defeated.includes(e.id)) current().defeated.push(e.id);
+          S.mp = Math.min(100, S.mp + 12);
+          sound(380, 0.3, 780);
+          if (isClear(e.room)) {
+            S.pots++;
+            sync();
+            notice(
+              interior.room
+                ? interior.hint()
+                : e.room === 3
+                  ? "Guardião derrotado • recolha a relíquia"
+                  : "Sala purificada • ative a runa",
+            );
           }
-          sync();persist();
+          sync();
+          persist();
         }
       }
     }
-    timers[i]=duration[i];
+    timers[i] = duration[i];
   }
-  function pause(){
-    panel(themes[interior.n].name,"O progresso das salas e a posição são salvos.",[
-      ["Continuar"],["Mochila",inventory],["Mapa da masmorra",mapPanel],["Salvar e voltar ao menu",leave],
-      ["Voltar à superfície",()=>panel("Deixar a masmorra?","Guardaremos os guardiões derrotados e as runas.",[["Sair",()=>returnSurface()],["Continuar"]])],
-    ]);
+  function pause() {
+    panel(
+      themes[interior.n].name,
+      "O progresso das salas e a posição são salvos.",
+      [
+        ["Continuar"],
+        ["Mochila", inventory],
+        ["Mapa da masmorra", mapPanel],
+        ["Salvar e voltar ao menu", leave],
+        [
+          "Voltar à superfície",
+          () =>
+            panel(
+              "Deixar a masmorra?",
+              "Guardaremos os guardiões derrotados e as runas.",
+              [["Sair", () => returnSurface()], ["Continuar"]],
+            ),
+        ],
+      ],
+    );
   }
-  function mapPanel(){
-    panel("Mapa • "+themes[interior.n].name,'<canvas width="440" height="560"></canvas><p>◆ Runas • ■ Relíquia • Traço vermelho: porta fechada</p>',[["Voltar"]]);
+  function mapPanel() {
+    if (interior.room) {
+      panel(
+        themes[interior.n].name,
+        '<canvas width="460" height="490"></canvas><p>Ouro • Você　S • Saída　B • Chefe<br>K • Chave　A • Selo　' +
+          (themes[interior.n].castle ? "V • Prisão　T • Torre" : "") +
+          "<br>Verde • Concluída　E • Esconderijo</p>" +
+          interior.hint(),
+        [["Voltar"]],
+      );
+      map($("article canvas"));
+      return;
+    }
+    panel(
+      "Mapa • " + themes[interior.n].name,
+      '<canvas width="440" height="560"></canvas><p>◆ Runas • ■ Relíquia • Traço vermelho: porta fechada</p>',
+      [["Voltar"]],
+    );
     map($("article canvas"));
   }
-  function actionKey(k){
-    if(k==="t")return interact();
-    if(k==="escape")return pause();
-    if(k==="m")return mapPanel();
-    if(k==="l")return panel(themes[interior.n].name,"Sala "+(activeRoom()+1)+"/4 • "+current().runes+"/3 runas<p>"+themes[interior.n].relic+"</p>",[["Continuar"]]);
-    if(k==="i")return inventory();
-    if(k==="g")return notice(activeRoom()<3?"Derrote a guarda e ative a runa da sala":"Derrote o guardião e recolha a relíquia");
-    if(k==="h"){profile.minimal=!profile.minimal;storeSettings();$("#hud").classList.toggle("minimal",profile.minimal);return;}
+  function actionKey(k) {
+    if (k === "t") return interact();
+    if (k === "escape") return pause();
+    if (k === "m") return mapPanel();
+    if (interior.room && (k === "l" || k === "g")) return mapPanel();
+    if (k === "l")
+      return panel(
+        themes[interior.n].name,
+        "Sala " +
+          (activeRoom() + 1) +
+          "/4 • " +
+          current().runes +
+          "/3 runas<p>" +
+          themes[interior.n].relic +
+          "</p>",
+        [["Continuar"]],
+      );
+    if (k === "i") return inventory();
+    if (k === "g")
+      return notice(
+        activeRoom() < 3
+          ? "Derrote a guarda e ative a runa da sala"
+          : "Derrote o guardião e recolha a relíquia",
+      );
+    if (k === "h") {
+      profile.minimal = !profile.minimal;
+      storeSettings();
+      $("#hud").classList.toggle("minimal", profile.minimal);
+      return;
+    }
     combat(k);
   }
-  function updateInterior(dt){
-    if(dialog.open)return;
-    yaw=atan2(sin(yaw),cos(yaw));time+=dt;
-    let x=pressed("d","arrowright")-pressed("a","arrowleft")+stickX,z=pressed("w","arrowup")-pressed("s","arrowdown")+stickY;
-    yaw+=(pressed("e")-pressed("r"))*dt*2;
-    const l=hypot(x,z),speed=dt*6/Math.max(1,l),p=pos();
-    let u=(x*cos(yaw)+z*sin(yaw))*speed,v=(x*sin(yaw)-z*cos(yaw))*speed;
-    if(l&&hit<=0)player.rotation.y=atan2(-u,-v);
-    if(dash>0){u=dx*dt*19;v=dz*dt*19;}
-    const oldX=p.x,oldZ=p.z;
-    move(p,u,v);
-    player.position.set(p.x,0,p.z);pose(player,Math.min(1,l),sin(PI*clamp(hit/.32)),time);
-    player.body.rotation.x=dash>0?-.46:0;
-    S.mp=Math.min(100,S.mp+dt*(S.bells.length===3?13:9));
-    timers.forEach((v,i)=>timers[i]=Math.max(0,v-dt));inv-=dt;dash-=dt;hit-=dt;msg-=dt;if(msg<=0)$("#notice").textContent="";
-    if(pressed("j","tap"))combat("j");
-    if(l&&time-lastFoot>.4){lastFoot=time;sound(92,.06,67);}
-    const r=activeRoom();
-    if(r!==interior.lastRoom){interior.lastRoom=r;notice(themes[interior.n].rooms[r]);}
-    let nearest=null;
-    for(const e of interior.foes){
-      if(!e.hp||e.room!==r)continue;
-      const d=dist(e,p), a=atan2(p.x-e.x,p.z-e.z), reach=e.boss?3.4:2;
-      if(!nearest||d<dist(nearest,p))nearest=e;
+  function updateInterior(dt) {
+    if (dialog.open) return;
+    yaw = atan2(sin(yaw), cos(yaw));
+    time += dt;
+    let x = pressed("d", "arrowright") - pressed("a", "arrowleft") + stickX,
+      z = pressed("w", "arrowup") - pressed("s", "arrowdown") + stickY;
+    yaw += (pressed("e") - pressed("r")) * dt * 2;
+    const l = hypot(x, z),
+      speed = (dt * 6) / Math.max(1, l),
+      p = pos();
+    let u = (x * cos(yaw) + z * sin(yaw)) * speed,
+      v = (x * sin(yaw) - z * cos(yaw)) * speed;
+    if (l && hit <= 0) player.rotation.y = atan2(-u, -v);
+    if (dash > 0) {
+      u = dx * dt * 19;
+      v = dz * dt * 19;
+    }
+    const oldX = p.x,
+      oldZ = p.z;
+    move(p, u, v);
+    player.position.set(p.x, 0, p.z);
+    pose(player, Math.min(1, l), sin(PI * clamp(hit / 0.32)), time);
+    player.body.rotation.x = dash > 0 ? -0.46 : 0;
+    S.mp = Math.min(100, S.mp + dt * (S.bells.length === 3 ? 13 : 9));
+    timers.forEach((v, i) => (timers[i] = Math.max(0, v - dt)));
+    inv -= dt;
+    dash -= dt;
+    hit -= dt;
+    msg -= dt;
+    if (msg <= 0) $("#notice").textContent = "";
+    if (pressed("j", "tap")) combat("j");
+    if (l && time - lastFoot > 0.4) {
+      lastFoot = time;
+      sound(92, 0.06, 67);
+    }
+    interior.tick?.(dt);
+    if (dialog.open) return;
+    const r = activeRoom();
+    if (r !== interior.lastRoom) {
+      interior.lastRoom = r;
+      notice(themes[interior.n].rooms[r]);
+    }
+    let nearest = null;
+    for (const e of interior.foes) {
+      if (!e.hp || e.room !== r) continue;
+      const d = dist(e, p),
+        a = atan2(p.x - e.x, p.z - e.z),
+        reach = e.boss ? 3.4 : 2;
+      if (!nearest || d < dist(nearest, p)) nearest = e;
       // Each guardian telegraphs a distinct area attack; movement or dodge can avoid it.
-      if(e.boss&&d<10){
-        e.special-=dt;
-        if(e.special<=0){
-          e.special=e.hp<e.max/2?3.3:4.5;
-          const n=interior.n, centers=n===0?[point(e.x,e.z)]:n===1?[point(p.x-2,p.z),point(p.x+2,p.z)]:[point(p.x,p.z)];
-          const radius=n===0?3.8:n===1?1.65:2.75;
-          for(const c of centers){
-            const m=shape(interior.world,"ring",themes[n].accent,c.x,.13,c.z,radius);m.rotation.x=PI/2;
-            interior.hazards.push({...c,r:radius,life:n===2?1.18:1.02,m,owner:e});
+      if (e.boss && d < 10) {
+        e.special -= dt;
+        if (e.special <= 0) {
+          e.special = e.hp < e.max / 2 ? 3.3 : 4.5;
+          const n = interior.n % 3;
+          let centers =
+            n === 0
+              ? [point(e.x, e.z)]
+              : n === 1
+                ? [point(p.x - 2, p.z), point(p.x + 2, p.z)]
+                : [point(p.x, p.z)];
+          let radius = n === 0 ? 3.8 : n === 1 ? 1.65 : 2.75;
+          let warning = [
+            "Raízes emergem • afaste-se",
+            "Cristais instáveis • procure a abertura",
+            "Erupção de brasas • esquive",
+          ][n];
+          if (interior.n === 9) {
+            warning = "Raio em cruz • procure uma diagonal";
+            radius = 1.56;
+            centers = [
+              point(p.x, p.z),
+              ...[-3, 3].flatMap((a) => [
+                point(p.x + a, p.z),
+                point(p.x, p.z + a),
+              ]),
+            ];
+          } else if (interior.n === 10) {
+            warning = "Coroa de fogo • fique no centro ou escape";
+            radius = 1.62;
+            centers = Array.from({ length: 8 }, (_, i) =>
+              point(p.x + 3 * cos((i * PI) / 4), p.z + 3 * sin((i * PI) / 4)),
+            );
+          } else if (interior.n >= 3) {
+            warning =
+              [
+                "Nuvem de esporos",
+                "Rajada cortante",
+                "Chuva de quartzo",
+                "Fios de seda",
+                "Maré crescente",
+                "Vapor de cobre",
+              ][interior.n - 3] + " • saia da luz";
+            if (interior.n === 7) {
+              centers = [-4, 0, 4].map((x) => point(x, p.z));
+              radius = 2.1;
+            }
           }
-          notice(["Raízes emergem • afaste-se","Cristais instáveis • procure a abertura","Erupção de brasas • esquive"][n]);
+          for (const c of centers) {
+            const m = shape(
+              interior.world,
+              "ring",
+              themes[interior.n].accent,
+              c.x,
+              0.13,
+              c.z,
+              radius,
+            );
+            m.rotation.x = PI / 2;
+            interior.hazards.push({
+              ...c,
+              r: radius,
+              life: n === 2 ? 1.18 : 1.02,
+              m,
+              owner: e,
+            });
+          }
+          notice(warning);
         }
       }
-      let walk=0;e.cd-=dt;e.stun-=dt;e.hit-=dt;e.m.rotation.y=a+PI;
-      if(e.wind>0){
-        e.wind-=dt;
-        if(e.wind<=0){
-          e.hit=.35;e.cd=e.boss?.85:1.35;effects.burst(e,0xff3434,reach);
-          if(d<reach&&line(e,p))wound(e.boss?24+interior.n*6:9+interior.n*4+r*2);
-          if(dialog.open)break;
+      let walk = 0;
+      e.cd -= dt;
+      e.stun -= dt;
+      e.hit -= dt;
+      e.m.rotation.y = a + PI;
+      if (e.wind > 0) {
+        e.wind -= dt;
+        if (e.wind <= 0) {
+          e.hit = 0.35;
+          e.cd = e.boss ? 0.85 : 1.35;
+          effects.burst(e, 0xff3434, reach);
+          if (d < reach && line(e, p))
+            wound(
+              interior.room
+                ? e.boss
+                  ? 32
+                  : 16
+                : e.boss
+                  ? 24 + interior.n * 6
+                  : 9 + interior.n * 4 + r * 2,
+            );
+          if (dialog.open) break;
         }
-      }else if(e.stun<=0){
-        if(d>reach*.78&&d<10){
-          const step=dt*(e.boss?3.1:2.2);
-          const before=roomAt(e.z), prev={x:e.x,z:e.z};
-          move(e,sin(a)*step,cos(a)*step,.48);
-          if(roomAt(e.z)!==before)Object.assign(e,prev);
-          walk=dist(prev,e)>.001?1:0;
-        }else if(d<=reach*.8&&e.cd<=0&&line(e,p))e.wind=e.boss?.9:.66;
+      } else if (e.stun <= 0) {
+        if (d > reach * 0.78 && d < 10) {
+          const step = dt * (e.boss ? 3.1 : 2.2);
+          const before = roomAt(e.z),
+            prev = { x: e.x, z: e.z };
+          move(e, sin(a) * step, cos(a) * step, 0.48);
+          if (!interior.room && roomAt(e.z) !== before) Object.assign(e, prev);
+          walk = dist(prev, e) > 0.001 ? 1 : 0;
+        } else if (d <= reach * 0.8 && e.cd <= 0 && line(e, p))
+          e.wind = e.boss ? 0.9 : 0.66;
       }
-      e.ring.visible=e.wind>0;e.ring.scale.setScalar(reach/e.m.scale.x);
-      e.m.position.set(e.x,0,e.z);pose(e.m,walk,e.wind>0?-.57:sin(clamp(e.hit/.35)*PI),time);
+      e.ring.visible = e.wind > 0;
+      e.ring.scale.setScalar(reach / e.m.scale.x);
+      e.m.position.set(e.x, 0, e.z);
+      pose(e.m, walk, e.wind > 0 ? -0.57 : sin(clamp(e.hit / 0.35) * PI), time);
     }
-    if(dialog.open)return;
-    for(let i=interior.hazards.length-1;i>=0;i--){
-      const h=interior.hazards[i];h.life-=dt;
-      if(h.life<=0||!h.owner.hp){
-        interior.world.remove(h.m);interior.hazards.splice(i,1);
-        if(h.owner.hp){effects.burst(h,0xff6038,h.r);if(dist(h,p)<h.r&&line(h,p))wound(18+interior.n*6);}
+    if (dialog.open) return;
+    for (let i = interior.hazards.length - 1; i >= 0; i--) {
+      const h = interior.hazards[i];
+      h.life -= dt;
+      if (h.life <= 0 || !h.owner.hp) {
+        interior.world.remove(h.m);
+        interior.hazards.splice(i, 1);
+        if (h.owner.hp) {
+          effects.burst(h, 0xff6038, h.r);
+          if (dist(h, p) < h.r && line(h, p)) wound(18 + (interior.n % 3) * 6);
+        }
       }
     }
-    if(dialog.open)return;
-    interior.sconces.forEach((glow,i)=>{
-      const point=glow.parent.position;
-      glow.material.opacity=.68+.13*sin(time*7+i)+.09*cos(time*13-i);
-      if(dist(point,p)<12&&Math.random()<dt*4)
-        effects.scatter(point,1,2.96,themes[interior.n].accent,.4);
+    if (dialog.open) return;
+    interior.sconces.forEach((glow, i) => {
+      const point = glow.parent.position;
+      glow.material.opacity =
+        0.68 + 0.13 * sin(time * 7 + i) + 0.09 * cos(time * 13 - i);
+      if (dist(point, p) < 12 && Math.random() < dt * 4)
+        effects.scatter(point, 1, 2.96, themes[interior.n].accent, 0.4);
     });
-    effects.tick(dt,p.x-oldX,p.z-oldZ,themes[interior.n].accent);
-    interior.runes.forEach(r=>r.gem.rotation.y=time);
-    const a=nearInteraction(),btn=$("#interact");
-    btn.hidden=!a;btn.textContent=a?a[0]+" • T":"";
-    $("#target").innerHTML=nearest?(nearest.boss?themes[interior.n].boss:"Guardião da masmorra")+'<i style="width:'+100*nearest.hp/nearest.max+'%"></i>':"";
-    $("#hud").classList.toggle("fighting",!!nearest);
-    const behind=Math.min(zoom,6)*cos(pitch);
-    camera.position.set(p.x-sin(yaw)*behind,4+Math.min(zoom,6)*sin(pitch),p.z+cos(yaw)*behind);
-    camera.position.x=clamp(camera.position.x,-7.7,7.7);camera.position.z=clamp(camera.position.z,-48.3,6.5);
+    effects.tick(dt, p.x - oldX, p.z - oldZ, themes[interior.n].accent);
+    interior.runes.forEach((r) => (r.gem.rotation.y = time));
+    const a = nearInteraction(),
+      btn = $("#interact");
+    btn.hidden = !a;
+    btn.textContent = a ? a[0] + " • T" : "";
+    $("#target").innerHTML = nearest
+      ? (nearest.boss ? themes[interior.n].boss : "Guardião da masmorra") +
+        '<i style="width:' +
+        (100 * nearest.hp) / nearest.max +
+        '%"></i>'
+      : "";
+    $("#hud").classList.toggle("fighting", !!nearest);
+    if (interior.room) {
+      const pull = clamp(zoom, 7, 10),
+        depth = pull * cos(pitch);
+      camera.position.set(
+        p.x - sin(yaw) * depth,
+        5.6 + pull * sin(pitch) * 0.65,
+        p.z + cos(yaw) * depth,
+      );
+      camera.lookAt(p.x, 1.27, p.z);
+      return;
+    }
+    const behind = Math.min(zoom, 6) * cos(pitch);
+    camera.position.set(
+      p.x - sin(yaw) * behind,
+      4 + Math.min(zoom, 6) * sin(pitch),
+      p.z + cos(yaw) * behind,
+    );
+    camera.position.x = clamp(camera.position.x, -7.7, 7.7);
+    camera.position.z = clamp(camera.position.z, -48.3, 6.5);
     // Camera rises above short walls when crossing the room boundary.
-    camera.position.y=Math.max(5.5,camera.position.y);
-    camera.lookAt(p.x,1.45,p.z);
+    camera.position.y = Math.max(5.5, camera.position.y);
+    camera.lookAt(p.x, 1.45, p.z);
   }
-  function map(canvas){
-    const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height,k=Math.min(w/21,h/62);
-    ctx.save();ctx.fillStyle="#111726";ctx.fillRect(0,0,w,h);ctx.translate(w/2,h*.85);ctx.scale(k,k);
-    for(let r=0;r<4;r++){
-      ctx.fillStyle=r<=current().runes?"#384353":"#202635";ctx.fillRect(-8,rooms[r]-6.7,16,13.4);
-      if(r<3){ctx.fillStyle=r<current().runes?"#83e6aa":"#fb7a6e";ctx.fillRect(-2,gateZ[r]-.35,4,.7);}
+  function map(canvas) {
+    if (interior.room) return interior.map(canvas);
+    const ctx = canvas.getContext("2d"),
+      w = canvas.width,
+      h = canvas.height,
+      k = Math.min(w / 21, h / 62);
+    ctx.save();
+    ctx.fillStyle = "#111726";
+    ctx.fillRect(0, 0, w, h);
+    ctx.translate(w / 2, h * 0.85);
+    ctx.scale(k, k);
+    for (let r = 0; r < 4; r++) {
+      ctx.fillStyle = r <= current().runes ? "#384353" : "#202635";
+      ctx.fillRect(-8, rooms[r] - 6.7, 16, 13.4);
+      if (r < 3) {
+        ctx.fillStyle = r < current().runes ? "#83e6aa" : "#fb7a6e";
+        ctx.fillRect(-2, gateZ[r] - 0.35, 4, 0.7);
+      }
     }
-    for(const r of interior.runes){ctx.fillStyle="#c19cff";ctx.fillRect(r.x-.6,r.z-.6,1.2,1.2);}
-    ctx.fillStyle="#f5ce79";ctx.fillRect(-.8,-46.8,1.6,1.6);
-    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(pos().x,pos().z,.7,0,Math.PI*2);ctx.fill();ctx.restore();
+    for (const r of interior.runes) {
+      ctx.fillStyle = "#c19cff";
+      ctx.fillRect(r.x - 0.6, r.z - 0.6, 1.2, 1.2);
+    }
+    ctx.fillStyle = "#f5ce79";
+    ctx.fillRect(-0.8, -46.8, 1.6, 1.6);
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(pos().x, pos().z, 0.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
-  function surfaceHint(){
-    const e=nearestEntry(),btn=$("#interact");
-    if(e&&!atmosphere.state.battle){btn.hidden=false;btn.textContent="Entrar: "+themes[e.n].name+" • T";}
-  }
-  function surfaceMapIcon(ctx,icon){
-    entries.forEach(e=>icon(e,get(e.n).reward?"#63ffc1":"#b687ff",1.4,PI/4));
-    if(selected>=0){
-      ctx.beginPath();ctx.strokeStyle="#f4d4ff";ctx.lineWidth=.6;ctx.arc(entries[selected].x,entries[selected].z,3.2,0,Math.PI*2);ctx.stroke();
+  function surfaceHint() {
+    entries.forEach(
+      (e) => (e.m.visible = dist(e, S) < (themes[e.n].castle ? 110 : 66)),
+    );
+    const e = nearestEntry(),
+      btn = $("#interact");
+    if (e && !atmosphere.state.battle) {
+      btn.hidden = false;
+      btn.textContent = "Entrar: " + themes[e.n].name + " • T";
     }
   }
-  function restore(){const p=S.dungeonPosition;if(p&&Number.isInteger(p.n)&&p.n>=0&&p.n<3&&S.hp)enter(p.n,true);else S.dungeonPosition=null;}
-  return {active,scene:()=>interior?.world,entries,interact,actionKey,update:updateInterior,restore,returnSurface,pause,journalPanel,map,surfaceHint,surfaceMapIcon,
-    info:()=>active()?{title:themes[interior.n].name,progress:"Sala "+(activeRoom()+1)+"/4 • Runas "+current().runes+"/3",region:themes[interior.n].rooms[activeRoom()]}:null,
-    sword,magic,bonusHP:()=>get(1).reward?20:0,selected:()=>selected>=0?entries[selected]:null,
+  function surfaceMapIcon(ctx, icon) {
+    entries.forEach((e) =>
+      icon(
+        e,
+        get(e.n).reward
+          ? "#63ffc1"
+          : themes[e.n].castle
+            ? "#ffd371"
+            : "#b687ff",
+        themes[e.n].castle ? 2 : 1.4,
+        themes[e.n].castle ? 0 : PI / 4,
+      ),
+    );
+    if (selected >= 0) {
+      ctx.beginPath();
+      ctx.strokeStyle = "#f4d4ff";
+      ctx.lineWidth = 0.6;
+      ctx.arc(entries[selected].x, entries[selected].z, 3.2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  function restore() {
+    const p = S.dungeonPosition;
+    if (p && Number.isInteger(p.n) && p.n >= 0 && p.n < themes.length && S.hp)
+      enter(p.n, true);
+    else S.dungeonPosition = null;
+  }
+  return {
+    themes,
+    seek,
+    active,
+    scene: () => interior?.world,
+    entries,
+    interact,
+    actionKey,
+    update: updateInterior,
+    restore,
+    returnSurface,
+    pause,
+    journalPanel,
+    map,
+    surfaceHint,
+    surfaceMapIcon,
+    info: () =>
+      interior?.room
+        ? {
+            title: themes[interior.n].name,
+            progress: interior.hint(),
+            region: interior.room().name,
+          }
+        : active()
+          ? {
+              title: themes[interior.n].name,
+              progress:
+                "Sala " +
+                (activeRoom() + 1) +
+                "/4 • Runas " +
+                current().runes +
+                "/3",
+              region: themes[interior.n].rooms[activeRoom()],
+            }
+          : null,
+    sword,
+    magic,
+    bonusHP: () =>
+      (get(1).reward ? 20 : 0) +
+      12 * S.dungeons.slice(9).filter((d) => d.reward).length,
+    selected: () => (selected >= 0 ? entries[selected] : null),
     // The ordinary action paths are tested against this live state, not alternate combat rules.
-    clearTarget:()=>{selected=-1},state:()=>interior,enter,blocked};
+    clearTarget: () => {
+      selected = -1;
+    },
+    state: () => interior,
+    enter,
+    blocked,
+  };
 }
 </script>
     <script>"use strict";
 // Stable ordering: camp i+3 and chapter i+5 belong to the same expedition.
-const reaches=[
- ["Mata de Lúmen","A luz perdida","Ceifador de Lúmen",0x59ffcf,0x245c59,0x23cfad,0x7acbc0,
- "Acorde o espírito dos cogumelos na fonte e conduza sua luz até o ninho. Se ele ficar para trás, espere um pouco. O Ceifador guarda a árvore-mãe.",
- ["Acorde o espírito","Guie a luz ao ninho","Vença o Ceifador","Cure a árvore-mãe"],"A floresta respira outra vez. Um ponto verde acende no céu do norte."],
- ["Altos do Vento","Correio das nuvens","Lanceiro da Rajada",0xffd56a,0x95ae60,0xf0bd52,0xffdea4,
- "Leve a carta da torre até o moinho. O selo de vento dura nove segundos. Se o tempo acabar, busque outro na torre. O Lanceiro bloqueia o caminho para o farol.",
- ["Receba a carta","Corra ao moinho","Derrote o Lanceiro","Acenda o farol"],"As pás voltam a girar. A carta mostra um observatório além do farol."],
- ["Agulhas de Safira","O céu partido","Astrônoma de Vidro",0x92afff,0x594987,0x829aff,0xada1fa,
- "Leia a inscrição da luneta e alinhe o espelho com o astro correto. Recupere a lente da Astrônoma e projete a constelação perdida.",
- ["Leia a luneta","Alinhe o espelho","Vença a Astrônoma","Projete as estrelas"],"Os cristais projetam um arco de estrelas sobre os Altos do Vento."],
- ["Pomar de Seda","Sementes da lua","Jardineiro de Ferro",0xff96d7,0x809945,0xf98cb4,0xffbcd0,
- "Descanse até a noite na fogueira. A flor abre entre 19h e 6h. Leve sua semente à clareira e liberte o pomar do Jardineiro.",
- ["Colha a flor à noite","Plante na clareira","Vença o Jardineiro","Faça o pomar florescer"],"As pétalas sobem em espiral. Cada uma traz o desenho de uma estrela."],
- ["Costa de Nácar","A voz das marés","Corsário do Abismo",0x58eaff,0xc6ac70,0x37936e,0xa0e9ee,
- "Abra a comporta junto à nascente e fique no círculo da cisterna durante cinco segundos para restaurar a água. Derrube o Corsário e envie um sinal à frota.",
- ["Abra a comporta","Encha a cisterna","Vença o Corsário","Chame a frota"],"As velas da frota reaparecem no horizonte. Um clarão azul responde do norte."],
- ["Deserto de Cobre","Coração de bronze","Colosso de Cobre",0xff7937,0xc77742,0xc14b28,0xffae68,
- "Busque a chave na ruína. Use o pulso arcano duas vezes junto ao núcleo. Desmonte o Colosso e reative o relógio solar.",
- ["Recolha a chave","Use o pulso no núcleo","Vença o Colosso","Ligue o relógio solar"],"O relógio aponta para o norte. A sombra de sua agulha atravessa seis estrelas."]
-].map(([region,title,boss,tint,ground,leaf,fog,desc,tasks,end])=>({region,title,boss,tint,ground,leaf,fog,desc,tasks,end}));
-const lastStar={title:"A sétima estrela",region:"Observatório do Norte",desc:"Conclua as seis expedições e siga além do moinho dos Altos do Vento. Vença o Eclipse e dê um destino à luz das estrelas.",boss:"Arauto do Eclipse",tint:0xffecad};
+const reaches = [
+  [
+    "Mata de Lúmen",
+    "A luz perdida",
+    "Ceifador de Lúmen",
+    0x59ffcf,
+    0x245c59,
+    0x23cfad,
+    0x7acbc0,
+    "Acorde o espírito dos cogumelos na fonte e conduza sua luz até o ninho. Se ele ficar para trás, espere um pouco. O Ceifador dorme. Atravesse os esporos devagar, sem usar a espada.",
+    [
+      "Acorde o espírito",
+      "Guie a luz ao ninho",
+      "Atravesse sem atacar",
+      "Cure a árvore-mãe",
+    ],
+    "A floresta respira outra vez. Um ponto verde acende no céu do norte.",
+  ],
+  [
+    "Altos do Vento",
+    "Correio das nuvens",
+    "Lanceiro da Rajada",
+    0xffd56a,
+    0x95ae60,
+    0xf0bd52,
+    0xffdea4,
+    "Leve a carta da torre até o moinho. O selo de vento dura nove segundos. Se o tempo acabar, busque outro na torre. O Lanceiro bloqueia o caminho para o farol.",
+    [
+      "Receba a carta",
+      "Corra ao moinho",
+      "Derrote o Lanceiro",
+      "Acenda o farol",
+    ],
+    "As pás voltam a girar. A carta mostra um observatório além do farol.",
+  ],
+  [
+    "Agulhas de Safira",
+    "O céu partido",
+    "Astrônoma de Vidro",
+    0x92afff,
+    0x594987,
+    0x829aff,
+    0xada1fa,
+    "Leia a inscrição da luneta e alinhe o espelho com o astro correto. Oriente a câmera ao norte para focar a lente da Astrônoma.",
+    [
+      "Leia a luneta",
+      "Alinhe o espelho",
+      "Mire ao norte • T",
+      "Projete as estrelas",
+    ],
+    "Os cristais projetam um arco de estrelas sobre os Altos do Vento.",
+  ],
+  [
+    "Pomar de Seda",
+    "Sementes da lua",
+    "Jardineiro de Ferro",
+    0xff96d7,
+    0x809945,
+    0xf98cb4,
+    0xffbcd0,
+    "Descanse até a noite na fogueira. A flor abre entre 19h e 6h. Leve sua semente à clareira e liberte o pomar do Jardineiro.",
+    [
+      "Colha a flor à noite",
+      "Plante na clareira",
+      "Vença o Jardineiro",
+      "Faça o pomar florescer",
+    ],
+    "As pétalas sobem em espiral. Cada uma traz o desenho de uma estrela.",
+  ],
+  [
+    "Costa de Nácar",
+    "A voz das marés",
+    "Corsário do Abismo",
+    0x58eaff,
+    0xc6ac70,
+    0x37936e,
+    0xa0e9ee,
+    "Abra a comporta junto à nascente e fique no círculo da cisterna durante cinco segundos para restaurar a água. Negocie a passagem com o Corsário ou enfrente-o.",
+    [
+      "Abra a comporta",
+      "Encha a cisterna",
+      "Fale com o Corsário",
+      "Chame a frota",
+    ],
+    "As velas da frota reaparecem no horizonte. Um clarão azul responde do norte.",
+  ],
+  [
+    "Deserto de Cobre",
+    "Coração de bronze",
+    "Colosso de Cobre",
+    0xff7937,
+    0xc77742,
+    0xc14b28,
+    0xffae68,
+    "Busque a chave na ruína. Use o pulso arcano duas vezes junto ao núcleo. Desmonte o Colosso e reative o relógio solar.",
+    [
+      "Recolha a chave",
+      "Use o pulso no núcleo",
+      "Vença o Colosso",
+      "Ligue o relógio solar",
+    ],
+    "O relógio aponta para o norte. A sombra de sua agulha atravessa seis estrelas.",
+  ],
+].map(([region, title, boss, tint, ground, leaf, fog, desc, tasks, end]) => ({
+  region,
+  title,
+  boss,
+  tint,
+  ground,
+  leaf,
+  fog,
+  desc,
+  tasks,
+  end,
+}));
+const lastStar = {
+  title: "A sétima estrela",
+  region: "Observatório do Norte",
+  desc: "Conclua as seis expedições e siga além do moinho dos Altos do Vento. Vença o Eclipse e dê um destino à luz das estrelas.",
+  boss: "Arauto do Eclipse",
+  tint: 0xffecad,
+};
 
-function planFrontier(){
- const pole=point(0,-185);
- const lands=reaches.map((theme,i)=>{
-  const x=(i%3-1)*76,sign=i<3?-1:1,at=(u,v)=>point(x+u,sign*v);
-  const camp=at(0,73),stops=[at(-13,94),at(12,122),at(-5,149),at(4,164)],cache=at(i%2?27:-27,140);
-  const from=sign>0?bases[[1,0,2][i%3]]:sites[[7,3,11][i%3]];
-  const route=[from,camp,...stops];
-  for(let k=1;k<route.length;k++)roads.push([route[k-1],route[k]]);
-  bases.push(camp);
-  return {theme,i,x,sign,camp,stops,cache};
- });
- for(const [a,b] of [[0,1],[1,2],[3,4],[4,5]]){
-  roads.push([lands[a].camp,lands[b].camp],[lands[a].stops[3],lands[b].stops[3]]);
- }
- roads.push([lands[1].stops[3],pole]);
- return {lands,pole};
+function planFrontier() {
+  const pole = point(0, -185);
+  const lands = reaches.map((theme, i) => {
+    const x = ((i % 3) - 1) * 76,
+      sign = i < 3 ? -1 : 1,
+      at = (u, v) => point(x + u, sign * v);
+    const camp = at(0, 73),
+      stops = [at(-13, 94), at(12, 122), at(-5, 149), at(4, 164)],
+      cache = at(i % 2 ? 27 : -27, 140);
+    const from = sign > 0 ? bases[[1, 0, 2][i % 3]] : sites[[7, 3, 11][i % 3]];
+    const route = [from, camp, ...stops];
+    for (let k = 1; k < route.length; k++) roads.push([route[k - 1], route[k]]);
+    bases.push(camp);
+    return { theme, i, x, sign, camp, stops, cache };
+  });
+  for (const [a, b] of [
+    [0, 1],
+    [1, 2],
+    [3, 4],
+    [4, 5],
+  ]) {
+    roads.push(
+      [lands[a].camp, lands[b].camp],
+      [lands[a].stops[3], lands[b].stops[3]],
+    );
+  }
+  roads.push([lands[1].stops[3], pole]);
+  return { lands, pole };
 }
-function frontierIndex(x,z){
- return Math.abs(z)<54?-1:(z>0?3:0)+(x< -38?0:x>38?2:1);
+function frontierIndex(x, z) {
+  return Math.abs(z) < 54
+    ? -1
+    : (z > 0 ? 3 : 0) + (x < -38 ? 0 : x > 38 ? 2 : 1);
 }
-function campName(i){return i<3?chapters[i].region:reaches[i-3].region}
-function placeName(){const i=frontierIndex(S.x,S.z);return i<0?chapters[regionAt(S.x)].region:reaches[i].region}
-function terrainTint(col,x,z,p){
- const theme=reaches[frontierIndex(x,z)];
- if(!theme)return;
- const c=new T.Color(p<1.8?0xe0b477:theme.ground);
- if(p>=1.8)c.lerp(new T.Color(theme.leaf),.13*(1+sin(x*.52+z*.32)));
- col.lerp(c,clamp((Math.abs(z)-54)/14));
+function campName(i) {
+  return i < 3 ? chapters[i].region : reaches[i - 3].region;
+}
+function placeName() {
+  const i = frontierIndex(S.x, S.z);
+  return i < 0 ? chapters[regionAt(S.x)].region : reaches[i].region;
+}
+function terrainTint(col, x, z, p) {
+  const theme = reaches[frontierIndex(x, z)];
+  if (!theme) return;
+  const c = new T.Color(p < 1.8 ? 0xe0b477 : theme.ground);
+  if (p >= 1.8)
+    c.lerp(new T.Color(theme.leaf), 0.13 * (1 + sin(x * 0.52 + z * 0.32)));
+  col.lerp(c, clamp((Math.abs(z) - 54) / 14));
 }
 // One stream per region. Detail settings only affect small plants.
-function buildFrontier(){
- landmarks();
- const flat=hoop.clone().rotateX(PI/2),stem=loft([[0,1],[.22,.59],[.7,.41],[1,.24]],8);
- const hat=loft([[0,.65],[.08,1],[.22,.97],[.6,.72],[.92,.36],[1,0]],12);
- const crown=new T.IcosahedronGeometry(1,1),wood=material("wood",0x634037);
- const palm=grid(7,2,(u,v)=>[u,.37*sin(PI*u)-.27*u,(v-.5)*.33*sin(PI*u)]);
- const mesa=loft([[0,1],[.28,.86],[.31,.75],[.76,.57],[.8,.72],[.95,.67],[1,.38]],9);
- for(const {theme,i,x,sign,camp,stops,cache} of frontier.lands){
-  let seed=87315+i*191;
-  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
-  const leaf=material("silk",theme.leaf),lit=material("light",theme.tint),rock=material("stone",theme.ground);
-  for(let k=0;k<(profile.low?240:460);k++){
-   const px=x+rand()*74-37,pz=sign*(55+rand()*134),y=height(px,pz),h=2.6+rand()*6,a=rand()*6.28;
-   if(path(px,pz)<3.8||dist(cache,{x:px,z:pz})<4||dist(frontier.pole,{x:px,z:pz})<10)continue;
-   if(k>115){
-    for(let j=0;j<3;j++)part(terrain,jewel,j===1&&k%9===0?lit:leaf,px+j*.24,y+.22,pz,.105,h*.06,.082,j*.38-.38,a);
-    continue;
-   }
-   if(i===2||i===5){
-    for(let j=-1;j<=1;j++){
-     let size=h*(j?.52:1);
-     if(i===2)part(terrain,jewel,j===1&&k%5===0?lit:leaf,px+j*.82,y+size*.31,pz,.66,size*.74,.72,-.28*j,a);
-     else part(terrain,mesa,j?rock:leaf,px+j*1.3,y-.6,pz,1.15,size,1.29,0,a);
+function buildFrontier() {
+  landmarks();
+  const flat = hoop.clone().rotateX(PI / 2),
+    stem = loft(
+      [
+        [0, 1],
+        [0.22, 0.59],
+        [0.7, 0.41],
+        [1, 0.24],
+      ],
+      8,
+    );
+  const hat = loft(
+    [
+      [0, 0.65],
+      [0.08, 1],
+      [0.22, 0.97],
+      [0.6, 0.72],
+      [0.92, 0.36],
+      [1, 0],
+    ],
+    12,
+  );
+  const crown = new T.IcosahedronGeometry(1, 1),
+    wood = material("wood", 0x634037);
+  const palm = grid(7, 2, (u, v) => [
+    u,
+    0.37 * sin(PI * u) - 0.27 * u,
+    (v - 0.5) * 0.33 * sin(PI * u),
+  ]);
+  const mesa = loft(
+    [
+      [0, 1],
+      [0.28, 0.86],
+      [0.31, 0.75],
+      [0.76, 0.57],
+      [0.8, 0.72],
+      [0.95, 0.67],
+      [1, 0.38],
+    ],
+    9,
+  );
+  for (const { theme, i, x, sign, camp, stops, cache } of frontier.lands) {
+    let seed = 87315 + i * 191;
+    const rand = () =>
+      ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const leaf = material("silk", theme.leaf),
+      lit = material("light", theme.tint),
+      rock = material("stone", theme.ground);
+    for (let k = 0; k < (profile.low ? 240 : 460); k++) {
+      const px = x + rand() * 74 - 37,
+        pz = sign * (55 + rand() * 134),
+        y = height(px, pz),
+        h = 2.6 + rand() * 6,
+        a = rand() * 6.28;
+      if (
+        hypot(px - x - 21, pz - sign * 98) < 6 ||
+        (Math.abs(px - x + 24) < 6 && Math.abs(pz - sign * 110) < 6) ||
+        (Math.abs(px - x - 23) < 11 && Math.abs(pz - sign * 176) < 12) ||
+        (i === 1 && px > x + 12 && px < x + 26 && pz > -123 && pz < -97) ||
+        (i === 3 && px > x + 8 && px < x + 24 && pz > 95 && pz < 121) ||
+        path(px, pz) < 3.8 ||
+        dist(cache, { x: px, z: pz }) < 4 ||
+        dist(frontier.pole, { x: px, z: pz }) < 10
+      )
+        continue;
+      if (k > 115) {
+        for (let j = 0; j < 3; j++)
+          part(
+            terrain,
+            jewel,
+            j === 1 && k % 9 === 0 ? lit : leaf,
+            px + j * 0.24,
+            y + 0.22,
+            pz,
+            0.105,
+            h * 0.06,
+            0.082,
+            j * 0.38 - 0.38,
+            a,
+          );
+        continue;
+      }
+      if (i === 2 || i === 5) {
+        for (let j = -1; j <= 1; j++) {
+          let size = h * (j ? 0.52 : 1);
+          if (i === 2)
+            part(
+              terrain,
+              jewel,
+              j === 1 && k % 5 === 0 ? lit : leaf,
+              px + j * 0.82,
+              y + size * 0.31,
+              pz,
+              0.66,
+              size * 0.74,
+              0.72,
+              -0.28 * j,
+              a,
+            );
+          else
+            part(
+              terrain,
+              mesa,
+              j ? rock : leaf,
+              px + j * 1.3,
+              y - 0.6,
+              pz,
+              1.15,
+              size,
+              1.29,
+              0,
+              a,
+            );
+        }
+      } else {
+        part(
+          terrain,
+          stem,
+          wood,
+          px,
+          y - 0.36,
+          pz,
+          h * 0.08,
+          h + 0.4,
+          h * 0.08,
+          0,
+          a,
+        );
+        if (i === 0) {
+          part(terrain, hat, leaf, px, y + h, pz, h * 0.39, h * 0.27, h * 0.39);
+          part(terrain, moulding, lit, px, y + h, pz, h * 0.27, 0.09, h * 0.27);
+        } else if (i === 4) {
+          for (let j = 0; j < 7; j++)
+            part(
+              terrain,
+              palm,
+              leaf,
+              px,
+              y + h,
+              pz,
+              2.6,
+              2.7,
+              2.5,
+              0,
+              a + j * 0.898,
+            );
+        } else
+          for (let j = 0; j < 4; j++)
+            part(
+              terrain,
+              crown,
+              leaf,
+              px + cos(a + j) * 1.18,
+              y + h - 0.51 * j,
+              pz + sin(a + j) * 1.18,
+              h * 0.31,
+              h * 0.27,
+              h * 0.3,
+              0,
+              a,
+            );
+      }
+      obstacles.push({
+        x: px,
+        z: pz,
+        r: i === 5 ? 1.85 : i === 2 ? 1.24 : 0.57,
+      });
     }
-   }else{
-    part(terrain,stem,wood,px,y-.36,pz,h*.08,h+.4,h*.08,0,a);
-    if(i===0){
-     part(terrain,hat,leaf,px,y+h,pz,h*.39,h*.27,h*.39);
-     part(terrain,moulding,lit,px,y+h,pz,h*.27,.09,h*.27);
-    }else if(i===4){
-     for(let j=0;j<7;j++)part(terrain,palm,leaf,px,y+h,pz,2.6,2.7,2.5,0,a+j*.898);
-    }else for(let j=0;j<4;j++)
-      part(terrain,crown,leaf,px+cos(a+j)*1.18,y+h-.51*j,pz+sin(a+j)*1.18,h*.31,h*.27,h*.3,0,a);
-   }
-   obstacles.push({x:px,z:pz,r:i===5?1.85:i===2?1.24:.57});
+    for (const [j, p] of stops.entries()) {
+      const y = height(p.x, p.z),
+        r = j === 3 ? 3 : 2.35;
+      part(terrain, flat, lit, p.x, y + 0.17, p.z, r);
+      for (const s of [-1, 1]) {
+        const xx = p.x + r * s,
+          yy = height(xx, p.z),
+          h = j === 3 ? 9 : j === 2 ? 3 : 5;
+        part(terrain, stem, rock, xx, yy - 0.45, p.z, 0.81, h, 0.81);
+        part(
+          terrain,
+          moulding,
+          brass,
+          xx,
+          yy + h - 0.46,
+          p.z,
+          0.53,
+          0.24,
+          0.53,
+        );
+        part(terrain, jewel, lit, xx, yy + h + 0.22, p.z, 0.4, 1, 0.4);
+        part(
+          terrain,
+          pennant,
+          leaf,
+          xx,
+          yy + h - 1,
+          p.z,
+          0.9,
+          1.72,
+          1,
+          0,
+          s * 1.57,
+        );
+      }
+      if (j === 3) {
+        part(terrain, hoop, brass, p.x, y + 8, p.z, 2.9);
+        part(terrain, hoop, lit, p.x, y + 8, p.z, 2.45);
+      }
+    }
+    for (let j = 0; j < 4; j++) {
+      const px = camp.x + (j % 2 ? 1 : -1) * (10 + j * 2),
+        pz = camp.z + sign * (j < 2 ? 7 : -7),
+        y = height(px, pz);
+      part(terrain, mesa, masonry, px, y - 1, pz, 3.1, 4.8, 3.1);
+      part(terrain, finial, leaf, px, y + 2.8, pz, 3.21, 4.5, 3.21);
+      for (let k = 0; k < 6; k++)
+        part(
+          terrain,
+          windowPane,
+          fire,
+          px + 1.99 * sin((k * PI) / 3),
+          y + 1.6,
+          pz + 1.99 * cos((k * PI) / 3),
+          0.45,
+          1.16,
+          0.34,
+          0,
+          (k * PI) / 3,
+        );
+    }
   }
-  for(const [j,p] of stops.entries()){
-   const y=height(p.x,p.z),r=j===3?3:2.35;
-   part(terrain,flat,lit,p.x,y+.17,p.z,r);
-   for(const s of [-1,1]){
-    const xx=p.x+r*s,yy=height(xx,p.z),h=j===3?9:j===2?3:5;
-    part(terrain,stem,rock,xx,yy-.45,p.z,.81,h,.81);
-    part(terrain,moulding,brass,xx,yy+h-.46,p.z,.53,.24,.53);
-    part(terrain,jewel,lit,xx,yy+h+.22,p.z,.4,1,.4);
-    part(terrain,pennant,leaf,xx,yy+h-1,p.z,.9,1.72,1,0,s*1.57);
-   }
-   if(j===3){
-    part(terrain,hoop,brass,p.x,y+8,p.z,2.9);
-    part(terrain,hoop,lit,p.x,y+8,p.z,2.45);
-   }
+  for (let j = 0; j < 12; j++) {
+    const a = (j * PI) / 6,
+      x = 10 * sin(a),
+      z = frontier.pole.z + 7 * cos(a),
+      y = height(x, z);
+    if (Math.abs(x) < 2) continue;
+    part(terrain, stem, masonry, x, y - 0.5, z, 1, 11, 1);
+    part(terrain, finial, brass, x, y + 9, z, 1, 4, 1);
   }
-  for(let j=0;j<4;j++){
-   const px=camp.x+(j%2?1:-1)*(10+j*2),pz=camp.z+sign*(j<2?7:-7),y=height(px,pz);
-   part(terrain,mesa,masonry,px,y-1,pz,3.1,4.8,3.1);
-   part(terrain,finial,leaf,px,y+2.8,pz,3.21,4.5,3.21);
-   for(let k=0;k<6;k++)part(terrain,windowPane,fire,px+1.99*sin(k*PI/3),y+1.6,pz+1.99*cos(k*PI/3),.45,1.16,.34,0,k*PI/3);
-  }
- }
- for(let j=0;j<12;j++){
-   const a=j*PI/6,x=10*sin(a),z=frontier.pole.z+7*cos(a),y=height(x,z);
-   if(Math.abs(x)<2)continue;
-   part(terrain,stem,masonry,x,y-.5,z,1,11,1);
-   part(terrain,finial,brass,x,y+9,z,1,4,1);
- }
 }
 // Silhouettes that remain readable even before the objective gem appears.
-function landmarks(){
- const {lands}=frontier;
- const ball=new T.IcosahedronGeometry(1,2);
- const bark=material("wood",0x60413a);
- const branch=loft([[0,1],[.35,.73],[1,.36]],9);
- for(const i of [0,3]){
-  const {stops,theme}=lands[i],p=stops[3],z=p.z+(i?6:-6),y=height(p.x,z);
-  const leaf=material("silk",theme.leaf),heart=material("light",theme.tint);
-  part(terrain,branch,bark,p.x,y-1,z,1.62,12,1.62);
-  for(let k=0;k<13;k++){
-   const a=k*2.4,r=3.6+sin(k)*1.7,h=y+11+cos(k*4)*2;
-   const x=p.x+r*cos(a),w=z+r*sin(a);
-   part(terrain,branch,bark,p.x,y+5,w-.5*r*sin(a),.58,7,.55,-.67,-a);
-   part(terrain,ball,leaf,x,h,w,3.8,2.5,3.7,0,a);
-   part(terrain,jewel,heart,x,h-2.8,w,.19,.69,.19);
+function landmarks() {
+  const { lands } = frontier;
+  const ball = new T.IcosahedronGeometry(1, 2);
+  const bark = material("wood", 0x60413a);
+  const branch = loft(
+    [
+      [0, 1],
+      [0.35, 0.73],
+      [1, 0.36],
+    ],
+    9,
+  );
+  for (const i of [0, 3]) {
+    const { stops, theme } = lands[i],
+      p = stops[3],
+      z = p.z + (i ? 6 : -6),
+      y = height(p.x, z);
+    const leaf = material("silk", theme.leaf),
+      heart = material("light", theme.tint);
+    part(terrain, branch, bark, p.x, y - 1, z, 1.62, 12, 1.62);
+    for (let k = 0; k < 13; k++) {
+      const a = k * 2.4,
+        r = 3.6 + sin(k) * 1.7,
+        h = y + 11 + cos(k * 4) * 2;
+      const x = p.x + r * cos(a),
+        w = z + r * sin(a);
+      part(
+        terrain,
+        branch,
+        bark,
+        p.x,
+        y + 5,
+        w - 0.5 * r * sin(a),
+        0.58,
+        7,
+        0.55,
+        -0.67,
+        -a,
+      );
+      part(terrain, ball, leaf, x, h, w, 3.8, 2.5, 3.7, 0, a);
+      part(terrain, jewel, heart, x, h - 2.8, w, 0.19, 0.69, 0.19);
+    }
   }
- }
- const sapphire=material("light",0xb4eaff);
- for(const p of lands[2].stops.slice(0,2)){
-  const y=height(p.x,p.z);
-  for(let k=0;k<3;k++)
-   part(terrain,hoop,k===1?sapphire:brass,p.x,y+3.3,p.z,2.4+k*.4,2.4+k*.4,2.4+k*.4,.25,k*.78);
- }
- const copper=material("steel",0xd8753f);
- for(const p of [lands[5].stops[1],lands[5].stops[3]]){
-  const y=height(p.x,p.z),flat=hoop.clone().rotateX(PI/2);
-  for(let k=0;k<12;k++){
-   const a=k*PI/6,x=p.x+5*cos(a),z=p.z+5*sin(a);
-   part(terrain,finial,copper,x,height(x,z)-.35,z,.53,1.7+cos(a),.53);
+  const sapphire = material("light", 0xb4eaff);
+  for (const p of lands[2].stops.slice(0, 2)) {
+    const y = height(p.x, p.z);
+    for (let k = 0; k < 3; k++)
+      part(
+        terrain,
+        hoop,
+        k === 1 ? sapphire : brass,
+        p.x,
+        y + 3.3,
+        p.z,
+        2.4 + k * 0.4,
+        2.4 + k * 0.4,
+        2.4 + k * 0.4,
+        0.25,
+        k * 0.78,
+      );
   }
-  part(terrain,flat,brass,p.x,y+.3,p.z,4.4);
-  part(terrain,jewel,fire,p.x,y+3,p.z,.72,1.32,.72);
- }
- // A low aqueduct runs alongside the coastal road.
- const blue=material("light",0x47b5db);
- for(let k=0;k<7;k++){
-  let x=23,z=96+7*k;
-  part(terrain,column,masonry,x,0,z,1.65,1.68,1.65);
-  if(k>0){
-   part(terrain,hoop,slate,x,1.2,z-3.5,3.6,3.6,11,0,PI/2);
-   part(terrain,moulding,blue,x,5.03,z-3.5,.19,7.1,.19,PI/2,PI/2);
+  const copper = material("steel", 0xd8753f);
+  for (const p of [lands[5].stops[1], lands[5].stops[3]]) {
+    const y = height(p.x, p.z),
+      flat = hoop.clone().rotateX(PI / 2);
+    for (let k = 0; k < 12; k++) {
+      const a = (k * PI) / 6,
+        x = p.x + 5 * cos(a),
+        z = p.z + 5 * sin(a);
+      part(
+        terrain,
+        finial,
+        copper,
+        x,
+        height(x, z) - 0.35,
+        z,
+        0.53,
+        1.7 + cos(a),
+        0.53,
+      );
+    }
+    part(terrain, flat, brass, p.x, y + 0.3, p.z, 4.4);
+    part(terrain, jewel, fire, p.x, y + 3, p.z, 0.72, 1.32, 0.72);
   }
- }
- const p=lands[4].stops[1];
- part(terrain,moulding,material("steel",0x37a4ca),p.x,height(p.x,p.z)+.1,p.z,2.18,.16,2.18);
+  // A low aqueduct runs alongside the coastal road.
+  const blue = material("light", 0x47b5db);
+  for (let k = 0; k < 7; k++) {
+    let x = 23,
+      z = 96 + 7 * k;
+    part(terrain, column, masonry, x, 0, z, 1.65, 1.68, 1.65);
+    if (k > 0) {
+      part(terrain, hoop, slate, x, 1.2, z - 3.5, 3.6, 3.6, 11, 0, PI / 2);
+      part(
+        terrain,
+        moulding,
+        blue,
+        x,
+        5.03,
+        z - 3.5,
+        0.19,
+        7.1,
+        0.19,
+        PI / 2,
+        PI / 2,
+      );
+    }
+  }
+  const p = lands[4].stops[1];
+  part(
+    terrain,
+    moulding,
+    material("steel", 0x37a4ca),
+    p.x,
+    height(p.x, p.z) + 0.1,
+    p.z,
+    2.18,
+    0.16,
+    2.18,
+  );
 }
 
-function createVoyages(){
- const {lands,pole}=frontier;
- const count=()=>S.voyages.filter(v=>v===4).length;
- const highest=()=>count()===6;
- const guards=[], markers=[], chests=[];
- function guardian(i,p,theme){
-  const m=knight(true,true,i%4),max=[325,410,480,360,510,605,1040][i];
-  m.scale.setScalar(i===6?2:1.5);
-  m.visible=false;
-  m.position.set(p.x,height(p.x,p.z),p.z);
-  const ring=shape(m,"ring","#ff5140",0,.12,0,1);
-  ring.rotation.x=PI/2;
-  ring.visible=false;
-  aura(m,3.5,theme.tint,1.6);
-  for(let k=0;k<6+i;k++){
-   let a=2*PI*k/(6+i);
-   shape(m.body,"gem",theme.tint,.87*sin(a),.72+cos(a),.35,.075,.22,.075,-a);
+function createVoyages() {
+  const { lands, pole } = frontier;
+  const count = () => S.voyages.filter((v) => v === 4).length;
+  const highest = () => count() === 6;
+  const guards = [],
+    markers = [],
+    chests = [];
+  function guardian(i, p, theme) {
+    const m = knight(true, true, i % 4),
+      max = [325, 410, 480, 360, 510, 605, 1040][i];
+    m.scale.setScalar(i === 6 ? 2 : 1.5);
+    m.visible = false;
+    m.position.set(p.x, height(p.x, p.z), p.z);
+    const ring = shape(m, "ring", "#ff5140", 0, 0.12, 0, 1);
+    ring.rotation.x = PI / 2;
+    ring.visible = false;
+    aura(m, 3.5, theme.tint, 1.6);
+    for (let k = 0; k < 6 + i; k++) {
+      let a = (2 * PI * k) / (6 + i);
+      shape(
+        m.body,
+        "gem",
+        theme.tint,
+        0.87 * sin(a),
+        0.72 + cos(a),
+        0.35,
+        0.075,
+        0.22,
+        0.075,
+        -a,
+      );
+    }
+    guards.push({
+      expedition: true,
+      i,
+      name: theme.boss,
+      x: p.x,
+      z: p.z,
+      m,
+      ring,
+      boss: true,
+      site: [3, 3, 7, 3, 7, 11, 11][i],
+      max,
+      hp: max,
+      cd: 0.65,
+      wind: 0,
+      stun: 0,
+      hit: 0,
+    });
   }
-  guards.push({expedition:true,i,name:theme.boss,x:p.x,z:p.z,m,ring,boss:true,site:[3,3,7,3,7,11,11][i],max,hp:max,cd:.65,wind:0,stun:0,hit:0});
- }
- for(const {i,theme,stops,cache} of lands){
-  guardian(i,stops[2],theme);
-  const m=group(scene,cache.x,height(cache.x,cache.z),cache.z);
-  treasure(m);aura(m,2.2,theme.tint,.76);
-  chests.push(m);
-  const badge=group();
-  shape(badge,"gem",theme.tint,0,0,0,.31,.74,.31);
-  aura(badge,2.7,theme.tint);
-  const orbit=part(badge,hoop,brass,0,0,0,.92);
-  orbit.rotation.z=.33;
-  markers.push(badge);
- }
- guardian(6,pole,lastStar);
- const star=group(scene,pole.x,height(pole.x,pole.z)+5,pole.z);
- for(let j=0;j<3;j++){
-  const m=part(star,hoop,brass,0,0,0,3+j*.56);
-  m.rotation.y=j*PI/3;
- }
- const suns=reaches.map((t,i)=>shape(star,"gem",t.tint,3*sin(i*PI/3),3*cos(i*PI/3),0,.31,.61,.31));
- const core=shape(star,"gem",lastStar.tint,0,0,0,1);
- aura(core,7,lastStar.tint);
- const mill=lands[1].stops[1],hub=group(scene,mill.x+4,height(mill.x,mill.z)+5,mill.z);
- part(scene,column,masonry,hub.position.x,hub.position.y-5,hub.position.z+.4,1,2,1);
- for(let j=0;j<4;j++){
-  const arm=group(hub);
-  arm.rotation.z=j*PI/2;
-  part(arm,moulding,leather,0,2,0,.11,4,.11);
-  part(arm,pennant,material("silk",0xfbf1c2),.32,2.6,0,.65,1.8,.7);
- }
- shape(hub,"gem",0xffcb66,0,0,0,.45);
- const wisp=group();
- shape(wisp,"gem",reaches[0].tint,0,0,0,.17,.26,.17);
- aura(wisp,2.3,reaches[0].tint);
- wisp.position.set(S.x,height(S.x,S.z)+1,S.z);
- let filling=0;
- function active(){
-  return guards.filter(e=>e.i===6?highest()&&!S.eclipse:S.voyages[e.i]===2);
- }
- function goal(i){
-  if(i===6){
-   if(highest())return pole;
-   i=S.voyages.findIndex(v=>v<4);
+  for (const { i, theme, stops, cache } of lands) {
+    guardian(i, stops[2], theme);
+    const m = group(scene, cache.x, height(cache.x, cache.z), cache.z);
+    treasure(m);
+    aura(m, 2.2, theme.tint, 0.76);
+    chests.push(m);
+    const badge = group();
+    shape(badge, "gem", theme.tint, 0, 0, 0, 0.31, 0.74, 0.31);
+    aura(badge, 2.7, theme.tint);
+    const orbit = part(badge, hoop, brass, 0, 0, 0, 0.92);
+    orbit.rotation.z = 0.33;
+    markers.push(badge);
   }
-  return lands[i].stops[S.voyages[i]]??null;
- }
- function hint(i){
-  if(i===6)return !highest()?"Expedições • "+count()+"/6":S.eclipse?"Escolha a bênção":"Vença o Arauto";
-  const stage=S.voyages[i];
-  if(stage===1){
-   if(i===1)return "Entregue • "+Math.ceil(S.race)+" s";
-   if(i===4)return "Cisterna • "+Math.floor(filling*20)+"%";
-   if(i===5)return "Pulso arcano • "+S.pulses+"/2";
+  guardian(6, pole, lastStar);
+  const star = group(scene, pole.x, height(pole.x, pole.z) + 5, pole.z);
+  for (let j = 0; j < 3; j++) {
+    const m = part(star, hoop, brass, 0, 0, 0, 3 + j * 0.56);
+    m.rotation.y = (j * PI) / 3;
   }
-  return reaches[i].tasks[stage]??"Concluída";
- }
- function advanceLand(i){
-  const t=reaches[i],p=goal(i);
-  effects.scatter(p,30,1,t.tint);
-  soundtrack?.chime();
-  S.track=i+5;
+  const suns = reaches.map((t, i) =>
+    shape(
+      star,
+      "gem",
+      t.tint,
+      3 * sin((i * PI) / 3),
+      3 * cos((i * PI) / 3),
+      0,
+      0.31,
+      0.61,
+      0.31,
+    ),
+  );
+  const core = shape(star, "gem", lastStar.tint, 0, 0, 0, 1);
+  aura(core, 7, lastStar.tint);
+  const mill = lands[1].stops[1],
+    hub = group(scene, mill.x + 4, height(mill.x, mill.z) + 5, mill.z);
+  part(
+    scene,
+    column,
+    masonry,
+    hub.position.x,
+    hub.position.y - 5,
+    hub.position.z + 0.4,
+    1,
+    2,
+    1,
+  );
+  for (let j = 0; j < 4; j++) {
+    const arm = group(hub);
+    arm.rotation.z = (j * PI) / 2;
+    part(arm, moulding, leather, 0, 2, 0, 0.11, 4, 0.11);
+    part(
+      arm,
+      pennant,
+      material("silk", 0xfbf1c2),
+      0.32,
+      2.6,
+      0,
+      0.65,
+      1.8,
+      0.7,
+    );
+  }
+  shape(hub, "gem", 0xffcb66, 0, 0, 0, 0.45);
+  const wisp = group();
+  shape(wisp, "gem", reaches[0].tint, 0, 0, 0, 0.17, 0.26, 0.17);
+  aura(wisp, 2.3, reaches[0].tint);
+  wisp.position.set(S.x, height(S.x, S.z) + 1, S.z);
+  let filling = 0,
+    silence = 0;
+  const quiet = () => S.voyages[0] === 2 && dist(S, lands[0].stops[2]) < 3;
+  const captain = knight(true, false, 1);
+  captain.position.set(
+    lands[4].stops[2].x,
+    height(lands[4].stops[2].x, lands[4].stops[2].z),
+    lands[4].stops[2].z,
+  );
+  const peaceful = (i) => i === 0 || i === 2 || (i === 4 && !S.duel);
+
+  function active() {
+    return guards.filter((e) =>
+      e.i === 6
+        ? highest() && !S.eclipse
+        : !peaceful(e.i) && S.voyages[e.i] === 2,
+    );
+  }
+  function goal(i) {
+    if (i === 6) {
+      if (highest()) return pole;
+      i = S.voyages.findIndex((v) => v < 4);
+    }
+    return lands[i].stops[S.voyages[i]] ?? null;
+  }
+  function hint(i) {
+    if (i === 6)
+      return !highest()
+        ? "Expedições • " + count() + "/6"
+        : S.eclipse
+          ? "Escolha a bênção"
+          : "Vença o Arauto";
+    const stage = S.voyages[i];
+    if (i === 0 && stage === 2)
+      return "Silêncio • " + Math.floor(silence * 25) + "%";
+    if (i === 4 && stage === 2 && S.duel) return "Vença o Corsário";
+    if (stage === 1) {
+      if (i === 1) return "Entregue • " + Math.ceil(S.race) + " s";
+      if (i === 4) return "Cisterna • " + Math.floor(filling * 20) + "%";
+      if (i === 5) return "Pulso arcano • " + S.pulses + "/2";
+    }
+    return reaches[i].tasks[stage] ?? "Concluída";
+  }
+  function advanceLand(i) {
+    const t = reaches[i],
+      p = goal(i);
+    effects.scatter(p, 30, 1, t.tint);
+    soundtrack?.chime();
+    S.track = i + 5;
+    dungeon.clearTarget();
+    const stage = ++S.voyages[i];
+    if (i === 1) S.race = stage === 1 ? 9 : 0;
+    if (stage === 4) {
+      S.pots += 2;
+      S.hp = maxHP();
+      S.mp = 100;
+      const next = highest() ? 11 : 5 + S.voyages.findIndex((v) => v < 4);
+      S.track = next;
+      panel(
+        t.title,
+        t.end +
+          "<p>+2 poções • Vida e energia restauradas</p>" +
+          count() +
+          "/6 estrelas • " +
+          chapters[next].region,
+        [["Seguir a trilha", () => trackQuest(next)], ["Explorar"]],
+      );
+    } else notice(t.region + " • " + hint(i));
+    persist();
+  }
+  function won(e) {
+    e.m.visible = false;
+    S.mp = 100;
+    S.pots++;
+    if (e.i === 6) {
+      S.eclipse = true;
+      persist();
+      notice("Eclipse vencido • Toque a estrela");
+    } else advanceLand(e.i);
+  }
+  function pulse() {
+    if (S.voyages[5] === 1 && dist(goal(5), S) < 5) {
+      effects.scatter(goal(5), 24, 1, reaches[5].tint);
+      if (++S.pulses === 2) advanceLand(5);
+      else {
+        notice(hint(5));
+        persist();
+      }
+    }
+  }
+  function reward(kind) {
+    if (S.starGift) return;
+    S.starGift = kind;
+    S.hp = maxHP();
+    followNext();
+    soundtrack?.chime();
+    effects.scatter(pole, 85, 2, lastStar.tint);
+    panel(
+      "Um céu inteiro",
+      "O Eclipse se desfaz. Os seis caminhos ficam abertos, e a sétima estrela viaja com você.<p>" +
+        (kind === "life" ? "+35 de vida máxima" : "+10 de dano de espada") +
+        "</p>",
+      [["Continuar explorando"]],
+    );
+  }
+  const clue =
+    "Não tenho luz própria. Desapareço e volto a crescer a cada mês.";
+  function nearby() {
+    if (dist(S, pole) < 4 && !S.starGift)
+      return [
+        "Tocar a estrela",
+        () => {
+          if (!S.eclipse) return notice(hint(6));
+          panel("A sétima estrela", "Escolha uma bênção permanente.", [
+            ["Abrigo • +35 de vida", () => reward("life")],
+            ["Fulgor • +10 de espada", () => reward("blade")],
+            ["Escolher depois"],
+          ]);
+        },
+      ];
+    for (const { i, theme, cache, stops, camp } of lands) {
+      if (!S.caches.includes(i) && dist(S, cache) < 2.8)
+        return [
+          "Abrir tesouro",
+          () => {
+            S.caches.push(i);
+            S.pots += 3;
+            chests[i].visible = false;
+            persist();
+            effects.scatter(cache, 44, 1, theme.tint);
+            notice("Tesouro • +3 poções • " + S.caches.length + "/6");
+          },
+        ];
+      const stage = S.voyages[i];
+      if (stage === 4) continue;
+      if (dist(S, camp) < 1.9)
+        return [
+          "Acampamento",
+          () =>
+            panel(theme.title, theme.desc + "<p>" + hint(i) + "</p>", [
+              ["Acompanhar missão", () => trackQuest(i + 5)],
+              ["Descansar", () => pilgrimage.interact()],
+              ["Voltar"],
+            ]),
+        ];
+      if (dist(S, stops[stage]) > 3.25) continue;
+      if (stage === 2) {
+        if (!peaceful(i)) continue;
+        if (i === 0)
+          return [
+            "Ouvir a mata",
+            () =>
+              notice(
+                "Fique quatro segundos sem atacar nem esquivar no círculo",
+              ),
+          ];
+        if (i === 2)
+          return [
+            "Focar a lente",
+            () => {
+              const angle = atan2(sin(yaw), cos(yaw));
+              if (Math.abs(angle) < 0.29) advanceLand(i);
+              else
+                notice(
+                  "Gire a câmera para a " +
+                    (angle > 0 ? "esquerda" : "direita") +
+                    " • " +
+                    Math.round((Math.abs(angle) * 180) / PI) +
+                    "°",
+                );
+            },
+          ];
+        return [
+          "Negociar",
+          () =>
+            panel(
+              "O preço da travessia",
+              "O Corsário quer duas poções para os feridos. Sem elas, ele não libera a passagem.",
+              [
+                [
+                  "Entregar duas poções",
+                  () => {
+                    if (S.pots < 2)
+                      return notice("Você precisa de duas poções");
+                    S.pots -= 2;
+                    advanceLand(4);
+                  },
+                ],
+                [
+                  "Desafiar o Corsário",
+                  () => {
+                    S.duel = true;
+                    persist();
+                    notice("Prepare-se para o duelo");
+                  },
+                ],
+                ["Voltar"],
+              ],
+            ),
+        ];
+      }
+      return [
+        theme.tasks[stage],
+        () => {
+          if (!stage) {
+            if (i === 3 && S.hour >= 6 && S.hour < 19)
+              return notice("Flor fechada • Descanse até a noite na fogueira");
+            if (i === 0) wisp.position.copy(player.position);
+            advanceLand(i);
+            if (i === 2) panel("Inscrição na luneta", clue, [["Memorizar"]]);
+            return;
+          }
+          if (stage === 1) {
+            if (i === 0 && dist(wisp.position, S) > 4)
+              return notice("Espere a luz chegar ao ninho");
+            if (i === 2)
+              return panel(
+                "O espelho",
+                clue,
+                ["Sol", "Lua", "Cometa"].map((name, j) => [
+                  name,
+                  () =>
+                    j === 1
+                      ? advanceLand(2)
+                      : notice("O reflexo se apaga • Tente de novo"),
+                ]),
+              );
+            if (i === 4) return notice("Fique no círculo por cinco segundos");
+            if (i === 5) return notice("Use o pulso arcano • Q");
+          }
+          advanceLand(i);
+        },
+      ];
+    }
+  }
+  function interact() {
+    const a = nearby();
+    if (!a) return false;
+    if (atmosphere.state.battle) notice("Termine o combate primeiro");
+    else a[1]();
+    return true;
+  }
+  function prompt(battle) {
+    const a = nearby();
+    if (!a || battle) return;
+    $("#interact").hidden = false;
+    $("#interact").textContent = a[0] + " • T";
+  }
+  function tick(dt) {
+    if (dialog.open) return;
+    captain.visible =
+      S.voyages[4] === 2 && !S.duel && dist(S, captain.position) < 48;
+    if (captain.visible) {
+      captain.rotation.y = atan2(
+        captain.position.x - S.x,
+        captain.position.z - S.z,
+      );
+      pose(captain, 0, 0, time);
+    }
+    if (quiet() && hit <= 0 && dash <= 0) {
+      silence += dt;
+      if (silence >= 4) advanceLand(0);
+    } else silence = 0;
+    if (S.voyages[1] === 1 && (S.race -= dt) <= 0) {
+      S.voyages[1] = 0;
+      S.race = 0;
+      persist();
+      notice("O selo expirou • Volte à torre");
+    }
+    if (S.voyages[4] === 1 && dist(S, goal(4)) < 2.5) {
+      filling += dt;
+      if (filling >= 5) advanceLand(4);
+    } else filling = 0;
+    hub.rotation.z = time * (S.voyages[1] === 4 ? 1.3 : 0.12);
+    star.rotation.y = time * 0.33;
+    core.visible = highest();
+    suns.forEach((m, i) => (m.visible = S.voyages[i] === 4));
+    wisp.visible = S.voyages[0] === 1;
+    if (wisp.visible) {
+      const p = wisp.position,
+        d = dist(p, S),
+        speed = Math.min(1, (dt * 5.5) / Math.max(0.01, d));
+      p.x += (S.x - p.x) * speed;
+      p.z += (S.z - p.z) * speed;
+      p.y = height(p.x, p.z) + 1.45 + 0.21 * sin(time * 4);
+    }
+    for (const { i, cache, stops } of lands) {
+      chests[i].visible = !S.caches.includes(i) && dist(S, cache) < 46;
+      const m = markers[i],
+        p = goal(i) ?? stops[3];
+      m.visible = dist(p, S) < 79 && (S.voyages[i] !== 2 || peaceful(i));
+      m.position.set(
+        p.x,
+        height(p.x, p.z) +
+          (S.voyages[i] === 4 ? 8 : 1.8) +
+          0.22 * sin(time * 2),
+        p.z,
+      );
+      m.rotation.y = time;
+    }
+  }
+  function map(ctx, icon, full) {
+    for (const { i, cache, stops } of lands) {
+      icon(
+        goal(i) ?? stops[3],
+        finished(i + 5) ? "#76ffbd" : "#ff8abd",
+        2.15,
+        PI / 4,
+      );
+      if (!S.caches.includes(i) && dist(S, cache) < 23)
+        icon(cache, "#ffb44d", 1.28, 0);
+    }
+    icon(pole, highest() ? "#ffffaa" : "#b1a6a0", 2.6, PI / 4);
+  }
+  return { active, goal, hint, won, pulse, tick, prompt, interact, map };
+}
+</script>
+    <script>"use strict";
+// IDs 0–2 remain the original interiors. Room IDs below double as save keys.
+function otherRealms() {
+  const names = [
+    [
+      "Gruta das Lanternas",
+      "Matriarca dos Esporos",
+      "Pólen de âmbar",
+      "Raízes pulsantes",
+      "Ninho das larvas",
+    ],
+    [
+      "Abismo dos Assobios",
+      "Mestre das Correntes",
+      "Pena de grifo",
+      "Poço dos ventos",
+      "Galeria suspensa",
+    ],
+    [
+      "Geodo Celeste",
+      "Reflexo Cego",
+      "Prisma lunar",
+      "Nave de quartzo",
+      "Fenda dos espelhos",
+    ],
+    [
+      "Catacumbas de Seda",
+      "Tecelã Pálida",
+      "Fio da aurora",
+      "Pomar soterrado",
+      "Berçário de seda",
+    ],
+    [
+      "Fossos da Maré",
+      "Almirante Afogado",
+      "Concha azul",
+      "Navio encalhado",
+      "Gruta das pérolas",
+    ],
+    [
+      "Minas de Azinhavre",
+      "Escavador de Bronze",
+      "Roda do tempo",
+      "Galeria de cobre",
+      "Fornalha seca",
+    ],
+    [
+      "Castelo das Cem Velas",
+      "Rainha da Tempestade",
+      "Estandarte do céu",
+      "Torre dos falcões",
+      "Ponte das velas",
+    ],
+    [
+      "Alcácer do Sol Oco",
+      "Sultão de Latão",
+      "Coroa heliotrópica",
+      "Pátio das horas",
+      "Câmara do eclipse",
+    ],
+  ];
+  // N points up. Adjacent chambers share a passage. The throne is always a leaf.
+  const plans = [
+    ["  B ", "  G ", " KAE", " O S"],
+    ["B  ", "GKO", " EA", "  S"],
+    [" B  ", " G  ", "EAKO", " S  "],
+    ["  B", "  G", "OKA", " ES"],
+    ["B   ", "G  E", "AKHO", " S  "],
+    ["   B", "  OG", " KEA", " S  "],
+    ["  B  ", "  G  ", "KHLTA", "M P F", "EWRVO", "  S  "],
+    ["    B", "  H G", "KOPLA", "F R E", "TVWMS"],
+  ];
+  return names.map(([name, boss, relic, a, b], i) => {
+    const land = i < 6 ? i : i === 6 ? 1 : 5,
+      theme = reaches[land],
+      castle = i >= 6;
+    const labels = {
+      S: castle ? "Ponte levadiça" : "Boca da caverna",
+      K: a,
+      A: b,
+      E: "Passagem esquecida",
+      G: castle ? "Guarda real" : "Garganta dos ecos",
+      O: castle ? "Arquivo real" : "Lago subterrâneo",
+      B: castle ? "Salão do trono" : "Covil",
+      H: "Enfermaria",
+      L: "Biblioteca",
+      T: "Torre de vigia",
+      M: "Arsenal",
+      P: "Pátio de armas",
+      F: "Forja",
+      W: "Muralhas",
+      R: "Refeitório",
+      V: "Masmorra real",
+    };
+    const nodes = [];
+    plans[i].forEach((line, y) =>
+      [...line].forEach((id, x) => {
+        if (id !== " ") nodes.push({ x, y, id, name: labels[id] });
+      }),
+    );
+    for (const p of nodes)
+      p.links = [
+        [0, -1],
+        [1, 0],
+        [0, 1],
+        [-1, 0],
+      ].map(([x, y]) => nodes.find((q) => q.x === p.x + x && q.y === p.y + y));
+    const l = frontier.lands[land];
+    const entry = castle
+      ? point(l.x + 23, l.sign * 176)
+      : point(l.x - 24, l.sign * 110);
+    return {
+      name,
+      boss,
+      relic,
+      region: theme.region,
+      accent: theme.tint,
+      floor: castle ? (i === 6 ? 0x4d5c76 : 0x835245) : theme.ground,
+      wall: castle ? (i === 6 ? 0x647893 : 0xb16135) : theme.ground,
+      land,
+      castle,
+      entry,
+      nodes,
+      rooms: nodes.map((p) => p.name),
+      hp: castle ? 1350 : 520 + 65 * i,
+      reward: castle ? "+12 de vida" : "+3 de magia",
+      keys: castle ? "KAV" : "KA",
+    };
+  });
+}
+
+function realmFacade(entry, t) {
+  const g = entry.m,
+    stone = material("wall", t.wall),
+    lit = material("light", t.accent);
+  if (!t.castle) {
+    for (let j = 0; j < 13; j++) {
+      const a = (PI * j) / 12;
+      part(
+        g,
+        boulder,
+        stone,
+        3.4 * cos(a),
+        3.9 * sin(a) - 0.4,
+        -1.3,
+        1.6,
+        1.4,
+        2.5,
+        a,
+        j,
+      );
+      if (j % 2 === 0)
+        part(
+          g,
+          jewel,
+          lit,
+          3.6 * cos(a),
+          4.2 * sin(a) + 0.4,
+          -0.2,
+          0.21,
+          0.86,
+          0.22,
+          0.45 * cos(a),
+        );
+    }
+    return;
+  }
+  const sky = t.land === 1,
+    tile = material("silk", sky ? 0x26569e : 0x822831);
+  const tower = loft(
+    [
+      [-3, 1],
+      [0.1, 1],
+      [1, 0.84],
+      [8, 0.84],
+      [8.4, 1],
+      [9, 1],
+    ],
+    12,
+  );
+  for (let side of [-1, 1]) {
+    for (let j = 0; j < 2; j++) {
+      const x = side * (4 + j * 3),
+        z = -2 - 6 * j,
+        h = 1 + j * 0.62;
+      part(g, tower, stone, x, 0, z, 2, h, 2);
+      for (let k = 0; k < 8; k++) {
+        const a = (k * PI) / 4;
+        part(
+          g,
+          moulding,
+          brass,
+          x + 1.75 * cos(a),
+          9 * h,
+          z + 1.75 * sin(a),
+          0.42,
+          1.34,
+          0.42,
+        );
+        part(
+          g,
+          windowPane,
+          lit,
+          x + 1.68 * cos(a),
+          6.7 * h,
+          z + 1.68 * sin(a),
+          0.26,
+          1.24,
+          0.26,
+          0,
+          -a,
+        );
+      }
+      part(
+        g,
+        sky ? finial : sphere,
+        tile,
+        x,
+        9 * h,
+        z,
+        2.16,
+        sky ? 6 : 2.65,
+        2.16,
+      );
+      part(g, jewel, lit, x, 9 * h + (sky ? 6 : 3), z, 0.31, 1.18, 0.31);
+    }
+    part(g, pennant, tile, side * 2.1, 6, -0.35, 1.2, 2.65, 0.8);
+  }
+  part(g, new T.BoxGeometry(7, 4, 2), stone, 0, 4.8, -1.7);
+  part(g, hoop, brass, 0, 5, -0.52, 1.16);
+  part(g, jewel, lit, 0, 5, -0.44, 0.52, 0.96, 0.48);
+}
+
+// Mineral seams, roots, and clusters are assembled once per room and batched.
+function caveDress(parent, t, index, z = 0, room = 0) {
+  const type = index < 3 ? index + 6 : t.land,
+    rock = material("stone", t.wall),
+    shine = material("light", t.accent);
+  const shale = loft(
+    [
+      [0, 1],
+      [0.16, 0.89],
+      [0.61, 0.51],
+      [0.82, 0.38],
+      [1, 0.03],
+    ],
+    7,
+  );
+  const cap = loft(
+    [
+      [0, 0.68],
+      [0.1, 1],
+      [0.35, 0.88],
+      [0.8, 0.5],
+      [1, 0],
+    ],
+    9,
+  );
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 12; k++) {
+      const x = side * (7.3 + 0.39 * cos(k * 4 + room)),
+        w = z + k - 5.5,
+        v = sin(5 * k + room + side);
+      if (index >= 3 && Math.abs(k - 5.5) < 1.6) continue;
+      part(
+        parent,
+        boulder,
+        rock,
+        x,
+        0.55,
+        w,
+        1.25,
+        0.97 + 0.43 * v,
+        1.51,
+        0.32 * v,
+        k,
+      );
+      part(
+        parent,
+        shale,
+        rock,
+        x + 0.3 * side,
+        0.35,
+        w,
+        1.34,
+        2.6 + 1.4 * v,
+        1.43,
+        0.22 * v,
+        k,
+      );
+      const u = x - 1.05 * side;
+      if (type === 0 || type === 3 || type === 6) {
+        part(parent, shale, leather, u, 0.12, w, 0.24, 1.55, 0.27, 0.36 * v);
+        part(
+          parent,
+          cap,
+          k % 3 === 0 ? shine : material("silk", t.accent),
+          u - 0.4 * v,
+          1.28,
+          w,
+          0.78,
+          0.63,
+          0.75,
+        );
+        if (type === 6)
+          part(
+            parent,
+            shale,
+            leather,
+            u,
+            0.15,
+            w,
+            0.3,
+            4,
+            0.34,
+            side * 0.95,
+            v,
+          );
+      } else if (type === 1 || type === 2 || type === 7) {
+        part(
+          parent,
+          jewel,
+          k % 3 ? material("steel", t.accent) : shine,
+          u,
+          0.82,
+          w,
+          0.38,
+          1.34 + v * 0.55,
+          0.4,
+          v * 0.47,
+        );
+        part(parent, shale, rock, u, 4.8, w, 0.46, 1.4 + v, 0.46, PI);
+      } else {
+        part(parent, moulding, shine, u, 0.06, w, 0.86, 0.09, 0.83);
+        part(parent, boulder, rock, u - 0.35, 0.15, w, 0.37, 0.45, 0.41);
+        if (type === 4)
+          part(parent, sphere, material("steel", 0xffedca), u, 0.45, w, 0.24);
+      }
+    }
+  }
+}
+const decorMaterials = new Map();
+function packDecor(g) {
+  const groups = new Map();
+  for (const m of [...g.children]) {
+    if (!m.isMesh) continue;
+    const k = m.material.id + "/" + m.geometry.id;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(m);
+  }
+  for (const ms of groups.values()) {
+    const key = ms[0].material.id + ":" + ms[0].geometry.id;
+    if (!decorMaterials.has(key))
+      decorMaterials.set(key, sceneryMaterial(ms[0]));
+    const batch = new T.InstancedMesh(
+      ms[0].geometry,
+      decorMaterials.get(key),
+      ms.length,
+    );
+    ms.forEach((m, j) => {
+      m.updateMatrix();
+      batch.setMatrixAt(j, m.matrix);
+      g.remove(m);
+    });
+    g.add(batch);
+  }
+}
+const passages = [
+  ["Norte", 0, -7],
+  ["Leste", 8, 0],
+  ["Sul", 0, 7],
+  ["Oeste", -8, 0],
+];
+function createLabyrinth(n, t, save) {
+  const world = new T.Scene(),
+    decor = group(world),
+    floor = material("stone", t.floor),
+    stone = material("wall", t.wall),
+    lit = material("light", t.accent);
+  world.background = new T.Color(t.wall).multiplyScalar(0.082);
+  world.fog = new T.Fog(world.background, 8, 26);
+  const sun = new T.DirectionalLight(0xffebce, 1.4),
+    lantern = new T.PointLight(t.accent, 32, 14, 1.55);
+  sun.position.set(-4, 10, 5);
+  world.add(sun, lantern, new T.HemisphereLight(0xe1e8ff, 0x785d70, 1.1));
+  const cube = cached("realmBlock", () => new T.BoxGeometry());
+  const block = (m, x, y, z, w, h, d) => part(decor, cube, m, x, y, z, w, h, d);
+  const chest = group(world, 0, 0, -3.8);
+  treasure(chest);
+  aura(chest, 2.8, t.accent, 0.7);
+  const prize = point(0, -3.8),
+    altar = group(world, 0, 0, -2.7);
+  part(altar, column, stone, 0, 0, 0, 0.9, 0.38, 0.9);
+  const gem = shape(altar, "gem", t.accent, 0, 1.63, 0, 0.38, 0.68, 0.38);
+  aura(altar, 2.5, t.accent, 1.5);
+  const pool = [false, false, false, true].map((boss, j) => {
+    const m = knight(true, boss, (n + j) % 4);
+    world.add(m);
+    m.scale.setScalar(boss ? 1.65 : 1);
+    const ring = shape(m, "ring", 0xff4132, 0, 0.12, 0, 1);
+    ring.rotation.x = PI / 2;
+    if (boss) {
+      aura(m, 4, t.accent, 1.35);
+      for (let k = 0; k < 8; k++)
+        shape(
+          m.body,
+          "gem",
+          t.accent,
+          sin(k * 0.785) * 0.8,
+          0.68 + cos(k * 0.785) * 0.9,
+          0.36,
+          0.11,
+          0.27,
+          0.1,
+          k * 0.785,
+        );
+    }
+    return { m, ring, boss };
+  });
+  const state = {
+    n,
+    world,
+    sconces: [],
+    foes: [],
+    walls: [],
+    hazards: [],
+    runes: [],
+    chest,
+    chestPoint: prize,
+    lastRoom: 0,
+  };
+  const seen = (id) => save.events.includes(id);
+  const locks = () => [...t.keys].filter((id) => !seen(id));
+  const room = () => t.nodes[state.lastRoom];
+  const clear = () => state.foes.every((e) => !e.hp);
+  let timer = 0,
+    trap = null,
+    lastPad = -1,
+    step = 0;
+  const orders = [
+    [1, 0, 2],
+    [0, 2, 1],
+    [2, 1, 0],
+    [1, 2, 0],
+    [2, 0, 1],
+    [0, 1, 2],
+    [1, 0, 2, 0, 1],
+    [2, 1, 2, 0, 1],
+  ];
+  const order = orders[n - 3];
+  const plates = t.castle || [0, 1, 4].includes(t.land);
+  const pads = [-1, 0, 1].map((k, i) => {
+    const m = group(world, k * 3.85, 0.13, 0.8);
+    part(m, hoop, lit, 0, 0, 0, 1.35).rotation.x = PI / 2;
+    for (let j = 0; j <= i; j++)
+      shape(m, "gem", t.accent, (j - i / 2) * 0.51, 0.28, 0, 0.16, 0.24, 0.16);
+    return m;
+  });
+  const pattern = () =>
+    order.map((j, i) => (i < step ? "✓" : j + 1)).join(" › ");
+  const riddles = {
+    2: [
+      "Guardo montanhas, mas não tenho pedras. Mostro rios, mas nunca me molho.",
+      ["O vidro", "O mapa", "A neblina"],
+      1,
+    ],
+    3: [
+      "Para vestir asas de seda, primeiro preciso me desfazer desta casa.",
+      ["Casulo", "Colmeia", "Concha"],
+      0,
+    ],
+    5: [
+      "Giro sem caminhar. Tenho dentes, mas não uma boca.",
+      ["Ampulheta", "Serpente", "Engrenagem"],
+      2,
+    ],
+  };
+
+  function reset() {
+    for (const m of decor.children) if (m.isInstancedMesh) m.dispose();
+    trap?.removeFromParent();
+    decor.clear();
+    state.hazards.forEach((h) => h.m.removeFromParent());
+    state.hazards = [];
+    state.walls = [];
+    state.foes = [];
+    pool.forEach((e) => (e.m.visible = false));
+    timer = 0;
+    trap = null;
+    step = 0;
+    lastPad = -1;
+  }
+  function load(id, from = -1, restore = false) {
+    reset();
+    state.lastRoom = Math.max(
+      0,
+      t.nodes.findIndex((p) => p.id === id),
+    );
+    const p = room(),
+      r = state.lastRoom;
+    if (!save.visited.includes(p.id)) save.visited.push(p.id);
+    const pos = S.dungeonPosition;
+    pos.room = p.id;
+    if (!restore) {
+      pos.x = from < 0 ? 0 : -passages[from][1] * 0.61;
+      pos.z = from < 0 ? 1.9 : -passages[from][2] * 0.61;
+      yaw = 0;
+      dash = hit = 0;
+      inv = 1;
+      stickX = stickY = 0;
+      held.clear();
+    }
+    effects.clear();
+    block(floor, 0, -0.22, 0, 18, 0.4, 16);
+    for (let i = -4; i <= 4; i++)
+      for (let j = -3; j <= 3; j++)
+        block(
+          (i + j + r) % 4 ? floor : stone,
+          i * 2,
+          -0.063,
+          j * 2,
+          1.96,
+          0.16,
+          1.96,
+        );
+    for (const [j, [label, x, z]] of passages.entries()) {
+      const link = p.links[j],
+        locked = link?.id === "B" && locks().length;
+      for (let s of [-1, 1]) {
+        const u = x || s * 5,
+          w = z || s * 4.5;
+        block(stone, u, 1.1, w, x ? 0.7 : 6, 2.2, x ? 5 : 0.7);
+        if (link) {
+          part(decor, column, stone, x || s * 2, 0, z || s * 2, 0.8, 1.05, 0.8);
+          part(
+            decor,
+            jewel,
+            locked ? fire : lit,
+            x || s * 2,
+            3.42,
+            z || s * 2,
+            0.23,
+            0.62,
+            0.23,
+          );
+        }
+      }
+      if (!link || locked)
+        block(
+          locked ? iron : stone,
+          x,
+          1.06,
+          z,
+          x ? 0.6 : 4,
+          2.12,
+          x ? 4 : 0.6,
+        );
+      else
+        part(decor, hoop, lit, x, 1.48, z, 1.26, 1.5, 1.26, 0, x ? PI / 2 : 0);
+    }
+    if (p.id === "B") {
+      for (let j = 0; j < 3; j++)
+        part(decor, hoop, j ? brass : lit, 0, 3.5, -6.6, 1.58 + j * 0.39);
+      for (let s of [-1, 1]) {
+        part(
+          decor,
+          pennant,
+          material("silk", t.accent),
+          s * 2.9,
+          3.47,
+          -6.44,
+          1.49,
+          2.74,
+          0.4,
+        );
+        part(decor, jewel, lit, s * 3.25, 3, -6, 0.35, 1.9, 0.38);
+      }
+    }
+    if (!t.castle) caveDress(decor, t, n, 0, r);
+    else {
+      const silk = material("silk", t.land === 1 ? 0x225aaa : 0xa43118);
+      for (let side of [-1, 1])
+        for (let s of [-1, 1]) {
+          const x = side * 5.65,
+            z = s * 4.4;
+          part(decor, column, stone, x, 0, z, 1.1, 1.45, 1.1);
+          part(decor, pennant, silk, x, 3.48, z + 0.4, 1.42, 2, 1);
+          if ("LRO".includes(id)) {
+            for (let y = 0.35; y < 3; y += 0.64) {
+              block(leather, x, y, z, 3.3, 0.11, 0.83);
+              for (let k = -4; k <= 4; k++)
+                block(
+                  [silk, iron, brass][(k + 4) % 3],
+                  x + k * 0.33,
+                  y + 0.28,
+                  z,
+                  0.26,
+                  0.49,
+                  0.5,
+                );
+            }
+          } else if ("VGM".includes(id)) {
+            for (let k = -3; k <= 3; k++)
+              block(iron, x + 0.38 * k, 1.49, z, 0.13, 3, 0.15);
+          } else if ("FA".includes(id)) {
+            part(decor, moulding, brass, x, 1, z, 1, 1.1, 1);
+            part(decor, jewel, fire, x, 1.68, z, 0.68, 1.36, 0.65);
+          } else part(decor, finial, lit, x, 3.95, z, 0.59, 1.12, 0.59);
+        }
+      if (id === "S") {
+        for (let side of [-1, 1]) {
+          for (let k = -2; k <= 2; k++) {
+            part(
+              decor,
+              column,
+              stone,
+              side * 3.8,
+              0,
+              k * 2.6,
+              0.91,
+              1.26,
+              0.91,
+            );
+            part(
+              decor,
+              moulding,
+              brass,
+              side * 3.8,
+              3.8,
+              k * 2.6,
+              0.65,
+              0.28,
+              0.65,
+            );
+            part(
+              decor,
+              finial,
+              lit,
+              side * 3.8,
+              3.91,
+              k * 2.6,
+              0.31,
+              1.05,
+              0.31,
+            );
+          }
+          block(brass, side * 3.8, 3.62, 0, 0.24, 0.3, 12.6);
+        }
+      }
+      block(silk, 0, 0.032, 0, 3.67, 0.03, 13);
+      for (const x of [-1.7, 1.7]) block(brass, x, 0.055, 0, 0.063, 0.02, 13);
+    }
+    for (let j = 0; j < 3; j++)
+      part(
+        decor,
+        hoop,
+        j === 1 ? lit : brass,
+        0,
+        0.082,
+        0,
+        2.1 + j * 0.21,
+      ).rotation.x = PI / 2;
+    packDecor(decor);
+    // Party composition depends on the chamber. Only four animated rigs per interior.
+    const boss = id === "B",
+      count = boss
+        ? 1
+        : "SHOT".includes(id)
+          ? 0
+          : id === "G"
+            ? 3
+            : "KAV".includes(id)
+              ? 1
+              : 2;
+    for (let j = 0; j < count; j++) {
+      let actor = pool[boss ? 3 : j],
+        key = id + ":" + j,
+        max = boss ? t.hp : (t.castle ? 160 : 83) + t.land * 6;
+      const x = (j - (count - 1) / 2) * 2.6,
+        z = -0.75;
+      const e = {
+        ...actor,
+        id: key,
+        x,
+        z,
+        room: r,
+        hp: save.defeated.includes(key) ? 0 : max,
+        max,
+        stun: 0,
+        hit: 0,
+        wind: 0,
+        special: 2.7,
+        cd: 0.6,
+      };
+      e.m.position.set(x, 0, z);
+      e.ring.visible = false;
+      state.foes.push(e);
+    }
+    sync();
+    player.position.set(pos.x, 0, pos.z);
+    if (!restore) {
+      persist();
+      notice(p.name + " • " + hint());
+    }
+  }
+  function sync() {
+    for (const e of state.foes) e.m.visible = !!e.hp;
+    chest.visible = room().id === "B" && clear() && !save.reward;
+    const play = plates && room().id === "A" && clear() && !seen("A");
+    pads.forEach((m) => (m.visible = play));
+    altar.visible =
+      !play && clear() && "KAVEHOTF".includes(room().id) && !seen(room().id);
+  }
+  const events = {
+    K: "Recolher chave",
+    A: "Sintonizar o selo",
+    V: "Libertar o carcereiro",
+    E: "Abrir esconderijo",
+    H: "Usar a enfermaria",
+    O: "Ler a inscrição",
+    T: "Revelar a planta",
+    F: "Reforjar lâmina",
+  };
+  function hint() {
+    if (room().id === "B")
+      return clear()
+        ? save.reward
+          ? "Relíquia obtida"
+          : "Abra o baú"
+        : "Vença " + t.boss;
+    if (!clear()) return "Elimine a guarda";
+    if (pads[0].visible) return "Pise • " + pattern();
+    if (altar.visible) return events[room().id];
+    return locks().length
+      ? "Busque " + locks().join(" • ") + " no mapa"
+      : "Vá para B • " + t.boss;
+  }
+  function perform(id) {
+    if (seen(id)) return;
+    save.events.push(id);
+    if (id === "H") {
+      S.hp = maxHP();
+      S.mp = 100;
+    }
+    if (id === "E") S.pots += 4;
+    if (id === "T") save.visited = t.nodes.map((p) => p.id);
+    effects.scatter(altar.position, 28, 1, t.accent);
+    sync();
+    persist();
+    soundtrack?.chime();
+    notice(
+      {
+        H: "Vida e energia restauradas",
+        E: "+4 poções",
+        T: "Planta revelada",
+        O: "K guarda a chave • A guarda o selo",
+        F: "+2 de espada",
+      }[id] || "Passagem • " + hint(),
+    );
+  }
+  function interact() {
+    const p = room(),
+      pos = S.dungeonPosition;
+    if (altar.visible && dist(pos, altar.position) < 2.32)
+      return [
+        events[p.id],
+        () => {
+          if (p.id === "A") {
+            const [clue, answers, correct] = riddles[t.land];
+            return panel(
+              "O selo de " + t.name,
+              clue,
+              answers.map((a, i) => [
+                a,
+                () =>
+                  i === correct
+                    ? perform("A")
+                    : notice("A pedra permanece fria"),
+              ]),
+            );
+          }
+          perform(p.id);
+        },
+      ];
+    if (chest.visible && dist(pos, prize) < 2.7)
+      return [
+        "Recolher relíquia",
+        () => {
+          if (save.reward) return;
+          save.reward = true;
+          S.pots += 2;
+          if (t.castle) S.hp += 12;
+          sync();
+          persist();
+          soundtrack?.chime();
+          panel(t.relic, t.reward + " • +2 poções", [
+            ["Continuar"],
+            ["Voltar à superfície", () => dungeon.returnSurface()],
+          ]);
+        },
+      ];
+    if (p.id === "S" && dist(pos, point(0, 4.5)) < 1.9)
+      return ["Sair", () => dungeon.returnSurface()];
+    for (const [j, next] of p.links.entries()) {
+      if (!next || dist(pos, point(...passages[j].slice(1))) > 2.65) continue;
+      if (!clear()) return ["Passagem selada", () => notice(hint())];
+      if (next.id === "B" && locks().length)
+        return ["Faltam " + locks().join(" • "), () => notice(hint())];
+      return [next.name, () => load(next.id, j)];
+    }
+  }
+  function tick(dt) {
+    const p = S.dungeonPosition;
+    lantern.position.set(p.x, 3, p.z + 0.7);
+    gem.rotation.y = time * 1.8;
+    if (pads[0].visible) {
+      const pad = pads.findIndex((m) => dist(p, m.position) < 1.3);
+      if (pad >= 0 && pad !== lastPad) {
+        if (pad === order[step]) {
+          step++;
+          sound(366 + step * 110);
+          effects.scatter(pads[pad].position, 20, 0.28, t.accent);
+          if (step === order.length) perform("A");
+        } else {
+          step = 0;
+          notice("O piso apagou • Recomece");
+          sound(139);
+        }
+      }
+      lastPad = pad;
+    }
+    if (!clear() && room().id !== "B") {
+      timer += dt;
+      if (timer > 2.1 && !trap) {
+        const x = clamp(p.x, -5, 5),
+          z = clamp(p.z, -4, 4);
+        trap = shape(world, "ring", t.accent, x, 0.14, z, 1.85);
+        trap.rotation.x = PI / 2;
+      }
+      if (timer > 3.6) {
+        effects.scatter(trap.position, 26, 0.18, t.accent);
+        if (dist(p, trap.position) < 1.85) wound(12 + t.land);
+        trap.removeFromParent();
+        trap = null;
+        timer = 0;
+      }
+    } else if (trap) {
+      trap.removeFromParent();
+      trap = null;
+    }
+  }
+  function map(canvas) {
+    const c = canvas.getContext("2d"),
+      w = canvas.width,
+      h = canvas.height;
+    c.fillStyle = "#111727";
+    c.fillRect(0, 0, w, h);
+    const cols = Math.max(...t.nodes.map((p) => p.x)) + 1,
+      rows = Math.max(...t.nodes.map((p) => p.y)) + 1,
+      s = Math.min(w / cols, h / rows);
+    c.save();
+    c.translate((w - (cols - 1) * s) / 2, (h - (rows - 1) * s) / 2);
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.lineWidth = 8;
+    c.strokeStyle = "#737080";
+    for (const p of t.nodes)
+      for (const q of p.links)
+        if (q) {
+          c.beginPath();
+          c.moveTo(p.x * s, p.y * s);
+          c.lineTo(q.x * s, q.y * s);
+          c.stroke();
+        }
+    for (const p of t.nodes) {
+      c.fillStyle =
+        p === room()
+          ? "#ffe29b"
+          : seen(p.id)
+            ? "#51c8a4"
+            : t.keys.includes(p.id)
+              ? "#b893fd"
+              : p.id === "B"
+                ? "#ef7971"
+                : save.visited.includes(p.id)
+                  ? "#79bdd8"
+                  : "#9394a7";
+      c.fillRect((p.x - 0.32) * s, (p.y - 0.32) * s, 0.64 * s, 0.64 * s);
+      c.fillStyle = "#121328";
+      c.font = "bold " + Math.round(s * 0.32) + "px sans-serif";
+      c.fillText(p.id, s * p.x, s * p.y);
+    }
+    c.restore();
+  }
+  return Object.assign(state, {
+    load,
+    room,
+    interact,
+    sync,
+    tick,
+    hint,
+    map,
+    reset,
+  });
+}
+</script>
+    <script>"use strict";
+function destination() {
+  return S.pin || dungeon?.selected() || objective();
+}
+function markPlace(p, name) {
   dungeon.clearTarget();
-  const stage=++S.voyages[i];
-  if(i===1)S.race=stage===1?9:0;
-  if(stage===4){
-   S.pots+=2;
-   S.hp=maxHP();S.mp=100;
-   const next=highest()?11:5+S.voyages.findIndex(v=>v<4);
-   S.track=next;
-   panel(t.title,t.end+"<p>+2 poções • Vida e energia restauradas</p>"+count()+"/6 estrelas • "+chapters[next].region,[["Seguir a trilha",()=>trackQuest(next)],["Explorar"]]);
-  }else notice(t.region+" • "+hint(i));
+  S.pin = { x: p.x, z: p.z, name };
   persist();
- }
- function won(e){
-  e.m.visible=false;
-  S.mp=100;S.pots++;
-  if(e.i===6){
-   S.eclipse=true;
-   persist();notice("Eclipse vencido • Toque a estrela");
-  }else advanceLand(e.i);
- }
- function pulse(){
-  if(S.voyages[5]===1&&dist(goal(5),S)<5){
-   effects.scatter(goal(5),24,1,reaches[5].tint);
-   if(++S.pulses===2)advanceLand(5);
-   else {notice(hint(5));persist()}
+  pilgrimage.guide();
+  notice(name + " • Siga a trilha");
+}
+function atlas() {
+  const colors = ["#73dcff", "#e5a4ff", "#ffca62", "#74fbd1", "#ffa58b"];
+  const groups = [
+      "Fogueiras",
+      "Cavernas",
+      "Castelos",
+      "Encontros",
+      "Aventuras",
+    ],
+    points = [];
+  function add(p, name, k, info, travel = -1, quest = -1) {
+    points.push({ ...point(p.x, p.z), name, k, info, travel, quest });
   }
- }
- function reward(kind){
-  if(S.starGift)return;
-  S.starGift=kind;S.hp=maxHP();
-  followNext();soundtrack?.chime();effects.scatter(pole,85,2,lastStar.tint);
-  panel("Um céu inteiro","O Eclipse se desfaz. Os seis caminhos ficam abertos, e a sétima estrela viaja com você.<p>"+(kind==="life"?"+35 de vida máxima":"+10 de dano de espada")+"</p>",[["Continuar explorando"]]);
- }
- const clue="Não tenho luz própria. Desapareço e volto a crescer a cada mês.";
- function nearby(){
-  if(dist(S,pole)<4&&!S.starGift)return ["Tocar a estrela",()=>{
-   if(!S.eclipse)return notice(hint(6));
-   panel("A sétima estrela","Escolha uma bênção permanente.",[["Abrigo • +35 de vida",()=>reward("life")],["Fulgor • +10 de espada",()=>reward("blade")],["Escolher depois"]]);
-  }];
-  for(const {i,theme,cache,stops,camp} of lands){
-   if(!S.caches.includes(i)&&dist(S,cache)<2.8)return ["Abrir tesouro",()=>{
-    S.caches.push(i);S.pots+=3;chests[i].visible=false;
-    persist();effects.scatter(cache,44,1,theme.tint);notice("Tesouro • +3 poções • "+S.caches.length+"/6");
-   }];
-   const stage=S.voyages[i];
-   if(stage===4)continue;
-   if(dist(S,camp)<1.9)return ["Acampamento",()=>panel(theme.title,theme.desc+"<p>"+hint(i)+"</p>",[["Acompanhar missão",()=>trackQuest(i+5)],["Descansar",()=>pilgrimage.interact()],["Voltar"]])];
-   if(dist(S,stops[stage])>3.25||stage===2)continue;
-   return [theme.tasks[stage],()=>{
-    if(!stage){
-     if(i===3&&S.hour>=6&&S.hour<19)return notice("Flor fechada • Descanse até a noite na fogueira");
-     if(i===0)wisp.position.copy(player.position);
-     advanceLand(i);
-     if(i===2)panel("Inscrição na luneta",clue,[["Memorizar"]]);
-     return;
+  bases.forEach((p, i) =>
+    add(
+      p,
+      campName(i),
+      0,
+      S.camps.includes(i) ? "Viagem disponível" : "Visite para desbloquear",
+      S.camps.includes(i) ? i : -1,
+    ),
+  );
+  dungeon.entries.forEach((p, i) => {
+    const t = dungeon.themes[i];
+    add(
+      p,
+      t.name,
+      t.castle ? 2 : 1,
+      t.rooms.length +
+        " salas • " +
+        (S.dungeons[i].reward ? "Relíquia obtida" : t.relic),
+    );
+  });
+  tales.places().forEach((p) => add(p, p.name, 3, p.info));
+  frontier.lands.forEach(({ i }) => {
+    if (!finished(i + 5))
+      add(voyages.goal(i), reaches[i].title, 4, voyages.hint(i), -1, i + 5);
+  });
+  if (!finished(11))
+    add(frontier.pole, lastStar.title, 4, progress(11), -1, 11);
+  sites.forEach((p, i) =>
+    add(
+      p,
+      i % 4 === 3
+        ? chapters[Math.floor(i / 4)].boss
+        : chapters[Math.floor(i / 4)].title,
+      4,
+      cleared(i) ? "Concluído" : progress(Math.floor(i / 4)),
+    ),
+  );
+  bells.forEach((p, i) => {
+    if (!S.bells.includes(i)) add(p, "Sino • " + campName(i), 4, progress(4));
+  });
+  if (!S.delivered) add(mira, "Mira", 4, progress(3));
+  plants.forEach((p, i) => {
+    if (!S.herbs.includes(i)) add(p, "Erva de Mira", 4, progress(3));
+  });
+  chests
+    .filter((c) => c.m.visible)
+    .forEach((c) => add(c, "Baú", 4, "Poção e melhoria de espada"));
+  points.sort((a, b) => dist(S, a) - dist(S, b));
+  panel(
+    "Atlas de Eldora",
+    `<div id="worldbook">
+ <div class="chart"><canvas id="chart" aria-label="Mapa interativo de Eldora"></canvas>
+ <div class="lenses"><button id="minus" aria-label="Afastar">−</button><button id="plus" aria-label="Aproximar">+</button><button id="locate">Você</button><button id="fit">Reino</button></div></div>
+ <section><select id="layers" aria-label="Filtrar locais"><option value="-1">Todos os locais</option>${groups.map((g, i) => '<option value="' + i + '">' + g + "</option>").join("")}</select>
+ <div id="place"></div><div id="destinations"></div></section></div>`,
+    [["Voltar"]],
+  );
+  const canvas = $("#chart"),
+    ctx = canvas.getContext("2d"),
+    list = $("#destinations");
+  let w,
+    h,
+    zoom = 2.1,
+    cx = S.x,
+    cz = S.z,
+    scale = 1,
+    dragging,
+    filter = -1;
+  const aim = destination();
+  let selected = aim
+    ? (points.find((p) => dist(p, aim) < 0.01) ?? {
+        ...aim,
+        name: aim.name || "Destino",
+        info: "Marcador ativo",
+      })
+    : points[0];
+  const visible = () => points.filter((p) => filter < 0 || filter === p.k);
+  const screen = (p) => [
+    w / 2 + (p.x - cx) * scale,
+    h / 2 + (p.z - cz) * scale,
+  ];
+  function draw() {
+    if (!canvas.isConnected) return;
+    const rect = canvas.getBoundingClientRect(),
+      dpr = Math.min(devicePixelRatio, 2);
+    w = rect.width;
+    h = rect.height;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.scale(dpr, dpr);
+    scale = Math.min(w / 256, h / 407) * zoom;
+    const px = 125 - w / (2 * scale),
+      pz = 200 - h / (2 * scale);
+    cx = px < 0 ? 0 : clamp(cx, -px, px);
+    cz = pz < 0 ? 0 : clamp(cz, -pz, pz);
+    const sea = ctx.createRadialGradient(
+      w / 2,
+      h / 2,
+      12,
+      w / 2,
+      h / 2,
+      Math.max(w, h) * 0.7,
+    );
+    sea.addColorStop(0, "#235272");
+    sea.addColorStop(1, "#09192c");
+    ctx.fillStyle = sea;
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(w / 2 - cx * scale, h / 2 - cz * scale);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = "#94cbde32";
+    ctx.lineWidth = 0.65 / scale;
+    for (let i = -16; i <= 16; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-550, i * 25);
+      ctx.lineTo(550, i * 25);
+      ctx.moveTo(i * 25, -300);
+      ctx.lineTo(i * 25, 300);
+      ctx.stroke();
     }
-    if(stage===1){
-     if(i===0&&dist(wisp.position,S)>4)return notice("Espere a luz chegar ao ninho");
-     if(i===2)return panel("O espelho",clue,["Sol","Lua","Cometa"].map((name,j)=>[name,()=>j===1?advanceLand(2):notice("O reflexo se apaga • Tente de novo")]));
-     if(i===4)return notice("Fique no círculo por cinco segundos");
-     if(i===5)return notice("Use o pulso arcano • Q");
+    ctx.beginPath();
+    for (let i = -192; i <= 192; i += 2)
+      ctx.lineTo(-116 - 1.8 * sin(i * 0.16) - 1.1 * cos(i), i);
+    for (let i = 192; i >= -192; i -= 2)
+      ctx.lineTo(116 + 2 * sin(i * 0.26) - 0.9 * cos(i), i);
+    ctx.closePath();
+    ctx.strokeStyle = "#cbb684";
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    ctx.save();
+    ctx.clip();
+    ctx.drawImage(mapLayer, -125, -200, 250, 400);
+    ctx.fillStyle = "#08142940";
+    ctx.fillRect(-125, -200, 250, 400);
+    ctx.lineWidth = 0.6;
+    ctx.strokeStyle = "#f4e3b342";
+    for (let i = 0; i < 135; i++) {
+      const x = 112 * sin(i * 29),
+        z = 185 * cos(i * 37);
+      if (Math.abs(z) < 51 || path(x, z) < 5) continue;
+      ctx.beginPath();
+      ctx.moveTo(x - 2, z + 2);
+      ctx.lineTo(x, z - 2);
+      ctx.lineTo(x + 2, z + 2);
+      ctx.stroke();
     }
-    advanceLand(i);
-   }];
+    ctx.restore();
+    ctx.strokeStyle = "#ffed9a";
+    ctx.setLineDash([3, 2]);
+    ctx.lineWidth = 2.2 / scale;
+    ctx.beginPath();
+    ctx.moveTo(S.x, S.z);
+    for (const p of trail(point(S.x, S.z), point(selected.x, selected.z)))
+      ctx.lineTo(p.x, p.z);
+    ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    function label(str, x, y, size, col) {
+      ctx.font = "600 " + size + "px Cinzel,serif";
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#091728";
+      ctx.strokeText(str, x, y);
+      ctx.fillStyle = col;
+      ctx.fillText(str, x, y);
+    }
+    for (const [i, p] of bases.entries()) {
+      const [x, y] = screen(point(p.x, i < 3 ? 41 : p.z + Math.sign(p.z) * 10));
+      label(
+        campName(i),
+        x,
+        y,
+        Math.min(15, Math.max(8, 7.3 * scale)),
+        "#fff2c4",
+      );
+    }
+    for (const p of visible().reverse()) {
+      const [x, y] = screen(p),
+        r = zoom < 1.6 ? 5 : 8;
+      ctx.fillStyle = colors[p.k];
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#091728";
+      ctx.beginPath();
+      if (p.k === 0) ctx.arc(x, y, r, 0, 2 * PI);
+      if (p.k === 1) {
+        ctx.moveTo(x - r, y + r);
+        ctx.lineTo(x, y - r);
+        ctx.lineTo(x + r, y + r);
+      }
+      if (p.k === 2) {
+        ctx.rect(x - r, y - r, r * 2, r * 2);
+        ctx.rect(x - r, y - r - 3, 3, 3);
+        ctx.rect(x + r - 3, y - r - 3, 3, 3);
+      }
+      if (p.k === 3) ctx.arc(x, y, r, 0, 2 * PI);
+      if (p.k === 4) {
+        ctx.moveTo(x - r, y);
+        ctx.lineTo(x, y - r);
+        ctx.lineTo(x + r, y);
+        ctx.lineTo(x, y + r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      if (p.k === 3) label("?", x, y, 10, "#fff");
+    }
+    const [x, y] = screen(selected),
+      [u, v] = screen(S);
+    ctx.strokeStyle = "#fff3a1";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, 12, 0, PI * 2);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(u, v);
+    ctx.rotate(yaw);
+    ctx.fillStyle = "white";
+    ctx.strokeStyle = "#122139";
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(7, 8);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-7, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(w - 28, 36);
+    ctx.strokeStyle = "#f6da93";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, 0, PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(PI / 4);
+      ctx.fillStyle = i % 2 ? "#ffdd8c" : "#7397af";
+      ctx.beginPath();
+      ctx.moveTo(-3, 1);
+      ctx.lineTo(0, i % 2 ? -18 : -10);
+      ctx.lineTo(3, 1);
+      ctx.fill();
+    }
+    ctx.restore();
+    label("N", w - 28, 11, 12, "#ffe1a6");
+    const meters = zoom > 4 ? 5 : 20;
+    ctx.beginPath();
+    ctx.moveTo(13, h - 15);
+    ctx.lineTo(13, h - 10);
+    ctx.lineTo(13 + meters * scale, h - 10);
+    ctx.lineTo(13 + meters * scale, h - 15);
+    ctx.strokeStyle = "#f9db92";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    label(
+      meters + " m",
+      Math.max(25, 13 + (meters * scale) / 2),
+      h - 24,
+      11,
+      "#fff",
+    );
+    if (x >= 0 && x <= w && y >= 0 && y <= h)
+      label(
+        selected.name,
+        clamp(x, Math.min(w / 2, 94), Math.max(w / 2, w - 94)),
+        clamp(y - 22, 15, h - 18),
+        12,
+        "#fff5cf",
+      );
   }
- }
- function interact(){
-  const a=nearby();
-  if(!a)return false;
-  if(atmosphere.state.battle)notice("Termine o combate primeiro");
-  else a[1]();
-  return true;
- }
- function prompt(battle){
-  const a=nearby();
-  if(!a||battle)return;
-  $("#interact").hidden=false;$("#interact").textContent=a[0]+" • T";
- }
- function tick(dt){
-  if(dialog.open)return;
-  if(S.voyages[1]===1&&(S.race-=dt)<=0){
-   S.voyages[1]=0;S.race=0;persist();notice("O selo expirou • Volte à torre");
+  function center(p, z) {
+    cx = p.x;
+    cz = p.z;
+    zoom = clamp(z, 1, 7);
+    draw();
   }
-  if(S.voyages[4]===1&&dist(S,goal(4))<2.5){
-   filling+=dt;
-   if(filling>=5)advanceLand(4);
-  }else filling=0;
-  hub.rotation.z=time*(S.voyages[1]===4?1.3:.12);
-  star.rotation.y=time*.33;
-  core.visible=highest();
-  suns.forEach((m,i)=>m.visible=S.voyages[i]===4);
-  wisp.visible=S.voyages[0]===1;
-  if(wisp.visible){
-   const p=wisp.position,d=dist(p,S),speed=Math.min(1,dt*5.5/Math.max(.01,d));
-   p.x+=(S.x-p.x)*speed;p.z+=(S.z-p.z)*speed;p.y=height(p.x,p.z)+1.45+.21*sin(time*4);
+  function show(p, focus = false) {
+    selected = p;
+    if (focus) center(p, Math.max(zoom, 2.6));
+    else draw();
+    const box = $("#place");
+    box.innerHTML = "<strong></strong><small></small>";
+    box.querySelector("strong").textContent = p.name;
+    box.querySelector("small").textContent =
+      Math.round(dist(S, p)) + " m • " + p.info;
+    function button(label, fn) {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = () => {
+        dialog.close();
+        fn();
+      };
+      box.append(b);
+    }
+    button(p.quest >= 0 ? "Acompanhar aventura" : "Marcar rota", () =>
+      p.quest >= 0 ? trackQuest(p.quest) : markPlace(p, p.name),
+    );
+    if (p.travel >= 0) button("Viajar", () => campMenu(p.travel));
+    if (S.pin || dungeon.selected())
+      button("Limpar marca", () => {
+        S.pin = null;
+        dungeon.clearTarget();
+        persist();
+      });
   }
-  for(const {i,cache,stops} of lands){
-   chests[i].visible=!S.caches.includes(i)&&dist(S,cache)<46;
-   const m=markers[i],p=goal(i)??stops[3];
-   m.visible=dist(p,S)<79&&S.voyages[i]!==2;
-   m.position.set(p.x,height(p.x,p.z)+(S.voyages[i]===4?8:1.8)+.22*sin(time*2),p.z);
-   m.rotation.y=time;
+  function populate() {
+    list.replaceChildren();
+    for (const p of visible()) {
+      const b = document.createElement("button");
+      b.style.borderLeftColor = colors[p.k];
+      b.textContent = p.name + " · " + Math.round(dist(S, p)) + " m";
+      b.onclick = () => show(p, true);
+      list.append(b);
+    }
   }
- }
- function map(ctx,icon,full){
-  for(const {i,cache,stops} of lands){
-   icon(goal(i)??stops[3],finished(i+5)?"#76ffbd":"#ff8abd",2.15,PI/4);
-   if(!S.caches.includes(i)&&dist(S,cache)<23)icon(cache,"#ffb44d",1.28,0);
+  $("#layers").onchange = (e) => {
+    filter = +e.target.value;
+    populate();
+    center(point(0, 0), 1);
+    show(visible()[0] || selected);
+  };
+  $("#minus").onclick = () => center(point(cx, cz), zoom / 1.55);
+  $("#plus").onclick = () =>
+    center(zoom === 1 ? selected : point(cx, cz), zoom * 1.55);
+  $("#fit").onclick = () => center(point(0, 0), 1);
+  $("#locate").onclick = () => center(S, 3);
+  canvas.onwheel = (e) => {
+    e.preventDefault();
+    center(point(cx, cz), zoom * (e.deltaY > 0 ? 0.82 : 1.22));
+  };
+  canvas.onpointerdown = (e) => {
+    dragging = { id: e.pointerId, x: e.clientX, y: e.clientY, cx, cz };
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove = (e) => {
+    if (dragging?.id !== e.pointerId) return;
+    cx = dragging.cx + (dragging.x - e.clientX) / scale;
+    cz = dragging.cz + (dragging.y - e.clientY) / scale;
+    draw();
+  };
+  canvas.onpointerup = (e) => {
+    if (dragging?.id !== e.pointerId) return;
+    const old = dragging;
+    dragging = null;
+    if (hypot(e.clientX - old.x, e.clientY - old.y) > 6) return;
+    const rect = canvas.getBoundingClientRect(),
+      p = point(
+        clamp(cx + (e.clientX - rect.left - w / 2) / scale, -116, 116),
+        clamp(cz + (e.clientY - rect.top - h / 2) / scale, -192, 192),
+      );
+    const near = visible().sort((a, b) => dist(p, a) - dist(p, b))[0];
+    show(
+      near && dist(near, p) * scale < 13
+        ? near
+        : { ...p, name: "Ponto escolhido", info: placeAt(p) },
+    );
+  };
+  canvas.onpointercancel = () => (dragging = null);
+  const watcher = new ResizeObserver(draw);
+  watcher.observe(canvas);
+  dialog.addEventListener("close", () => watcher.disconnect(), { once: true });
+  populate();
+  show(selected);
+}
+function placeAt(p) {
+  const land = frontierIndex(p.x, p.z);
+  return land < 0 ? chapters[regionAt(p.x)].region : reaches[land].region;
+}
+</script>
+    <script>"use strict";
+// These encounters live in the landscape. They do not advance chapters or the crown.
+function createTales() {
+  const tales = [
+    [
+      "O coro de líquens",
+      "Toque os três fungos na ordem das cores.",
+      "O coro acordou os vaga-lumes. Agora eles iluminam o chão da mata.",
+    ],
+    [
+      "Os papagaios de Íris",
+      "Atravesse os arcos antes que o vento mude.",
+      "Íris devolve as pipas ao céu e deixa uma no alto do moinho.",
+    ],
+    [
+      "O prisma de Orla",
+      "Gire os cristais até os feixes se encontrarem.",
+      "Orla gravou seu nome na lente. O prisma ficará aceso.",
+    ],
+    [
+      "A casa das mariposas",
+      "Acompanhe a mariposa dourada até seu abrigo.",
+      "O casulo se rompe. A clareira ganha uma nova colônia.",
+    ],
+    [
+      "Pesca de estrelas",
+      "Lance a linha e puxe quando a boia afundar.",
+      "A estrela voltou ao mar e o pescador recuperou o anzol de prata.",
+    ],
+    [
+      "O último gole",
+      "Decida o destino do último cantil.",
+      "Sua decisão ficará gravada nas pedras do oásis.",
+    ],
+  ];
+  S.tales ??= Array(6).fill(false);
+  const places = frontier.lands.map(({ i, x, sign }) => {
+    const p = point(x + 21, sign * 98);
+    return { ...p, i, name: tales[i][0], info: tales[i][1] };
+  });
+  const markers = [],
+    props = [],
+    sprites = [];
+  const disc = hoop.clone().rotateX(PI / 2);
+  const colors = [0x4de7ff, 0xffc447, 0xdd8bff];
+  const at = (p, h = 0) => group(scene, p.x, height(p.x, p.z) + h, p.z);
+  const diamond = (p, c) => {
+    let m = at(p, 1.8);
+    shape(m, "gem", c, 0, 0, 0, 0.23, 0.55, 0.23);
+    aura(m, 2.45, c);
+    return m;
+  };
+  const flagMat = material("silk", 0xffac61);
+  for (const p of places) {
+    const g = at(p),
+      t = reaches[p.i];
+    props.push(g);
+    part(g, column, leather, -1.6, 0.1, 0, 0.4, 0.8, 0.4);
+    part(g, pennant, material("silk", t.leaf), -1.6, 2.1, 0, 1.2, 1.6, 1);
+    markers.push(diamond(p, 0x7affca));
+    for (let j = 0; j < 3; j++) {
+      const x = (j - 1) * 1.8;
+      if (p.i === 0) {
+        part(g, moulding, leather, x, 0.44, -1, 0.19, 1.1, 0.19);
+        part(
+          g,
+          sphere,
+          material("light", colors[j]),
+          x,
+          1,
+          -1,
+          0.65,
+          0.38,
+          0.65,
+        );
+      }
+      if (p.i === 2) {
+        const m = part(
+          g,
+          jewel,
+          material("steel", colors[j]),
+          x,
+          1.1,
+          -1,
+          0.52,
+          1.64,
+          0.52,
+          j * 0.4 - 0.4,
+        );
+        aura(m, 2.1, colors[j]);
+      }
+      if (p.i === 4) {
+        part(g, disc, material("light", 0x4edfee), 0, 0.21, -2, 1 + j * 0.6);
+        part(
+          g,
+          moulding,
+          material("steel", 0x1681ab),
+          0,
+          0.14,
+          -2,
+          2.72,
+          0.1,
+          2.72,
+        );
+      }
+      if (p.i === 5)
+        part(
+          g,
+          moulding,
+          j === 2 ? brass : leather,
+          x,
+          0.51,
+          -1,
+          0.54,
+          1,
+          0.54,
+        );
+    }
   }
-  icon(pole,highest()?"#ffffaa":"#b1a6a0",2.6,PI/4);
- }
- return {active,goal,hint,won,pulse,tick,prompt,interact,map};
+  const hoops = [1, 2, 3].map((j) => {
+    const p = point(places[1].x + (j === 2 ? -5 : 0), places[1].z - j * 7);
+    const m = at(p, 1.5);
+    part(m, hoop, material("light", 0xffd051), 0, 0, 0, 1.83);
+    part(m, pennant, flagMat, 1.79, 0.15, 0, 0.66, 1.52, 0.78);
+    return { ...p, m };
+  });
+  const nest = point(places[3].x - 10, places[3].z + 19);
+  const home = at(nest);
+  part(home, moulding, masonry, 0, 0.66, 0, 1.8, 1.44, 1.8);
+  part(home, finial, material("silk", 0xba395f), 0, 1.36, 0, 2.2, 2.1, 2.2);
+  const moth = diamond(places[3], 0xffc75e);
+  for (const side of [-1, 1])
+    part(
+      moth,
+      sphere,
+      flagMat,
+      0.34 * side,
+      0,
+      0,
+      0.45,
+      0.38,
+      0.09,
+      0.51 * side,
+    );
+  const float = shape(props[4], "gem", 0xff7033, 0, 0.52, -2, 0.17, 0.37, 0.17);
+  let fishing = -1,
+    run = 0,
+    gate = 0,
+    escort = 0,
+    melody = 0,
+    turns = [1, 0, 2];
+  function finish(i, ending = tales[i][2]) {
+    if (S.tales[i]) return;
+    S.tales[i] = true;
+    S.pots += 2;
+    S.mp = 100;
+    persist();
+    soundtrack?.chime();
+    effects.scatter(S, 36, 1, reaches[i].tint);
+    panel(tales[i][0], ending + "<p>+2 poções • Energia restaurada</p>", [
+      ["Seguir viagem"],
+    ]);
+  }
+  function choir() {
+    const seq = [1, 0, 2, 1];
+    panel(
+      "O coro de líquens",
+      "As lanternas piscam em sequência.<p>Ouro → Azul → Violeta → Ouro</p>" +
+        melody +
+        "/4",
+      [
+        ...["Azul", "Ouro", "Violeta"].map((c, i) => [
+          c,
+          () => {
+            sound([392, 523, 659][i]);
+            if (i !== seq[melody]) {
+              melody = 0;
+              return notice("O coro silenciou • Recomece");
+            }
+            if (++melody === 4) finish(0);
+            else choir();
+          },
+        ]),
+        ["Voltar"],
+      ],
+    );
+  }
+  function prism() {
+    const arrows = turns.map((i) => ["↑", "→", "↓", "←"][i]).join("　");
+    panel(
+      "O prisma de Orla",
+      "Aponte os três feixes para cima. O cristal vizinho também gira.<h2>" +
+        arrows +
+        "</h2>",
+      [
+        ...["Esquerda", "Centro", "Direita"].map((name, i) => [
+          name,
+          () => {
+            turns[i] = (turns[i] + 1) % 4;
+            if (i < 2) turns[i + 1] = (turns[i + 1] + 1) % 4;
+            sound(410 + i * 98);
+            if (turns.every((k) => !k)) finish(2);
+            else prism();
+          },
+        ]),
+        ["Voltar"],
+      ],
+    );
+  }
+  function offer() {
+    if (escort >= 1 && dist(S, nest) < 3)
+      return [
+        "Abrir casulo",
+        () => {
+          escort = 0;
+          finish(3);
+        },
+      ];
+    const p = places.find((p) => !S.tales[p.i] && dist(S, p) < 3.6);
+    if (!p) return;
+    return [
+      ["Ouvir os fungos", choir],
+      [
+        "Soltar pipas",
+        () => {
+          gate = 0;
+          run = 10;
+          notice("Cruze os três aros dourados rumo ao norte");
+        },
+      ],
+      ["Girar prismas", prism],
+      [
+        "Seguir mariposa",
+        () => {
+          escort = 0.001;
+          notice("Fique perto das asas douradas");
+        },
+      ],
+      [
+        fishing < 0 ? "Lançar linha" : fishing < 2.6 ? "Aguarde…" : "Puxar!",
+        () => {
+          if (fishing < 0) {
+            fishing = 0;
+            notice("Observe a boia • Puxe quando ela afundar");
+          } else if (fishing >= 2.6) {
+            fishing = -1;
+            finish(4);
+          } else {
+            fishing = -1;
+            notice("Cedo demais • Lance outra vez");
+          }
+        },
+      ],
+      [
+        "Examinar cantil",
+        () =>
+          panel(
+            "O último gole",
+            "Uma muda seca e um viajante exausto dividem a sombra da mesma pedra. Há água para um só.",
+            [
+              [
+                "Regar a muda",
+                () => {
+                  S.oasis = "tree";
+                  finish(
+                    5,
+                    "Raízes encontram um veio de água. Uma palmeira agora dá sombra ao viajante.",
+                  );
+                },
+              ],
+              [
+                "Dividir com o viajante",
+                () => {
+                  S.oasis = "traveler";
+                  S.pots++;
+                  finish(
+                    5,
+                    "O viajante troca a água por uma poção adicional e ergue uma bandeira para as próximas caravanas.",
+                  );
+                },
+              ],
+              ["Pensar mais"],
+            ],
+          ),
+      ],
+    ][p.i];
+  }
+  function tick(dt) {
+    if (dialog.open) return;
+    if (run > 0) {
+      run -= dt;
+      if (dist(S, hoops[gate]) < 2) {
+        sound(520 + gate * 135);
+        if (++gate === 3) {
+          run = 0;
+          finish(1);
+        }
+      }
+      if (run > 0) notice("Pipas • " + gate + "/3 • " + Math.ceil(run) + " s");
+      else if (!S.tales[1]) notice("O vento virou • Volte a Íris");
+    }
+    hoops.forEach(({ m }, i) => (m.visible = run > 0 && i >= gate));
+    if (fishing >= 0) {
+      fishing += dt;
+      if (fishing > 4.2 || dist(S, places[4]) > 3.6) {
+        fishing = -1;
+        notice("A estrela escapou");
+      } else if (fishing >= 2.6) notice("Puxe agora • T");
+    }
+    float.position.y = fishing >= 2.6 ? 0.05 : 0.51 + 0.13 * sin(time * 3);
+    if (escort > 0 && escort < 1 && dist(S, moth.position) < 5)
+      escort = Math.min(1, escort + dt * 0.18);
+    const f = places[3],
+      x = f.x + (nest.x - f.x) * escort,
+      z = f.z + (nest.z - f.z) * escort;
+    moth.position.set(
+      x + sin(time * 2),
+      height(x, z) + 1.65 + 0.24 * sin(time * 5),
+      z,
+    );
+    moth.rotation.y = time * 2;
+    if (escort && dist(S, moth.position) > 16) escort = 0;
+    markers.forEach((m, i) => {
+      m.visible = !S.tales[i] && dist(S, places[i]) < 38;
+      m.rotation.y = time;
+      m.position.y =
+        height(places[i].x, places[i].z) + 2.4 + 0.2 * sin(time * 2);
+      props[i].visible = dist(S, places[i]) < 62;
+    });
+    ambiance(dt);
+  }
+  // Local wildlife, suspended kites, a moving orrery, blossoms, sails and dust.
+  const cloud = group(),
+    wing = material("silk", 0xffe38f);
+  const banners = group(),
+    sapling = group(props[5]),
+    standard = group(props[5]);
+  part(sapling, column, leather, 0, 0.4, -1, 0.68, 1.8);
+  for (let k = 0; k < 6; k++)
+    part(
+      sapling,
+      sphere,
+      material("silk", 0x63ac5b),
+      1.1 * sin(k),
+      5.4,
+      -1 + cos(k),
+      1.6,
+      0.67,
+      1,
+    );
+  part(standard, column, leather, 1, 0, -1, 0.33, 1.5);
+  part(standard, pennant, flagMat, 1, 4, -1, 1.1, 2.3, 1);
+  const sky = group();
+  for (let i = 0; i < 7; i++) {
+    const kite = group(sky);
+    part(
+      kite,
+      jewel,
+      material("silk", colors[i % 3]),
+      0,
+      0,
+      0,
+      0.59,
+      1.02,
+      0.08,
+    );
+    part(kite, pennant, flagMat, 0, -1.38, 0, 0.24, 1.5, 0.23);
+    const leaf = part(cloud, sphere, wing, 0, 0, 0, 0.24, 0.049, 0.16);
+    sprites.push({ kite, leaf });
+  }
+  const orrery = group(scene, 78, 13, -161);
+  for (let j = 0; j < 4; j++)
+    part(
+      orrery,
+      hoop,
+      j % 2 ? brass : material("light", 0x93afff),
+      0,
+      0,
+      0,
+      4 + j,
+      4 + j,
+      4 + j,
+      0.6,
+      j * 0.82,
+    );
+  const boats = [];
+  for (let j = 0; j < 4; j++) {
+    const ship = group(banners);
+    part(ship, boulder, leather, 0, 0, 0, 4.1, 1.14, 1.38);
+    part(ship, column, leather, 0, 1, 0, 0.32, 2.7);
+    part(
+      ship,
+      pennant,
+      material("silk", j % 2 ? 0xf7deb4 : 0xb2433a),
+      0,
+      6,
+      0,
+      3.28,
+      5.8,
+      1,
+    );
+    boats.push(ship);
+  }
+  function ambiance(dt) {
+    const i = frontierIndex(S.x, S.z);
+    sapling.visible = S.oasis === "tree";
+    standard.visible = S.oasis === "traveler";
+    sky.visible = i === 1;
+    cloud.visible = i === 3 || i === 0;
+    banners.visible = i === 4;
+    orrery.visible = i === 2;
+    orrery.rotation.set(0.47 * sin(time * 0.4), time * 0.23, time * 0.13);
+    sprites.forEach(({ kite, leaf }, k) => {
+      kite.position.set(
+        4 + sin(k * 5 + time * 0.13) * 18,
+        11 + k + sin(time + k),
+        -103 - k * 4,
+      );
+      kite.rotation.z = 0.42 * sin(time + k);
+      kite.visible = k < 4 || S.tales[1];
+      const p = places[i === 0 ? 0 : 3];
+      leaf.position.set(
+        p.x + sin(k + time * 0.74) * 4,
+        4 + sin(time + k) * 1.13,
+        p.z + cos(k + time * 0.61) * 4,
+      );
+      leaf.rotation.set(time * 2, k, 0.9 * sin(time * 9 + k));
+    });
+    boats.forEach((b, k) => {
+      b.position.set(
+        -21 + 14 * k + sin(time * 0.16 + k) * 4,
+        -2.65 + 0.28 * sin(time + k),
+        204 + (k % 2) * 6,
+      );
+      b.rotation.z = 0.08 * sin(time + k);
+      b.visible = k === 0 || S.voyages[4] === 4;
+    });
+  }
+  return { tick, places: () => places.filter((p) => !S.tales[p.i]), offer };
 }
 </script>
     <script>"use strict";
@@ -3338,28 +6618,39 @@ const T = THREE,
   vec = (...a) => new T.Vector3(...a);
 // Shared balance for the surface and dungeons. Values are in seconds or HP.
 const balance = Object.freeze({
-  bladeBase: 22, bladeRank: 6, chestBlade: 1, bladeSweep: .6,
-  arcaneBase: 50, arcaneRank: 30, arcaneCost: 30, evadeCost: 15,
-  cooldowns: Object.freeze([.52, 3.1, 1, 1.8]),
-  potHealBase: 35, potHealFraction: .18,
+  bladeBase: 22,
+  bladeRank: 6,
+  chestBlade: 1,
+  bladeSweep: 0.6,
+  arcaneBase: 50,
+  arcaneRank: 30,
+  arcaneCost: 30,
+  evadeCost: 15,
+  cooldowns: Object.freeze([0.52, 3.1, 1, 1.8]),
+  potHealBase: 35,
+  potHealFraction: 0.18,
   surfaceBossHP: Object.freeze([620, 980, 1450]),
   surfaceBossHit: Object.freeze([26, 32, 38]),
   surfaceSpellHit: Object.freeze([16, 20, 24]),
   dungeonBossHP: Object.freeze([380, 650, 950]),
 });
-const potionHeal = () => Math.round(balance.potHealBase + maxHP()*balance.potHealFraction);
-const hitDamage = (magic, order) => magic ? dungeon.magic() :
-  Math.round(dungeon.sword() * (order === 0 ? 1 : balance.bladeSweep));
+const potionHeal = () =>
+  Math.round(balance.potHealBase + maxHP() * balance.potHealFraction);
+const hitDamage = (magic, order) =>
+  magic
+    ? dungeon.magic()
+    : Math.round(dungeon.sword() * (order === 0 ? 1 : balance.bladeSweep));
 function evadeDirection() {
-  const x=pressed("d","arrowright")-pressed("a","arrowleft")+stickX;
-  const z=pressed("w","arrowup")-pressed("s","arrowdown")+stickY;
-  const length=hypot(x,z);
-  if(length>.15){
-    dx=(x*cos(yaw)+z*sin(yaw))/length;
-    dz=(x*sin(yaw)-z*cos(yaw))/length;
-    player.rotation.y=atan2(-dx,-dz);
-  }else{
-    dx=-sin(player.rotation.y);dz=-cos(player.rotation.y);
+  const x = pressed("d", "arrowright") - pressed("a", "arrowleft") + stickX;
+  const z = pressed("w", "arrowup") - pressed("s", "arrowdown") + stickY;
+  const length = hypot(x, z);
+  if (length > 0.15) {
+    dx = (x * cos(yaw) + z * sin(yaw)) / length;
+    dz = (x * sin(yaw) - z * cos(yaw)) / length;
+    player.rotation.y = atan2(-dx, -dz);
+  } else {
+    dx = -sin(player.rotation.y);
+    dz = -cos(player.rotation.y);
   }
 }
 const key = saveName;
@@ -3367,7 +6658,12 @@ let dungeon = null;
 const S = Object.assign(
   {
     track: 0,
-    voyages:Array(6).fill(0), caches:[], race:0, pulses:0, eclipse:false, starGift:'',
+    voyages: Array(6).fill(0),
+    caches: [],
+    race: 0,
+    pulses: 0,
+    eclipse: false,
+    starGift: "",
     bells: [],
     hour: 16.95,
     charges: Array(12).fill(0),
@@ -3797,36 +7093,34 @@ function part(
   }
   return m;
 }
-function flush() {
-  for (let list of batches.values()) {
-    const first = list[0],
-      mat = first.material.clone();
-    mat.onBeforeCompile = (shader) => {
+function sceneryMaterial(first) {
+  const mat = first.material.clone();
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      "varying vec3 viewPoint;\n" +
+      shader.vertexShader.replace(
+        "#include <project_vertex>",
+        "#include <project_vertex>\nviewPoint=mvPosition.xyz;",
+      );
+    if (first.geometry === pennant || first.geometry === branches) {
+      shader.uniforms.clock = air.clock;
+      shader.uniforms.gust = air.gust;
       shader.vertexShader =
-        "varying vec3 viewPoint;\n" +
+        "uniform float clock,gust;\n" +
         shader.vertexShader.replace(
-          "#include <project_vertex>",
-          "#include <project_vertex>\nviewPoint=mvPosition.xyz;",
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\n" +
+            (first.geometry === pennant
+              ? "transformed.z+=.124*(1.-uv.y)*gust*sin(clock*4.+uv.x*7.-uv.y*3.);"
+              : "transformed.x+=.016*gust*uv.y*sin(clock*2.+instanceMatrix[3].x+position.y*5.);"),
         );
-      if (first.geometry === pennant || first.geometry === branches) {
-        shader.uniforms.clock = air.clock;
-        shader.uniforms.gust = air.gust;
-        shader.vertexShader =
-          "uniform float clock,gust;\n" +
-          shader.vertexShader.replace(
-            "#include <begin_vertex>",
-            "#include <begin_vertex>\n" +
-              (first.geometry === pennant
-                ? "transformed.z+=.124*(1.-uv.y)*gust*sin(clock*4.+uv.x*7.-uv.y*3.);"
-                : "transformed.x+=.016*gust*uv.y*sin(clock*2.+instanceMatrix[3].x+position.y*5.);"),
-          );
-      }
-      shader.uniforms.heroDepth = heroDepth;
-      shader.fragmentShader =
-        "uniform float heroDepth; varying vec3 viewPoint;\n" +
-        shader.fragmentShader.replace(
-          "#include <clipping_planes_fragment>",
-          `#include <clipping_planes_fragment>
+    }
+    shader.uniforms.heroDepth = heroDepth;
+    shader.fragmentShader =
+      "uniform float heroDepth; varying vec3 viewPoint;\n" +
+      shader.fragmentShader.replace(
+        "#include <clipping_planes_fragment>",
+        `#include <clipping_planes_fragment>
  // Feather foreground occluders in screen space without moving the camera.
  if(-viewPoint.z < heroDepth-.35){
    float radius=length(viewPoint.xy/max(.05,-viewPoint.z)+vec2(0.,.07));
@@ -3834,14 +7128,20 @@ function flush() {
    float threshold=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
    if(threshold>=coverage) discard;
  }`,
-        );
-    };
-    mat.customProgramCacheKey = () =>
-      first.geometry === pennant
-        ? "flag"
-        : first.geometry === branches
-          ? "pine"
-          : "fixed";
+      );
+  };
+  mat.customProgramCacheKey = () =>
+    first.geometry === pennant
+      ? "flag"
+      : first.geometry === branches
+        ? "pine"
+        : "fixed";
+  return mat;
+}
+function flush() {
+  for (let list of batches.values()) {
+    const first = list[0],
+      mat = sceneryMaterial(first);
     let m = new T.InstancedMesh(first.geometry, mat, list.length);
     list.forEach((o, i) => m.setMatrixAt(i, o.matrix));
     m.castShadow =
@@ -4040,11 +7340,11 @@ for (let n of [1, 2]) {
     [b, sites[n]],
   );
 }
-const oldRoads=roads.slice();
-const frontier=planFrontier();
-function path(x,z,network=roads){
+const oldRoads = roads.slice();
+const frontier = planFrontier();
+function path(x, z, network = roads) {
   let best = 100;
-  for (let [a,b] of network){
+  for (let [a, b] of network) {
     let u = b.x - a.x,
       v = b.z - a.z,
       t = clamp(((x - a.x) * u + (z - a.z) * v) / (u * u + v * v));
@@ -4055,7 +7355,10 @@ function path(x,z,network=roads){
 let phase = range(0, 6);
 function height(x, z) {
   return (
-    clamp((Math.abs(z)-52)/23) * (1.9+1.72*sin(x*.075+z*.04)*cos(z*.084)+(x>38&&z>54?.94*cos(z*.33+x*.18):0)) +
+    clamp((Math.abs(z) - 52) / 23) *
+      (1.9 +
+        1.72 * sin(x * 0.075 + z * 0.04) * cos(z * 0.084) +
+        (x > 38 && z > 54 ? 0.94 * cos(z * 0.33 + x * 0.18) : 0)) +
     0.53 * sin(x * 0.23 + phase) +
     0.55 * cos(z * 0.24 + x * 0.06) +
     0.19 * sin(z * 0.5 + x * 0.4) +
@@ -4064,53 +7367,64 @@ function height(x, z) {
   );
 }
 function ground() {
-  const dirt=material("soil",0xffffff).clone();
-  dirt.vertexColors=true;
+  const dirt = material("soil", 0xffffff).clone();
+  dirt.vertexColors = true;
   // Keep the original strip's RNG consumption unchanged.
-  for(const center of [0,-104,104,-176,176]){
-  const depth=center===0?128:Math.abs(center)===104?80:64;
-  let g=new T.PlaneGeometry(264,depth,528,center?depth:256).rotateX(-PI/2).translate(0,0,center),
-    v = g.attributes.position,
-    colors = [];
-  for (let i = 0; i < v.count; i++) {
-    let x = v.getX(i),
-      z = v.getZ(i),
-      y = height(x, z);
-    v.setY(i, y);
-    let p = path(x,z)+(center ? .24*sin(x*72+z*11) : range(-.24,.24));
-    let col = new T.Color(
-      p < 1.55 ? 0xce965d : p < 2 ? 0xb2a053 : y < -2 ? 0xb29c69 : 0x75a340,
-    );
-    if (p >= 2)
-      col.lerp(
-        new T.Color(0x268360),
-        clamp(0.4 + 0.32 * sin(0.4 * x + 0.3 * z) + 0.2 * cos(0.63 * z)),
+  for (const center of [0, -104, 104, -176, 176]) {
+    const depth = center === 0 ? 128 : Math.abs(center) === 104 ? 80 : 64;
+    let g = new T.PlaneGeometry(264, depth, 528, center ? depth : 256)
+        .rotateX(-PI / 2)
+        .translate(0, 0, center),
+      v = g.attributes.position,
+      colors = [];
+    for (let i = 0; i < v.count; i++) {
+      let x = v.getX(i),
+        z = v.getZ(i),
+        y = height(x, z);
+      v.setY(i, y);
+      let p =
+        path(x, z) +
+        (center ? 0.24 * sin(x * 72 + z * 11) : range(-0.24, 0.24));
+      let col = new T.Color(
+        p < 1.55 ? 0xce965d : p < 2 ? 0xb2a053 : y < -2 ? 0xb29c69 : 0x75a340,
       );
-    if (x < -37)
-      col.lerp(
-        new T.Color(p < 1.65 ? 0x7895bd : 0xe6f6ff),
-        clamp((-37 - x) / 14),
-      );
-    if (x > 37)
-      col.lerp(
-        new T.Color(
-          p < 1.65
-            ? 0xac623d
-            : sin(x * 0.36 + z * 0.48) > 0.85
-              ? 0x833531
-              : 0x493a49,
-        ),
-        clamp((x - 37) / 14),
-      );
-    terrainTint(col,x,z,p);
-    col.multiplyScalar(center ? .96+.13*cos(x*72+z*37) : range(.77,1.13)).toArray(colors, i * 3);
-  }
-  g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-  g.computeVertexNormals();
-  if(center){const uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setY(k,uv.getY(k)*depth/128)}
-  let mesh = new T.Mesh(g, dirt);
-  mesh.receiveShadow = true;
-  scene.add(mesh);
+      if (p >= 2)
+        col.lerp(
+          new T.Color(0x268360),
+          clamp(0.4 + 0.32 * sin(0.4 * x + 0.3 * z) + 0.2 * cos(0.63 * z)),
+        );
+      if (x < -37)
+        col.lerp(
+          new T.Color(p < 1.65 ? 0x7895bd : 0xe6f6ff),
+          clamp((-37 - x) / 14),
+        );
+      if (x > 37)
+        col.lerp(
+          new T.Color(
+            p < 1.65
+              ? 0xac623d
+              : sin(x * 0.36 + z * 0.48) > 0.85
+                ? 0x833531
+                : 0x493a49,
+          ),
+          clamp((x - 37) / 14),
+        );
+      terrainTint(col, x, z, p);
+      col
+        .multiplyScalar(
+          center ? 0.96 + 0.13 * cos(x * 72 + z * 37) : range(0.77, 1.13),
+        )
+        .toArray(colors, i * 3);
+    }
+    g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    g.computeVertexNormals();
+    if (center) {
+      const uv = g.attributes.uv;
+      for (let k = 0; k < uv.count; k++) uv.setY(k, (uv.getY(k) * depth) / 128);
+    }
+    let mesh = new T.Mesh(g, dirt);
+    mesh.receiveShadow = true;
+    scene.add(mesh);
   }
   let water = part(
     scene,
@@ -4202,7 +7516,7 @@ snowBranch.emissive.set(0x24486c);
 for (let i = 0; i < 1190; i++) {
   let x = range(-120, 120),
     z = range(-53, 52),
-    p = path(x,z,oldRoads);
+    p = path(x, z, oldRoads);
   if (
     Math.abs(z) > 50 ||
     bases.some((b) => dist(b, { x, z }) < 6) ||
@@ -4211,7 +7525,12 @@ for (let i = 0; i < 1190; i++) {
     (Math.abs(x) < 6 && z > 20)
   )
     continue;
-  if(path(x,z)<3.5){const tree=random()<.72;random();if(!tree)random();continue}
+  if (path(x, z) < 3.5) {
+    const tree = random() < 0.72;
+    random();
+    if (!tree) random();
+    continue;
+  }
   if (random() < 0.72) pine(x, z, range(3, 10));
   else {
     obstacles.push({ x, z, r: 1.28 });
@@ -4764,25 +8083,75 @@ for (const b of bases) {
 }
 
 // Region-specific undergrowth, using only artistic RNG (unchanged map collisions).
-for (let n=0;n<3;n++) {
-  for (let j=0;j<180;j++) {
-    const x=(n===0?-39:n===1?-116:48)+art()*(n===0?78:68), z=-44+art()*85;
-    if(path(x,z)<2.6 || sites.some(p=>dist(p,{x,z})<4) || bases.some(p=>dist(p,{x,z})<5)) continue;
-    const y=height(x,z), scale=.45+art()*.6;
-    if(n===0){
+for (let n = 0; n < 3; n++) {
+  for (let j = 0; j < 180; j++) {
+    const x =
+        (n === 0 ? -39 : n === 1 ? -116 : 48) + art() * (n === 0 ? 78 : 68),
+      z = -44 + art() * 85;
+    if (
+      path(x, z) < 2.6 ||
+      sites.some((p) => dist(p, { x, z }) < 4) ||
+      bases.some((p) => dist(p, { x, z }) < 5)
+    )
+      continue;
+    const y = height(x, z),
+      scale = 0.45 + art() * 0.6;
+    if (n === 0) {
       // Golden and green ferns with pronounced fronds.
-      for(let k=0;k<5;k++){
-        const a=k*PI*2/5+art()*.5;
-        part(terrain,jewel,material("silk",j%3===0?0xc5ae4e:0x50894d),x+sin(a)*.34*scale,y+.27*scale,z+cos(a)*.34*scale,.12*scale,.55*scale,.16*scale,.55,a);
+      for (let k = 0; k < 5; k++) {
+        const a = (k * PI * 2) / 5 + art() * 0.5;
+        part(
+          terrain,
+          jewel,
+          material("silk", j % 3 === 0 ? 0xc5ae4e : 0x50894d),
+          x + sin(a) * 0.34 * scale,
+          y + 0.27 * scale,
+          z + cos(a) * 0.34 * scale,
+          0.12 * scale,
+          0.55 * scale,
+          0.16 * scale,
+          0.55,
+          a,
+        );
       }
-    }else if(n===1){
-      for(let k=0;k<3;k++)
-        part(terrain,boulder,material("stone",k===0?0xe1effc:0x607e9c),x+(k-1)*.25,y+.14,z,.36*scale,.21*scale,.32*scale);
-    }else {
-      for(let k=0;k<3;k++){
-        const xx=x+(k-1)*.33;
-        part(terrain,jewel,material("stone",0x2e2230),xx,y+.19,z,.10,.3*scale,.1);
-        part(terrain,boulder,material("light",j%2?0xff8440:0xb374de),xx,y+.38*scale,z,.19*scale,.09,.19*scale);
+    } else if (n === 1) {
+      for (let k = 0; k < 3; k++)
+        part(
+          terrain,
+          boulder,
+          material("stone", k === 0 ? 0xe1effc : 0x607e9c),
+          x + (k - 1) * 0.25,
+          y + 0.14,
+          z,
+          0.36 * scale,
+          0.21 * scale,
+          0.32 * scale,
+        );
+    } else {
+      for (let k = 0; k < 3; k++) {
+        const xx = x + (k - 1) * 0.33;
+        part(
+          terrain,
+          jewel,
+          material("stone", 0x2e2230),
+          xx,
+          y + 0.19,
+          z,
+          0.1,
+          0.3 * scale,
+          0.1,
+        );
+        part(
+          terrain,
+          boulder,
+          material("light", j % 2 ? 0xff8440 : 0xb374de),
+          xx,
+          y + 0.38 * scale,
+          z,
+          0.19 * scale,
+          0.09,
+          0.19 * scale,
+        );
       }
     }
   }
@@ -5470,7 +8839,7 @@ function spawnGuard(x, z, i, boss = false) {
     hp: S.kills.includes(id) ? 0 : max,
     max,
     ring,
-    cd: boss ? .35 : .15 + (id % 3) * .28,
+    cd: boss ? 0.35 : 0.15 + (id % 3) * 0.28,
     wind: 0,
     hit: 0,
     stun: 0,
@@ -5675,7 +9044,8 @@ function fly(dt) {
     b.life -= dt;
     b.m.position.set(b.x, height(b.x, b.z) + 1, b.z);
     let contact = dist(S, b) < 0.81;
-    if (contact && b.owner.hp) wound(balance.surfaceSpellHit[Math.floor(b.owner.site / 4)]);
+    if (contact && b.owner.hp)
+      wound(balance.surfaceSpellHit[Math.floor(b.owner.site / 4)]);
     if (contact || b.life <= 0 || !b.owner.hp) {
       scene.remove(b.m);
       spells.splice(i, 1);
@@ -5738,7 +9108,12 @@ let zoom = 7.5,
   dirty = true;
 const timers = [0, 0, 0, 0],
   duration = balance.cooldowns;
-const maxHP = () => 100 + (S.starGift==="life"?35:0) + 30 * S.vigor + (S.delivered ? 25 : 0) + (dungeon?.bonusHP() || 0),
+const maxHP = () =>
+    100 +
+    (S.starGift === "life" ? 35 : 0) +
+    30 * S.vigor +
+    (S.delivered ? 25 : 0) +
+    (dungeon?.bonusHP() || 0),
   level = () => 1 + S.power + S.magic + S.vigor;
 function cleared(i) {
   return (
@@ -5751,7 +9126,7 @@ function seals(n = 0) {
 }
 const ranks = () => seals() + seals(1) + seals(2);
 function finished(n) {
-  if(n>=5)return n===11?!!S.starGift:S.voyages[n-5]===4;
+  if (n >= 5) return n === 11 ? !!S.starGift : S.voyages[n - 5] === 4;
   return n === 4
     ? S.bells.length === 3
     : n === 3
@@ -5761,7 +9136,7 @@ function finished(n) {
 function objective() {
   const n = S.track;
   if (finished(n)) return null;
-  if(n>=5)return voyages.goal(n-5);
+  if (n >= 5) return voyages.goal(n - 5);
   const choices =
     n === 4
       ? bells.filter((b) => !S.bells.includes(b.n))
@@ -5779,7 +9154,7 @@ function objective() {
 }
 function progress(n) {
   if (finished(n)) return "Concluída";
-  if(n>=5)return voyages.hint(n-5);
+  if (n >= 5) return voyages.hint(n - 5);
   if (n === 4) return "Toque os sinos • " + S.bells.length + "/3";
   if (n === 3)
     return S.herbs.length === 5
@@ -5790,6 +9165,7 @@ function progress(n) {
     : chapters[n].goal + " • " + seals(n) + "/3";
 }
 function trackQuest(n) {
+  S.pin = null;
   dungeon.clearTarget();
   S.track = n;
   pilgrimage.guide();
@@ -5798,6 +9174,7 @@ function trackQuest(n) {
 }
 function journal() {
   panel("Diário de aventuras", "Escolha uma missão para seguir pela bússola.", [
+    ["Atlas de Eldora", atlas],
     ...chapters.map((c, n) => [
       (finished(n) ? "✓ " : n === S.track ? "◆ " : "") +
         c.title +
@@ -5821,18 +9198,32 @@ function journal() {
     ["Voltar ao jogo"],
   ]);
 }
-function campMenu() {
+function campMenu(travel = -1) {
   if (
-    enemies.concat(voyages.active()).some(
-      (e) =>
-        e.hp &&
-        (e.expedition || !e.boss || seals(Math.floor(e.site / 4)) === 3) &&
-        dist(e, S) < 13,
-    )
+    enemies
+      .concat(voyages.active())
+      .some(
+        (e) =>
+          e.hp &&
+          (e.expedition || !e.boss || seals(Math.floor(e.site / 4)) === 3) &&
+          dist(e, S) < 13,
+      )
   ) {
     notice("Afaste-se dos inimigos para viajar");
     return;
   }
+  function visit(n) {
+    S.pin = null;
+    dungeon.clearTarget();
+    Object.assign(S, bases[n], { hp: maxHP(), mp: 100, checkpoint: n });
+    yaw = 0;
+    inv = 2;
+    dash = hit = 0;
+    persist();
+    notice("Descanso • " + campName(n));
+  }
+  if (Number.isInteger(travel) && S.camps.includes(travel))
+    return visit(travel);
   panel(
     "Fogueiras",
     "Visite as fogueiras para liberar a viagem rápida. Descansar recupera vida e energia.",
@@ -5840,12 +9231,7 @@ function campMenu() {
       ...S.camps.map((n) => [
         campName(n),
         () => {
-          Object.assign(S, bases[n], { hp: maxHP(), mp: 100, checkpoint: n });
-          yaw = 0;
-          inv = 2;
-          dash = hit = 0;
-          persist();
-          notice("Descanso • " + campName(n));
+          visit(n);
         },
       ]),
       ["Voltar", menu],
@@ -5903,9 +9289,12 @@ function advance() {
       ].map(([l, k]) => [
         l,
         () => {
-          const oldMax=maxHP();
+          const oldMax = maxHP();
           S[k]++;
-          S.hp = Math.min(maxHP(), S.hp + maxHP()-oldMax + Math.round(maxHP()*.35));
+          S.hp = Math.min(
+            maxHP(),
+            S.hp + maxHP() - oldMax + Math.round(maxHP() * 0.35),
+          );
           S.mp = Math.min(100, S.mp + 40);
           persist();
           advance();
@@ -6070,7 +9459,7 @@ function panel(title, body, buttons) {
     article.append(b);
   }
   dialog.showModal();
-  dialog.scrollTop=0;
+  dialog.scrollTop = 0;
   soundtrack?.volume();
 }
 function leave() {
@@ -6084,27 +9473,23 @@ function leave() {
 }
 function menu() {
   if (dungeon?.active()) return dungeon.pause();
-  panel(
-    placeName(),
-    chapters[S.track].title + " • " + progress(S.track),
+  panel(placeName(), chapters[S.track].title + " • " + progress(S.track), [
+    ["Continuar"],
+    ["Diário de aventuras", journal],
+    ["Fogueiras • Viagem rápida", campMenu],
+    ["Imersão", immersionOptions],
+    ["Controles", () => panel("Controles", controlsText, [["Voltar", menu]])],
     [
-      ["Continuar"],
-      ["Diário de aventuras", journal],
-      ["Fogueiras • Viagem rápida", campMenu],
-      ["Imersão", immersionOptions],
-      ["Controles", () => panel("Controles", controlsText, [["Voltar", menu]])],
-      [
-        "Som " + (S.muted ? "desligado" : "ligado"),
-        () => {
-          profile.muted = S.muted = !S.muted;
-          storeSettings();
-          persist();
-          menu();
-        },
-      ],
-      ["Salvar e voltar ao menu", leave],
+      "Som " + (S.muted ? "desligado" : "ligado"),
+      () => {
+        profile.muted = S.muted = !S.muted;
+        storeSettings();
+        persist();
+        menu();
+      },
     ],
-  );
+    ["Salvar e voltar ao menu", leave],
+  ]);
 }
 function immersionOptions() {
   panel(
@@ -6154,9 +9539,22 @@ function inventory() {
       maxHP() +
       " de vida<br>Poções • " +
       S.pots +
-      " (" + potionHeal() + " de cura)<br>Baús encontrados • " +
+      " (" +
+      potionHeal() +
+      " de cura)<br>Baús encontrados • " +
       S.loot.length +
-      "/12</p>Expedições • "+S.voyages.filter(v=>v===4).length+"/6　 Tesouros • "+S.caches.length+"/6"+(S.starGift?"<p>Estrela • "+(S.starGift==="life"?"+35 de vida":"+10 de espada")+"</p>":""),
+      "/12</p>Encontros • " +
+      S.tales.filter(Boolean).length +
+      "/6<p>Expedições • " +
+      S.voyages.filter((v) => v === 4).length +
+      "/6　 Tesouros • " +
+      S.caches.length +
+      "/6</p>" +
+      (S.starGift
+        ? "<p>Estrela • " +
+          (S.starGift === "life" ? "+35 de vida" : "+10 de espada") +
+          "</p>"
+        : ""),
     [["Voltar"], ["Usar poção", () => action("f")]],
   );
 }
@@ -6165,7 +9563,11 @@ function fallen() {
     [
       "Voltar à fogueira",
       () => {
-        if (dungeon?.active()) { dungeon.returnSurface(true); advance(); return; }
+        if (dungeon?.active()) {
+          dungeon.returnSurface(true);
+          advance();
+          return;
+        }
         Object.assign(S, bases[S.checkpoint], {
           hp: maxHP(),
           mp: 100,
@@ -6184,7 +9586,12 @@ function action(k) {
   if (dungeon?.active()) return dungeon.actionKey(k);
   if (k === "escape") return menu();
   if (k === "g") return pilgrimage.guide();
-  if (k === "t") { if (!voyages.interact()&&!dungeon.interact()) pilgrimage.interact(); return; }
+  if (k === "t") {
+    const extra = tales.offer();
+    if (extra && !atmosphere.state.battle) return extra[1]();
+    if (!voyages.interact() && !dungeon.interact()) pilgrimage.interact();
+    return;
+  }
   if (k === "h") {
     profile.minimal = !profile.minimal;
     storeSettings();
@@ -6193,15 +9600,7 @@ function action(k) {
   }
   if (k === "l") return journal();
   if (k === "i") return inventory();
-  if (k === "m") {
-    panel(
-      "Mapa de Eldora",
-      '<canvas class="atlas" width="850" height="1360"></canvas><p>▲ Você　 ◎ Objetivo　 ■ Baús　 Verde • Ervas<br>Rosa • Expedições　 Lilás • Sinos　 Azul • Fogueiras　 Vermelho • Fortalezas</p>',
-      [["Voltar"]],
-    );
-    drawMap($("article canvas"), true);
-    return;
-  }
+  if (k === "m") return atlas();
   let i = ["j", "q", " ", "f"].indexOf(k);
   if (i < 0 || timers[i] > 0) return;
   if (i === 3) {
@@ -6231,7 +9630,8 @@ function action(k) {
     if (i) sound(690, 0.36, 48);
     else soundtrack?.slash();
     burst(S, i ? "#66ffff" : "#fff5bc", i ? 6 : 2.8);
-    let victims = enemies.concat(voyages.active())
+    let victims = enemies
+      .concat(voyages.active())
       .filter(
         (e) =>
           e.hp &&
@@ -6242,16 +9642,19 @@ function action(k) {
     if (victims.length)
       player.rotation.y = atan2(S.x - victims[0].x, S.z - victims[0].z);
     if (victims.length) soundtrack?.impact(victims[0], i);
-    for (let [order,e] of victims.entries()) {
-      e.hp = Math.max(
-        0,
-        e.hp - hitDamage(i,order),
-      );
-      e.stun = i ? (e.boss ? .45 : .75) : .1;
-      if(i&&!e.boss){e.wind=0;e.cd=Math.max(e.cd,.35);}
+    for (let [order, e] of victims.entries()) {
+      e.hp = Math.max(0, e.hp - hitDamage(i, order));
+      e.stun = i ? (e.boss ? 0.45 : 0.75) : 0.1;
+      if (i && !e.boss) {
+        e.wind = 0;
+        e.cd = Math.max(e.cd, 0.35);
+      }
       burst(e, "#ff6853", 1.05);
       if (!e.hp) {
-        if(e.expedition){voyages.won(e);continue}
+        if (e.expedition) {
+          voyages.won(e);
+          continue;
+        }
         S.kills.push(e.id);
         e.m.visible = false;
         S.mp = Math.min(100, S.mp + 12);
@@ -6355,7 +9758,8 @@ onpointerup = onpointercancel = (e) => {
     if (drag.amount < 7) action("j");
     drag = null;
   }
-  if (attackPointers.delete(e.pointerId) && !attackPointers.size) held.delete("tap");
+  if (attackPointers.delete(e.pointerId) && !attackPointers.size)
+    held.delete("tap");
 };
 const pressed = (...keys) => +keys.some((k) => held.has(k));
 function update(dt) {
@@ -6374,7 +9778,8 @@ function update(dt) {
     u = dx * dt * 19;
     v = dz * dt * 19;
   }
-  const oldX = S.x, oldZ = S.z;
+  const oldX = S.x,
+    oldZ = S.z;
   S.x += u;
   S.z += v;
   for (let o of obstacles) {
@@ -6385,7 +9790,7 @@ function update(dt) {
     }
   }
   S.x = clamp(S.x, -116, 116);
-  S.z = clamp(S.z,-192,192);
+  S.z = clamp(S.z, -192, 192);
   Object.assign(player.position, { x: S.x, y: height(S.x, S.z), z: S.z });
   pose(player, Math.min(1, l), sin(PI * clamp(hit / 0.32)), time);
   player.body.rotation.x = dash > 0 ? -0.46 : 0;
@@ -6408,9 +9813,17 @@ function update(dt) {
     }
   worldTick(dt);
   voyages.tick(dt);
+  tales.tick(dt);
+  if (S.pin && dist(S.pin, S) < 2.2) {
+    S.pin = null;
+    persist();
+    notice("Destino alcançado");
+  }
   let nearest = null;
   for (let e of enemies.concat(voyages.active())) {
-    e.m.visible = !!e.hp && (e.expedition || !e.boss || seals(Math.floor(e.site / 4)) === 3);
+    e.m.visible =
+      !!e.hp &&
+      (e.expedition || !e.boss || seals(Math.floor(e.site / 4)) === 3);
     if (!e.m.visible) continue;
     if (dist(S, e) > 53) {
       e.m.visible = false;
@@ -6434,11 +9847,13 @@ function update(dt) {
         e.wind -= dt;
         if (e.wind <= 0) {
           e.hit = 0.35;
-          e.cd = e.boss ? .78 : 1.32;
+          e.cd = e.boss ? 0.78 : 1.32;
           burst(e, "#ff3434", reach);
           if (d < reach)
             wound(
-              e.boss ? balance.surfaceBossHit[Math.floor(e.site / 4)] : 10 + (e.site % 4) * 2 + Math.floor(e.site / 4) * 4,
+              e.boss
+                ? balance.surfaceBossHit[Math.floor(e.site / 4)]
+                : 10 + (e.site % 4) * 2 + Math.floor(e.site / 4) * 4,
             );
         }
       } else if (e.stun <= 0) {
@@ -6447,7 +9862,7 @@ function update(dt) {
           e.x += sin(a) * step;
           e.z += cos(a) * step;
           walk = 1;
-        } else if (e.cd <= 0) e.wind = e.boss ? .86 : .66;
+        } else if (e.cd <= 0) e.wind = e.boss ? 0.86 : 0.66;
       }
     }
     e.ring.visible = e.wind > 0;
@@ -6457,11 +9872,13 @@ function update(dt) {
   }
   fly(dt);
   $("#target").innerHTML = nearest
-    ? (nearest.expedition?nearest.name:nearest.boss
-        ? chapters[Math.floor(nearest.site / 4)].boss
-        : ["Guardião do selo", "Sentinela glacial", "Guarda da forja"][
-            Math.floor(nearest.site / 4)
-          ]) +
+    ? (nearest.expedition
+        ? nearest.name
+        : nearest.boss
+          ? chapters[Math.floor(nearest.site / 4)].boss
+          : ["Guardião do selo", "Sentinela glacial", "Guarda da forja"][
+              Math.floor(nearest.site / 4)
+            ]) +
       '<i style="width:' +
       (100 * nearest.hp) / nearest.max +
       '%"></i>'
@@ -6495,6 +9912,11 @@ function update(dt) {
   pilgrimage.tick(dt, state);
   dungeon.surfaceHint();
   voyages.prompt(!!nearest);
+  const offer = tales.offer();
+  if (offer && !nearest) {
+    $("#interact").hidden = false;
+    $("#interact").textContent = offer[0] + " • T";
+  }
   soundtrack?.tick(dt, state);
   $("#hud").classList.toggle("fighting", !!nearest);
 }
@@ -6502,11 +9924,14 @@ const mapLayer = document.createElement("canvas");
 mapLayer.width = 1500;
 mapLayer.height = 2400;
 let pen = mapLayer.getContext("2d");
-pen.translate(750,1200);
+pen.translate(750, 1200);
 pen.scale(6, 6);
 pen.fillStyle = "#28506b";
-pen.fillRect(-125,-200,250,400);
-for(const l of frontier.lands){pen.fillStyle="#"+l.theme.ground.toString(16).padStart(6,"0");pen.fillRect(l.x-38,l.sign<0?-192:48,76,144)}
+pen.fillRect(-125, -200, 250, 400);
+for (const l of frontier.lands) {
+  pen.fillStyle = "#" + l.theme.ground.toString(16).padStart(6, "0");
+  pen.fillRect(l.x - 38, l.sign < 0 ? -192 : 48, 76, 144);
+}
 for (let n of [0, 1, 2]) {
   pen.fillStyle = ["#577542", "#94bad1", "#8f5041"][n];
   pen.fillRect([-45, -118, 45][n], -48, n ? 73 : 90, 96);
@@ -6536,8 +9961,8 @@ function drawMap(canvas, full = false) {
   ctx.translate(r, canvas.height / 2);
   ctx.scale(s, s);
   if (!full) ctx.translate(-S.x, -S.z);
-  ctx.drawImage(mapLayer,-125,-200,250,400);
-  voyages.map(ctx,icon,full);
+  ctx.drawImage(mapLayer, -125, -200, 250, 400);
+  voyages.map(ctx, icon, full);
   ctx.strokeStyle = "#23162a";
   ctx.lineWidth = 0.45;
   function icon(p, c, size, rot) {
@@ -6568,7 +9993,8 @@ function drawMap(canvas, full = false) {
     if (!S.herbs.includes(i)) icon(p, "#46ff87", 1.32, PI / 4);
   });
   if (!S.delivered) icon(mira, "#48ffba", 1.38, 0);
-  let focus = dungeon.selected() || objective();
+  for (const p of tales.places()) icon(p, "#56ffb9", 1.23, PI / 4);
+  let focus = destination();
   if (focus) {
     ctx.beginPath();
     ctx.arc(focus.x, focus.z, 3.28, 0, 2 * PI);
@@ -6586,9 +10012,9 @@ function drawMap(canvas, full = false) {
     ctx.strokeStyle = "#11182f";
     ctx.fillStyle = "#fff3c7";
     for (let [i, b] of bases.entries()) {
-      const y=i<3?41:b.z+Math.sign(b.z)*9;
-      ctx.strokeText(campName(i),b.x,y);
-      ctx.fillText(campName(i),b.x,y);
+      const y = i < 3 ? 41 : b.z + Math.sign(b.z) * 9;
+      ctx.strokeText(campName(i), b.x, y);
+      ctx.fillText(campName(i), b.x, y);
     }
     ctx.strokeText("Mira", -10, 21);
     ctx.fillText("Mira", -10, 21);
@@ -6621,14 +10047,14 @@ function hud() {
       b.style.setProperty("--cd", 100 - (100 * timers[i]) / duration[i] + "%"),
     );
   const interiorInfo = dungeon?.info();
-  let dest = dungeon?.selected() || objective();
+  let dest = destination();
   $("#quest div").innerHTML = "<em>◆</em> " + chapters[S.track].title;
   $("#goal").textContent = progress(S.track);
-  if(interiorInfo){
-    $("#quest div").textContent=interiorInfo.title;
-    $("#goal").textContent=interiorInfo.progress;
-    $("#region").textContent=interiorInfo.region;
-    $("#hours").textContent="Interior";
+  if (interiorInfo) {
+    $("#quest div").textContent = interiorInfo.title;
+    $("#goal").textContent = interiorInfo.progress;
+    $("#region").textContent = interiorInfo.region;
+    $("#hours").textContent = "Interior";
     drawMap($("#map canvas"));
     return;
   }
@@ -6680,10 +10106,12 @@ function frame(now) {
 $("#quest").onkeydown = (e) => {
   if (e.key === "Enter") journal();
 };
-const effects = createEffects(), atmosphere = createAtmosphere(),
+const effects = createEffects(),
+  atmosphere = createAtmosphere(),
   pilgrimage = createPilgrimage();
 dungeon = createDungeons();
-const voyages=createVoyages();
+const voyages = createVoyages(),
+  tales = createTales();
 $("#hud").classList.toggle("minimal", !!profile.minimal);
 if (window.eldoraContext) wake();
 startScreen.hidden = true;

@@ -11,7 +11,7 @@ function createAtmosphere() {
     ":" +
     String(Math.floor((S.hour % 1) * 60)).padStart(2, "0");
   const sunTones = [0xffce92, 0xe1f4ff, 0xff9851].map((c) => new T.Color(c));
-  const frontierFog=reaches.map(t=>new T.Color(t.fog));
+  const frontierFog = reaches.map((t) => new T.Color(t.fog));
   const fogTones = [0xffbf99, 0xc2daff, 0xdd7859].map((c) => new T.Color(c));
   const daylight = new T.Color(0xffece4);
   const moonLight = new T.Color(0x8cb5ff),
@@ -116,15 +116,28 @@ function createAtmosphere() {
   const wrap = (v, period) => v - Math.floor(v / period) * period;
   function weather(dt, state) {
     const { storm, region, night } = state;
-    const ash = region === 2,
-      snow = region === 1;
+    const biome = frontierIndex(S.x, S.z);
+    const ash = region === 2 || biome === 0,
+      snow = region === 1 || biome === 3;
     const density = snow
       ? 0.32 + 0.68 * storm
       : ash
         ? 0.11 + 0.34 * storm
         : storm;
-    flakes.mat.color.set(snow ? 0xe6faff : ash ? 0xff571d : 0xa6cfff);
-    flakes.mat.size = snow ? 0.145 : ash ? 0.119 : 0.086;
+    flakes.mat.color.set(
+      biome === 3
+        ? 0xff9dca
+        : biome === 0
+          ? 0x6affcd
+          : biome === 5
+            ? 0xffbf57
+            : snow
+              ? 0xe6faff
+              : ash
+                ? 0xff571d
+                : 0xa6cfff,
+    );
+    flakes.mat.size = biome === 3 ? 0.23 : snow ? 0.145 : ash ? 0.119 : 0.086;
     flakes.mat.opacity = snow ? 0.95 : ash ? 0.8 : 0.57;
     const total = Math.floor(count * density);
     flakes.cloud.visible = ash || snow;
@@ -132,7 +145,7 @@ function createAtmosphere() {
     shower.visible = !ash && !snow && storm > 0.02;
     shower.material.opacity = 0.12 + storm * 0.25;
     rainGeometry.setDrawRange(0, total * 2);
-    const wet = region === 0 ? storm : 0;
+    const wet = region === 0 && !snow && !ash ? storm : 0;
     soil.roughness = 0.87 - 0.47 * wet;
     soil.color.setScalar(1 - wet * 0.35);
     soil.metalness = 0.09 * wet;
@@ -247,9 +260,10 @@ function createAtmosphere() {
     return t * t * (3 - 2 * t);
   };
   function tick(dt, battle) {
-    const land=frontierIndex(S.x,S.z);
-    const region=state.region=land<0?regionAt(S.x):[0,0,1,0,0,2][land];
-    const chapter=land<0?region:land+5;
+    const land = frontierIndex(S.x, S.z);
+    const region = (state.region =
+      land < 0 ? regionAt(S.x) : [0, 0, 1, 0, 0, 2][land]);
+    const chapter = land < 0 ? region : land + 5;
     S.hour = (S.hour + dt / 22) % 24;
     const a = ((S.hour - 6) * PI) / 12,
       elevation = sin(a);
@@ -261,7 +275,7 @@ function createAtmosphere() {
     const gust = (state.gust =
       0.65 + 0.31 * sin(time * 1.7) + 0.23 * cos(time * 0.47) + storm);
     state.battle = battle;
-    state.fire = hearths[land<0?region:land+3];
+    state.fire = hearths[land < 0 ? region : land + 3];
     if ((lightning -= dt) < 0 && storm > 0.84 && !region && !profile.calm) {
       lightning = 10 + sample() * 14;
       flash = 0.43;
@@ -282,7 +296,7 @@ function createAtmosphere() {
     sun.color.copy(moonLight).lerp(sunTones[region], day);
     scene.fog.color
       .copy(nightFog)
-      .lerp(land<0?fogTones[region]:frontierFog[land],day)
+      .lerp(land < 0 ? fogTones[region] : frontierFog[land], day)
       .lerp(stormFog, storm * 0.78);
     scene.fog.density =
       0.0138 + storm * 0.012 + night * 0.0025 - (finished(chapter) ? 0.004 : 0);
@@ -305,7 +319,11 @@ function createAtmosphere() {
       paintClock() +
       "  ·  " +
       (storm > 0.45
-        ? ["Chuva", "Nevasca", "Cinzas"][region]
+        ? land < 0
+          ? ["Chuva", "Nevasca", "Cinzas"][region]
+          : ["Esporos", "Ventania", "Pó de gelo", "Pétalas", "Chuva", "Areia"][
+              land
+            ]
         : night > 0.5
           ? "Noite"
           : S.hour < 8
@@ -455,7 +473,7 @@ function createPilgrimage() {
     route = [],
     dest = null;
   function guide() {
-    if (!objective()) return notice("Todas as aventuras foram concluídas");
+    if (!destination()) return notice("Todas as aventuras foram concluídas");
     lead = 16;
     updateRoute = 0;
     if (!S.bells.length)
@@ -488,7 +506,7 @@ function createPilgrimage() {
     updateRoute -= dt;
     if (lead > 0 && updateRoute <= 0) {
       updateRoute = 0.34;
-      dest = objective();
+      dest = destination();
       route = dest ? trail(point(S.x, S.z), dest) : [];
     }
     let p = point(S.x, S.z),

@@ -787,36 +787,237 @@ dialog button {
 
 /* Full-size touch targets without stretching desktop UI. */
 @media (pointer: coarse), (max-width: 600px) {
-  #options { scale: 1; width: 160px; right: 9px; display:flex; gap:6px; justify-content:flex-end; }
-  #options button { width:44px; height:44px; padding:9px; margin:0; }
-  #interact { min-height:44px; max-width: min(55vw,290px); }
-  #hot button { min-width:44px; min-height:44px; }
-  #quest { max-width: 78vw; padding-right:12px; }
-  #target { max-width:46vw; }
+  #options {
+    scale: 1;
+    width: 160px;
+    right: 9px;
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  #options button {
+    width: 44px;
+    height: 44px;
+    padding: 9px;
+    margin: 0;
+  }
+  #interact {
+    min-height: 44px;
+    max-width: min(55vw, 290px);
+  }
+  #hot button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #quest {
+    max-width: 78vw;
+    padding-right: 12px;
+  }
+  #target {
+    max-width: 46vw;
+  }
 }
 @media (pointer: coarse) and (orientation: portrait) {
-  #options { top:135px; }
-  #interact { top:auto; bottom:140px; }
-  #notice { bottom:200px; }
-  #hot { display:grid; grid-template-columns:repeat(2,48px); bottom:22px; gap:8px; }
+  #options {
+    top: 135px;
+  }
+  #interact {
+    top: auto;
+    bottom: 140px;
+  }
+  #notice {
+    bottom: 200px;
+  }
+  #hot {
+    display: grid;
+    grid-template-columns: repeat(2, 48px);
+    bottom: 22px;
+    gap: 8px;
+  }
 }
-@media (pointer: coarse) and (max-height:440px) and (orientation: landscape) {
-  #options { top:94px; }
-  #interact { top:auto; bottom:122px; }
+@media (pointer: coarse) and (max-height: 440px) and (orientation: landscape) {
+  #options {
+    top: 94px;
+  }
+  #interact {
+    top: auto;
+    bottom: 122px;
+  }
 }
-#hud.underground #quest { border-color:#c19cff; }
-#hud.underground #hours { color:#d8c6ff; }
-@media (pointer: coarse) and (max-height:440px) and (orientation:landscape) {
-  #map { scale:.55; top:14px; }
-  #options { top:110px; }
-  #region { top:158px; }
-  #hours { top:185px; }
-  #interact { bottom:145px; }
+#hud.underground #quest {
+  border-color: #c19cff;
 }
-#hud.underground #region { font-size:12px; line-height:1.12; }
-#hud.underground #arrival, #hud.fighting #arrival { display:none; }
-@media (pointer:coarse) and (orientation:portrait) and (max-width:600px) {
-  #target { top:max(212px,23%); }
+#hud.underground #hours {
+  color: #d8c6ff;
 }
-dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
-dialog canvas.atlas{width:min(100%,42vh);display:block;margin:0 auto}
+@media (pointer: coarse) and (max-height: 440px) and (orientation: landscape) {
+  #map {
+    scale: 0.55;
+    top: 14px;
+  }
+  #options {
+    top: 110px;
+  }
+  #region {
+    top: 158px;
+  }
+  #hours {
+    top: 185px;
+  }
+  #interact {
+    bottom: 145px;
+  }
+}
+#hud.underground #region {
+  font-size: 12px;
+  line-height: 1.12;
+}
+#hud.underground #arrival,
+#hud.fighting #arrival {
+  display: none;
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+  #target {
+    top: max(212px, 23%);
+  }
+}
+dialog {
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+dialog canvas.atlas {
+  width: min(100%, 42vh);
+  display: block;
+  margin: 0 auto;
+}
+dialog:has(#worldbook) {
+  width: min(960px, 96vw);
+  padding: 12px 18px;
+}
+dialog:has(#worldbook) h1 {
+  margin: 0;
+  font-size: 21px;
+}
+#worldbook {
+  display: grid;
+  grid-template-columns: 1fr min(34%, 300px);
+  gap: 14px;
+  line-height: 1.3;
+  text-align: left;
+}
+#worldbook section,
+.chart {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  height: clamp(235px, 66dvh, 780px);
+}
+#chart {
+  touch-action: none;
+  cursor: crosshair;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #ab8c5a;
+  width: 100%;
+  height: 0;
+}
+#worldbook button,
+#layers {
+  font:
+    12px Inter,
+    sans-serif;
+  letter-spacing: normal;
+  min-height: 40px;
+  border: 1px solid #866d45;
+  border-radius: 6px;
+  padding: 7px;
+  margin: 2px;
+  background: #1b3049;
+  color: #ffe5af;
+}
+#worldbook button:hover {
+  background: #325574;
+}
+#worldbook .lenses {
+  display: flex;
+}
+#worldbook .lenses button {
+  flex: 1;
+}
+#layers {
+  touch-action: manipulation;
+}
+#place {
+  padding: 8px 0;
+}
+#place small,
+#place strong {
+  display: block;
+  margin: 2px 0 5px;
+  color: #f8d899;
+}
+#place small {
+  color: #d4dce4;
+}
+#place button {
+  width: auto;
+}
+#destinations {
+  flex: 1;
+  overflow: auto;
+  min-height: 52px;
+  touch-action: pan-y;
+}
+#destinations button {
+  text-align: left;
+  border-left: 5px solid;
+  width: 96%;
+}
+@media (max-width: 630px) and (orientation: portrait) {
+  #worldbook {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  #worldbook section {
+    height: auto;
+  }
+  #worldbook .chart {
+    height: 46dvh;
+  }
+  #destinations {
+    max-height: 108px;
+  }
+  #place {
+    padding: 0;
+  }
+}
+@media (max-height: 460px) {
+  #worldbook section {
+    overflow: auto;
+    touch-action: pan-y;
+  }
+  #destinations {
+    flex: none;
+    height: 110px;
+  }
+}
+#worldbook section,
+#worldbook #destinations {
+  touch-action: pan-y;
+}
+#worldbook select {
+  width: 100%;
+  box-sizing: border-box;
+}
+dialog:has(#worldbook) article > button {
+  margin-bottom: 0;
+}
+dialog article > canvas:not(#chart) {
+  display: block;
+  max-height: 53dvh;
+  width: auto;
+  max-width: 100%;
+  margin: auto;
+}

@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     click("Nova aventura")
     p.wait_for_selector("#home",state="hidden")
     assert not errors,errors
-    assert run("S.dungeons.length===3 && !dungeon.active()")
+    assert run("S.dungeons.length===11 && !dungeon.active()")
     # A progressed fixture provides the same loadout across the three maps.
     run("Object.assign(S,{power:4,magic:3,vigor:2,pots:18,hp:maxHP()});S.hp=maxHP();persist()")
     for n in range(3):
@@ -81,7 +81,7 @@ with sync_playwright() as pw:
         assert run("renderer.getContext().getError()===0")
         p.keyboard.press("Escape");click("Voltar à superfície");click("Sair")
         assert run("!dungeon.active() && S.dungeonPosition===null")
-    assert run("S.dungeons.every(x=>x.reward&&x.runes===3) && S.kills.length===0")
+    assert run("S.dungeons.slice(0,3).every(x=>x.reward&&x.runes===3) && S.kills.length===0")
     assert run("dungeon.sword()===52&&dungeon.magic()===158&&maxHP()===180")
     # Re-enter a completed dungeon: no extra enemy or chest rewards.
     run("Object.assign(S,{x:dungeon.entries[0].x,z:dungeon.entries[0].z});update(.05)")

@@ -6,11 +6,17 @@ Abra `Eldora.html` em um navegador com WebGL. Todas as texturas, fontes, scripts
 
 ![Menu de Eldora](menu.png)
 
+## Atlas e encontros
+
+Abra **M** ou toque no minimapa. Escolha uma categoria na lista, toque em um símbolo ou marque qualquer ponto do terreno. A linha pontilhada acompanha as estradas. Use **+** e **−** para ajustar a escala, arraste o mapa e toque em **Você** para recentrar. **Marcar rota** orienta a bússola e **G** mostra o caminho no chão. Uma fogueira descoberta permite viajar fora de combate.
+
+Procure os **?** verdes ou o filtro **Encontros**. As seis histórias são independentes do diário. Ouça o coro de líquens, solte as pipas de Íris, alinhe o prisma de Orla, siga uma mariposa, pesque uma estrela e escolha quem recebe o último gole no deserto. A mochila registra quantos encontros você concluiu. Cada um concede duas poções e restaura a energia.
+
 ## As seis fronteiras
 
 O mapa permanece fixo e contínuo. A área percorrível passou de 232 × 92 para 232 × 384 unidades. Os caminhos antigos continuam no centro. Ao sul, as estradas saem das três fogueiras originais. Ao norte, passam pelas fortalezas. Nos dois extremos há estradas transversais entre os novos acampamentos e entre os santuários.
 
-Abra **L** ou toque no nome da missão, escolha uma expedição e selecione **Acompanhar missão**. Use **G** para iluminar a estrada, **M** para abrir o mapa e **T** para interagir. Os losangos rosa indicam a próxima etapa em cada região. Há seis tesouros escondidos fora das estradas, um em cada nova região. Eles aparecem no mapa quando você se aproxima.
+Abra **L** ou toque no nome da missão, escolha uma expedição e selecione **Acompanhar missão**. Use **G** para iluminar a estrada, **M** para abrir o mapa e **T** para interagir. Os losangos rosa indicam a próxima etapa em cada região. Há seis tesouros escondidos fora das estradas, um em cada nova região. Eles aparecem no minimapa quando você se aproxima.
 
 | Rumo | Região | Aventura |
 | --- | --- | --- |
@@ -21,7 +27,7 @@ Abra **L** ou toque no nome da missão, escolha uma expedição e selecione **Ac
 | Sul | Costa de Nácar | Em **A voz das marés**, restaure o abastecimento de água e sinalize à frota. |
 | Sudeste | Deserto de Cobre | Em **Coração de bronze**, alimente o núcleo antigo com magia. |
 
-Cada rota inclui um guardião e uma estrela. Com as seis estrelas, siga pelo norte até o observatório para enfrentar o Arauto do Eclipse em **A sétima estrela**. A escolha final concede uma bênção permanente. As missões da coroa e as masmorras continuam independentes. As seis novas fogueiras aceitam viagem rápida após a primeira visita.
+Cada rota concede uma estrela. A mata exige silêncio, a luneta precisa apontar para o norte e o Corsário aceita negociar. Com as seis estrelas, siga pelo norte até o observatório para enfrentar o Arauto do Eclipse em **A sétima estrela**. A escolha final concede uma bênção permanente. As missões da coroa e as masmorras continuam independentes. As seis novas fogueiras aceitam viagem rápida após a primeira visita.
 
 ## Um reino para explorar
 
@@ -47,7 +53,13 @@ Cada objetivo regional concluído antes de um chefe dá uma escolha de bênção
 
 ## Masmorras e relíquias
 
-Procure o ícone violeta no mapa (ou abra **L → Masmorras** e marque a entrada). Cada uma das três masmorras possui quatro salas, três altares de runa, portas físicas e um guardião final. Derrote todos os inimigos da sala e pressione **T** perto do altar para abrir a próxima porta. Os guardiões finais têm ataques anunciados por círculos no chão; saia do círculo ou esquive.
+Há nove cavernas e dois castelos. Use o filtro do atlas ou **L → Masmorras**. Pressione **T** perto da entrada. Em uma sala, **M** abre a planta.
+
+O **Castelo das Cem Velas** nos Altos do Vento e o **Alcácer do Sol Oco** no Deserto de Cobre têm 16 salas cada. Procure a chave em **K**, o selo em **A** e a prisão em **V**. As torres, esconderijos e enfermarias são opcionais. A Rainha da Tempestade ataca em cruz. O Sultão de Latão lança uma coroa de fogo. Cada relíquia de castelo acrescenta 12 de vida máxima.
+
+As seis cavernas das fronteiras são a **Gruta das Lanternas**, o **Abismo dos Assobios**, o **Geodo Celeste**, as **Catacumbas de Seda**, os **Fossos da Maré** e as **Minas de Azinhavre**. Elimine a guarda e use **T** nos arcos. Explore os desvios para encontrar **K** e **A**. Nos pisos musicais, o número de cristais identifica a placa. Siga a ordem indicada no HUD. A sala **B** guarda o chefe e **S** é a saída. Cada relíquia dessas cavernas acrescenta 3 de dano arcano.
+
+As três masmorras centrais mantêm as portas e os altares originais. Vença a guarda e use **T** nas runas.
 
 | Local | Relíquia permanente |
 | --- | --- |
@@ -63,7 +75,7 @@ A vegetação dos biomas recebeu mais detalhes decorativos sem alterar a geraç�
 
 A espada causa 22 de dano base, mais 6 por bênção de lâmina e 1 por baú encontrado. O golpe acerta o inimigo mais próximo com força total e os demais com 60% do dano. O pulso arcano causa 50 de dano base, mais 30 por bênção de arcano, custa 30 de energia e interrompe a preparação de ataques dos guardas comuns. A esquiva acompanha sua direção de movimento, inclusive no controle de toque, e custa 15 de energia. Cada bênção de vigor preserva seu aumento de 30 pontos de vida máxima; as bênçãos restauram 35% da vida máxima (além do aumento de vida) e até 40 de energia. As poções curam 35 + 18% da vida máxima, arredondado, com intervalo de 1,8 segundo. As fogueiras mantêm o descanso completo.
 
-Os chefes da superfície têm 620, 980 e 1.450 de vida, respectivamente. Os chefes das masmorras têm 380, 650 e 950. A dificuldade regional cresce com o equipamento e as bênçãos esperados; não há escalonamento de vida com o nível do jogador. A exploração e as relíquias continuam opcionais. O progresso salvo (inventário, níveis, relíquias e objetivos) permanece compatível.
+Os chefes da superfície têm 620, 980 e 1.450 de vida, respectivamente. Os chefes das três masmorras centrais têm 380, 650 e 950. A dificuldade regional cresce com o equipamento e as bênçãos esperados; não há escalonamento de vida com o nível do jogador. A exploração e as relíquias continuam opcionais. O progresso salvo (inventário, níveis, relíquias e objetivos) permanece compatível.
 
 ## O reino depois do pôr do sol
 
@@ -107,7 +119,7 @@ O salvamento automático depende do armazenamento local do navegador. Mudar de n
 
 ## Desenvolvimento
 
-Edite `frontier.js`, `index.html`, `menu.js`, `game.js`, `dungeons.js`, `effects.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
+Edite `atlas.js`, `tales.js`, `realms.js`, `frontier.js`, `index.html`, `menu.js`, `game.js`, `dungeons.js`, `effects.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
 
 Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal, com Playwright para Python e Chromium em `/usr/bin/chromium`, use os comandos abaixo.
 

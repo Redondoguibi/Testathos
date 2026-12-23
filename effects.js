@@ -221,18 +221,24 @@ function createEffects() {
     stepWaves(dt);
     const inside = S.dungeonPosition,
       hero = inside ?? S;
-    const land = inside ? -1 : frontierIndex(hero.x,hero.z);
-    const region = inside ? inside.n : land<0 ? regionAt(hero.x) : [0,0,1,0,0,2][land],
+    const land = inside ? -1 : frontierIndex(hero.x, hero.z);
+    const region = inside
+        ? inside.n % 3
+        : land < 0
+          ? regionAt(hero.x)
+          : [0, 0, 1, 0, 0, 2][land],
       { gust, storm, night } = atmosphere.state;
     const wind = inside ? 0.09 : gust,
-      wet = !inside && !region && storm > 0.35;
+      wet = !inside && !region && land !== 0 && land !== 3 && storm > 0.35;
     const tint = inside
       ? accent
-      : land>=0 ? reaches[land].tint : region === 1
-        ? 0xc5eeff
-        : region === 2
-          ? 0xff5013
-          : 0xffdc52;
+      : land >= 0
+        ? reaches[land].tint
+        : region === 1
+          ? 0xc5eeff
+          : region === 2
+            ? 0xff5013
+            : 0xffdc52;
     const budget = profile.calm ? 0.23 : low ? 0.56 : 1,
       rate = dt * budget;
     // Sample the actual blade in world space, including arm motion and turns.
