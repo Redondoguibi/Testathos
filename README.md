@@ -18,6 +18,7 @@ Abra o diário com **L** ou toque no título da missão. Acompanhar outra aventu
 | Luzes do Norte | Passe oito segundos dentro de cada círculo azul, elimine as sentinelas e enfrente a Rainha da Geada. |
 | Coração de Cinzas | Use o pulso arcano duas vezes perto de cada forja, vença a guarda e enfrente o Senhor das Cinzas. Saia dos círculos vermelhos antes da explosão. |
 | A cura de Mira | Recolha as cinco ervas verdes das estradas e entregue-as a Mira no vale. A recompensa acrescenta 25 pontos à vida máxima. |
+| O canto dos sinos | Acompanhe a missão pelo diário. Toque o sino de cada região com **T**. A primeira nota chama uma raposa e as três notas juntas aumentam a regeneração de energia de 9 para 13 por segundo. |
 
 Cada objetivo regional concluído antes de um chefe dá uma escolha de bênção. Cada um dos 12 baús concede duas poções e dois pontos de dano de espada. A vitória sobre os três chefes rende a coroa de Eldora. Depois do final, você pode explorar livremente.
 
@@ -25,7 +26,17 @@ Cada objetivo regional concluído antes de um chefe dá uma escolha de bênção
 
 | Serra de Nival | Terras de Brasa |
 | --- | --- |
-| ![Farol na serra](serra.png) | ![Forja nas cinzas](brasa.png) |
+| ![Sino sob a aurora](serra.png) | ![Forja nas cinzas](brasa.png) |
+
+## O reino depois do pôr do sol
+
+Um dia dura 8 minutos e 48 segundos de jogo ativo. Perto da fogueira, pressione **T** para escolher a hora de acordar. A serra tem aurora à noite. A chuva no vale, a nevasca na serra e as cinzas no leste mudam com a hora. Depois da vitória sobre um chefe, as tempestades na região perdem força e a névoa diminui. As áreas recuperadas ficam com uma luz verde.
+
+![A raposa guiando o cavaleiro à noite](raposa.png)
+
+Pressione **G** para revelar por 16 segundos o caminho pelas estradas até o objetivo acompanhado. Ao tocar um sino pela primeira vez, a raposa passa a acompanhar o cavaleiro e se adianta para mostrar o percurso. A coroa continua disponível mesmo sem a missão dos sinos.
+
+Em **Esc → Imersão** é possível desligar a música, reduzir os clarões e deixar a interface discreta fora de combate. A música, os sinos, as passadas, o vento e o fogo são sintetizados localmente com a Web Audio API. Com fones de ouvido, gire a câmera para ouvir de que lado fica o sino.
 
 ## Controles
 
@@ -38,6 +49,9 @@ Cada objetivo regional concluído antes de um chefe dá uma escolha de bênção
 | Esquiva | Espaço |
 | Poção | F |
 | Mapa, mochila e diário | M, I e L |
+| Interagir com Mira, sinos e fogueiras | T ou botão de interação |
+| Revelar a trilha | G ou ícone de vento |
+| Alternar interface discreta | H |
 | Pausa, viagem rápida e menu principal | Esc |
 
 No celular, use o controle esquerdo, arraste o cenário para girar a câmera e toque nos ícones de ação à direita. O botão ☰ abre a pausa.
@@ -48,10 +62,19 @@ O salvamento automático depende do armazenamento local do navegador. Mudar de n
 
 ## Desenvolvimento
 
-Edite `index.html`, `menu.js`, `game.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
+Edite `index.html`, `menu.js`, `game.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
 
 Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal, com Playwright para Python e Chromium em `/usr/bin/chromium`, use os comandos abaixo.
 
-- `python tests/journey.py` verifica menus, derrota, recuperação, travessia, as quatro aventuras, viagem rápida, salvamento e reinício. A simulação usa passos fixos durante as lutas e viagens.
+- `python tests/journey.py` verifica menus, derrota, recuperação, travessia, as três fortalezas e a entrega das ervas, viagem rápida, salvamento e reinício. A simulação usa passos fixos durante as lutas e viagens.
 - `python tests/journey.py Eldora.html` verifica o mesmo percurso na edição portátil.
 - `python tests/visual.py /tmp/eldora` abre um salvamento do formato anterior, verifica erros de WebGL e captura as três regiões e seus chefes.
+- `python tests/immersion.py /tmp/eldora-immersion` verifica a edição portátil, o descanso, os três sinos, o bônus de energia, o retorno da raposa após recarregar, o clima e o sinal de áudio antes e depois de silenciar.
+
+## Referências de criação
+
+- [Nintendo, Ask the Developer, vol. 9, parte 4](https://www.nintendo.com/us/whatsnew/ask-the-developer-vol-9-the-legend-of-zelda-tears-of-the-kingdom-part-4/). A discussão sobre a textura sonora dos materiais inspirou a diferenciação entre os passos e o som de um golpe que acerta o alvo.
+- [GPU Gems, capítulo 7](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-7-rendering-countless-blades-waving-grass). A vegetação usa deslocamento dos vértices das pontas no shader, com a base fixa e rajadas que variam no espaço.
+- [MDN, Web audio spatialization basics](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Web_audio_spatialization_basics). As fontes locais usam distância e orientação para controlar volume e panorama estéreo.
+- [Ghost of Tsushima, PlayStation](https://www.playstation.com/en-us/games/ghost-of-tsushima/). A exploração da paisagem serviu de referência para a orientação no mundo. A trilha de luz faz uma busca de caminho nas estradas de Eldora.
+- Athos Codes. As técnicas `tech.audio.spatial-audio-priority-voices`, `tech.audio.envelope-click-prevention` e `tech.games.game-feel-feedback` orientaram o limite de vozes simultâneas, as transições de ganho e a distinção entre desferir e acertar um golpe.

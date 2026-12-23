@@ -672,3 +672,115 @@ dialog button {
   pointer-events: auto;
   cursor: pointer;
 }
+#arrival,
+#hours,
+#interact {
+  position: absolute;
+  text-align: center;
+}
+#arrival {
+  left: 50%;
+  transform: translateX(-50%);
+  top: 14%;
+  font: clamp(20px, 2.2vw, 36px) Cinzel;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: #fff5d3;
+  opacity: 0;
+  transition: opacity 0.55s;
+  pointer-events: none;
+}
+#arrival small {
+  display: block;
+  margin: 6px auto;
+  font: 12px Inter;
+  text-transform: uppercase;
+  letter-spacing: 0.23em;
+}
+#arrival span:before,
+#arrival span:after {
+  content: "✦";
+  margin: 0 11px;
+  color: #ffdc82;
+  font-size: 17px;
+}
+#hours {
+  top: 266px;
+  right: 12px;
+  width: 185px;
+  color: #ffe7b7;
+  font-size: 12px;
+}
+#interact {
+  left: 50%;
+  bottom: 184px;
+  transform: translateX(-50%);
+  padding: 9px 20px;
+}
+#hud.minimal:not(.fighting)
+  :is(#map, #hours, #region, #compass, #status, #quest) {
+  opacity: 0;
+  pointer-events: none;
+}
+#hud.minimal:not(.fighting) #hot {
+  opacity: 0.42;
+}
+#hud :is(#map, #hours, #region, #compass, #status, #quest, #hot) {
+  transition: opacity 0.45s;
+}
+@media (max-width: 800px), (max-height: 540px) {
+  #hours {
+    font-size: 10px;
+    top: 178px;
+    right: 0;
+    width: 132px;
+  }
+  #interact {
+    bottom: 134px;
+  }
+  #arrival {
+    top: 16px;
+    font-size: 16px;
+  }
+  #arrival small {
+    font-size: 9px;
+  }
+}
+@media (max-width: 600px) {
+  #arrival {
+    top: 23%;
+  }
+  #interact {
+    bottom: 176px;
+  }
+}
+#interact {
+  bottom: 38px;
+  left: 32px;
+  transform: none;
+  border-radius: 22px;
+  background: #12192dc9;
+}
+#interact[hidden] {
+  display: none;
+}
+@media (max-width: 800px), (max-height: 540px), (pointer: coarse) {
+  #interact {
+    bottom: auto;
+    left: 16px;
+    top: 145px;
+    font-size: 11px;
+    padding: 9px 12px;
+  }
+}
+@media (pointer: coarse) and (min-width: 801px) and (min-height: 541px) {
+  #interact {
+    top: 212px;
+  }
+}
+@media (max-height: 400px) {
+  #interact {
+    left: 8px;
+    top: 130px;
+  }
+}

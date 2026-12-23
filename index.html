@@ -54,7 +54,26 @@
         <canvas width="340" height="340"></canvas><b>N</b>
       </button>
       <div id="region">Vale de Eldora</div>
+      <div id="hours"></div>
+      <div id="arrival"></div>
+      <button hidden id="interact" data-k="t">Interagir</button>
       <div id="options">
+        <button
+          data-k="g"
+          title="Revelar trilha (G)"
+          aria-label="Revelar trilha"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#ffe7b5"
+            stroke-width="1.7"
+          >
+            <path
+              d="M2 9H16C23 9 22 1 17 3L15 5M4 13H19M6 17H14C20 17 19 24 14 21"
+            />
+          </svg>
+        </button>
         <button data-k="i" title="Mochila (I)">🎒</button
         ><button data-k="escape" title="Menu (Esc)">☰</button>
       </div>
@@ -65,6 +84,8 @@
     </div>
     <dialog><article></article></dialog>
     <script src="vendor/three.min.js"></script>
+    <script src="soundscape.js"></script>
+    <script src="immersion.js"></script>
     <script src="menu.js"></script>
   </body>
 </html>

@@ -11,6 +11,8 @@ const key = saveName;
 const S = Object.assign(
   {
     track: 0,
+    bells: [],
+    hour: 16.95,
     charges: Array(12).fill(0),
     herbs: [],
     delivered: false,
@@ -216,7 +218,8 @@ function material(kind, color) {
   return library.get(id);
 }
 scene.fog = new T.FogExp2(0xffbc91, 0.0138);
-scene.add(new T.HemisphereLight(0xffece4, 0xb6a3cd, 1.56));
+const hemi = new T.HemisphereLight(0xffece4, 0xb6a3cd, 1.56);
+scene.add(hemi);
 const rim = new T.DirectionalLight(0x9bdafa, 1.55);
 rim.position.set(6, 3, -8);
 scene.add(rim);
@@ -234,28 +237,56 @@ sun.shadow.mapSize.setScalar(profile.low ? 1024 : 2048);
 sun.shadow.normalBias = 0.028;
 sun.shadow.bias = -0.00018;
 scene.add(sun, sun.target);
+const air = {
+  clock: { value: 0 },
+  gust: { value: 0 },
+  day: { value: 1 },
+  elevation: { value: 0.3 },
+  storm: { value: 0 },
+  aurora: { value: 0 },
+  flash: { value: 0 },
+};
 const sky = new T.Mesh(
   new T.SphereGeometry(245, 48, 32),
   new T.ShaderMaterial({
+    uniforms: air,
     side: T.BackSide,
     depthWrite: false,
     vertexShader:
       "varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader: `varying vec3 v;
+ uniform float clock,day,elevation,storm,dawn,aurora,flash;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.54);}
  float noise(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  void main(){
  vec3 d=normalize(v);
- float r=length(d-normalize(vec3(-.335,.295,-1.)));
- vec3 c=mix(vec3(1.3,.49,.19),vec3(.22,.235,.51),smoothstep(.05,.46,d.y));
- c=mix(c,vec3(.022,.045,.185),smoothstep(.35,.92,d.y));
- vec2 p=d.xz/max(.05,d.y+.02)*2.3;
+ float h=clamp(d.y,0.,1.);
+ vec3 lightDir=normalize(vec3(-.335,elevation,-1.));
+ float r=length(d-lightDir);
+ float high=smoothstep(.24,.83,elevation);
+ vec3 horizon=mix(vec3(1.32,.48,.17),vec3(.66,.84,1.),high);
+ vec3 c=mix(horizon,mix(vec3(.21,.19,.49),vec3(.09,.42,.91),high),smoothstep(.045,.46,h));
+ c=mix(c,vec3(.035,.07,.235),smoothstep(.38,.95,h));
+ vec2 p=d.xz/max(.05,d.y+.02)*2.3+vec2(clock*.019,clock*.003);
  float cloud=noise(p)*.51+noise(p*2.2)*.26+noise(p*4.5)*.14+noise(p*10.)*.065+noise(p*21.)*.035;
- c=mix(c,mix(vec3(1.5,.68,.32),vec3(.44,.22,.32),smoothstep(.49,.72,cloud)),smoothstep(.47,.61,cloud)*.85);
- c+=vec3(1.,.45,.095)*(.12/(.045+r)+4.*(1.-smoothstep(.048,.05,r)));
- gl_FragColor=vec4(c,1.);
+ float clouds=smoothstep(.46-storm*.29,.635,cloud);
+ c=mix(c,mix(mix(vec3(1.5,.68,.32),vec3(1.2),high),mix(vec3(.44,.22,.32),vec3(.41,.56,.73),high),smoothstep(.49,.72,cloud)),clouds*.92);
+ c+=vec3(1.,.45,.095)*(.115/(.045+r)+4.*(1.-smoothstep(.048,.05,r)));
+ vec3 night=mix(vec3(.117,.16,.34),vec3(.004,.009,.041),smoothstep(.0,.48,h));
+ vec2 stars=d.xy/(.4+abs(d.z))*198.;
+ float id=hash(floor(stars));
+ night+=vec3(.76,.83,1.)*step(.975,id)*(1.-smoothstep(.01,.19,length(fract(stars)-.5)))*(.78+.22*sin(clock*2.+id*531.))*smoothstep(.01,.27,h);
+ float wave=h-.38-.085*sin(d.x*7.+clock*.23)-.048*cos(d.x*12.-clock*.16);
+ float veil=(.37+noise(vec2(d.x*52.,clock*.36))*.63)*exp(-abs(wave)*10.);
+ night+=aurora*veil*mix(vec3(.06,.73,.49),vec3(.29,.07,.55),smoothstep(0.,.16,wave));
+ float moon=length(d-normalize(vec3(.35,max(.12,-elevation*.357),-1.)));
+ night+=vec3(.51,.75,1.)*(.018/(moon+.025)+2.*(1.-smoothstep(.043,.045,moon)));
+ night=mix(night,vec3(.046,.061,.148),clouds*.7);
+ c=mix(night,c,day);
+ c=mix(c,vec3(.09,.14,.22)*(.32+day)*(.45+cloud),storm*.82);
+ gl_FragColor=vec4(c+flash*vec3(.7,.81,1.),1.);
  #include <colorspace_fragment>
  }`,
   }),
@@ -420,6 +451,19 @@ function flush() {
           "#include <project_vertex>",
           "#include <project_vertex>\nviewPoint=mvPosition.xyz;",
         );
+      if (first.geometry === pennant || first.geometry === branches) {
+        shader.uniforms.clock = air.clock;
+        shader.uniforms.gust = air.gust;
+        shader.vertexShader =
+          "uniform float clock,gust;\n" +
+          shader.vertexShader.replace(
+            "#include <begin_vertex>",
+            "#include <begin_vertex>\n" +
+              (first.geometry === pennant
+                ? "transformed.z+=.124*(1.-uv.y)*gust*sin(clock*4.+uv.x*7.-uv.y*3.);"
+                : "transformed.x+=.016*gust*uv.y*sin(clock*2.+instanceMatrix[3].x+position.y*5.);"),
+          );
+      }
       shader.uniforms.heroDepth = heroDepth;
       shader.fragmentShader =
         "uniform float heroDepth; varying vec3 viewPoint;\n" +
@@ -435,6 +479,12 @@ function flush() {
  }`,
         );
     };
+    mat.customProgramCacheKey = () =>
+      first.geometry === pennant
+        ? "flag"
+        : first.geometry === branches
+          ? "pine"
+          : "fixed";
     let m = new T.InstancedMesh(first.geometry, mat, list.length);
     list.forEach((o, i) => m.setMatrixAt(i, o.matrix));
     m.castShadow =
@@ -705,8 +755,9 @@ function ground() {
     0,
   );
   water.rotation.x = -PI / 2;
+  return dirt;
 }
-ground();
+const soil = ground();
 for (let i = 0; i < 135; i++) {
   let a = i * 2.4,
     r = range(64, 116),
@@ -934,6 +985,21 @@ const meadow = new T.Mesh(
     roughness: 1,
   }),
 );
+const tips = new Float32Array(blades.length / 3);
+for (let i = 2; i < tips.length; i += 3) tips[i] = 1;
+grassGeo.setAttribute("tip", new T.BufferAttribute(tips, 1));
+meadow.material.onBeforeCompile = (shader) => {
+  shader.uniforms.clock = air.clock;
+  shader.uniforms.gust = air.gust;
+  shader.vertexShader =
+    "attribute float tip;uniform float clock,gust;\n" +
+    shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      `#include <begin_vertex>
+ transformed.x+=tip*gust*.115*sin(clock*2.7-position.x*.66+position.z*.46);
+ transformed.z+=tip*gust*.05*cos(clock*3.-position.x*.46);`,
+    );
+};
 meadow.receiveShadow = true;
 scene.add(meadow);
 const gold = 0xe4a342,
@@ -1316,19 +1382,6 @@ for (const b of bases) {
       0.35,
       0.23,
       0.28,
-    );
-  for (let j = -1; j <= 1; j++)
-    part(
-      terrain,
-      jewel,
-      fire,
-      x + j * 0.29,
-      y + 0.6,
-      z,
-      0.31,
-      j ? 0.57 : 0.96,
-      0.26,
-      -j * 0.26,
     );
   part(
     terrain,
@@ -2018,10 +2071,11 @@ function wound(amount) {
   inv = 0.53;
   S.hp = Math.max(0, S.hp - amount);
   sound(110, 0.24, 22);
-  $("#hud").animate(
-    [{ boxShadow: "inset 0 0 100px #ff3025" }, { boxShadow: "none" }],
-    350,
-  );
+  if (!profile.calm)
+    $("#hud").animate(
+      [{ boxShadow: "inset 0 0 100px #ff3025" }, { boxShadow: "none" }],
+      350,
+    );
   if (!S.hp) {
     persist();
     fallen();
@@ -2057,7 +2111,7 @@ const icons = [
   '<path fill="#ffd2ae" d="M15 5H27V14A14 14 0 1 1 15 14Z"/><circle fill="#e82443" cx="21" cy="26" r="12"/><path fill="white" d="M19 18H23V24H29V28H23V34H19V28H13V24H19Z"/><path stroke="#ae6338" stroke-width="5" d="M14 5H28"/>',
 ];
 const svg = (d) => '<svg viewBox="0 0 42 42">' + d + "</svg>";
-$("#options button").innerHTML = svg(
+$("#options [data-k=i]").innerHTML = svg(
   '<path d="M13 11Q13 0 29 11M7 36V16Q7 10 15 10H27Q35 10 35 16V36ZM7 23H35M21 20V27" stroke="#ffdda0" stroke-width="3" fill="none"/>',
 );
 $("#hot").innerHTML = icons
@@ -2115,26 +2169,33 @@ function seals(n = 0) {
 }
 const ranks = () => seals() + seals(1) + seals(2);
 function finished(n) {
-  return n === 3 ? S.delivered : cleared(bossSite(n));
+  return n === 4
+    ? S.bells.length === 3
+    : n === 3
+      ? S.delivered
+      : cleared(bossSite(n));
 }
 function objective() {
   const n = S.track;
   if (finished(n)) return null;
   const choices =
-    n === 3
-      ? S.herbs.length === 5
-        ? [mira]
-        : plants.filter((p, i) => !S.herbs.includes(i))
-      : sites.filter(
-          (p, i) =>
-            Math.floor(i / 4) === n &&
-            !cleared(i) &&
-            (i % 4 !== 3 || seals(n) === 3),
-        );
+    n === 4
+      ? bells.filter((b) => !S.bells.includes(b.n))
+      : n === 3
+        ? S.herbs.length === 5
+          ? [mira]
+          : plants.filter((p, i) => !S.herbs.includes(i))
+        : sites.filter(
+            (p, i) =>
+              Math.floor(i / 4) === n &&
+              !cleared(i) &&
+              (i % 4 !== 3 || seals(n) === 3),
+          );
   return choices.sort((a, b) => dist(a, S) - dist(b, S))[0];
 }
 function progress(n) {
   if (finished(n)) return "Concluída";
+  if (n === 4) return "Toque os sinos • " + S.bells.length + "/3";
   if (n === 3)
     return S.herbs.length === 5
       ? "Volte a Mira"
@@ -2145,6 +2206,7 @@ function progress(n) {
 }
 function trackQuest(n) {
   S.track = n;
+  pilgrimage.guide();
   persist();
   notice(chapters[n].title + " • " + progress(n));
 }
@@ -2212,6 +2274,7 @@ function followNext() {
 }
 function completeSite(i) {
   S.pots++;
+  soundtrack?.chime();
   persist();
   if (i % 4 !== 3) {
     advance();
@@ -2270,14 +2333,6 @@ function worldTick(dt) {
     lastArea = region;
     notice(chapters[region].region);
   }
-  scene.fog.color.lerp(
-    new T.Color([0xffbc91, 0xbedafa, 0xe48361][region]),
-    clamp(dt * 1.6),
-  );
-  sun.color.lerp(
-    new T.Color([0xffcf86, 0xbfe6ff, 0xff833a][region]),
-    clamp(dt * 1.6),
-  );
   flag.visible = !S.delivered;
   flag.position.y = 2.49 + sin(time * 3) * 0.087;
   healer.rotation.y = atan2(S.x - mira.x, S.z - mira.z);
@@ -2399,22 +2454,16 @@ function notice(s) {
   $("#notice").textContent = s;
   msg = 2.6;
 }
+let soundtrack;
 function sound(freq, len = 0.16, end = freq * 0.55) {
-  if (!audio || S.muted) return;
-  let o = audio.createOscillator(),
-    g = audio.createGain();
-  o.type = "triangle";
-  o.frequency.value = freq;
-  o.frequency.exponentialRampToValueAtTime(end, audio.currentTime + len);
-  g.gain.value = 0.14;
-  g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + len);
-  o.connect(g).connect(audio.destination);
-  o.start();
-  o.stop(audio.currentTime + len);
+  if (!S.muted) soundtrack?.tone(freq, len, end);
 }
 function wake() {
-  if (!audio && window.AudioContext) audio = new AudioContext();
-  audio?.resume();
+  if (!audio && window.AudioContext) {
+    audio = window.eldoraContext || new AudioContext();
+    soundtrack = createSoundscape(audio);
+  }
+  if (audio?.state === "suspended") audio.resume();
 }
 function panel(title, body, buttons) {
   drag = null;
@@ -2432,6 +2481,7 @@ function panel(title, body, buttons) {
     article.append(b);
   }
   dialog.showModal();
+  soundtrack?.volume();
 }
 function leave() {
   if (persist()) location.reload();
@@ -2450,6 +2500,7 @@ function menu() {
       ["Continuar"],
       ["Diário de aventuras", journal],
       ["Fogueiras • Viagem rápida", campMenu],
+      ["Imersão", immersionOptions],
       ["Controles", () => panel("Controles", controlsText, [["Voltar", menu]])],
       [
         "Som " + (S.muted ? "desligado" : "ligado"),
@@ -2461,6 +2512,39 @@ function menu() {
         },
       ],
       ["Salvar e voltar ao menu", leave],
+    ],
+  );
+}
+function immersionOptions() {
+  panel(
+    "Imersão",
+    "G chama a trilha. T interage com sinos, Mira e fogueiras. H alterna a interface.",
+    [
+      [
+        "Música • " + (profile.music === false ? "desligada" : "ligada"),
+        () => {
+          profile.music = profile.music === false;
+          storeSettings();
+          soundtrack?.volume();
+          immersionOptions();
+        },
+      ],
+      [
+        "Clarões • " + (profile.calm ? "desligados" : "ligados"),
+        () => {
+          profile.calm = !profile.calm;
+          storeSettings();
+          immersionOptions();
+        },
+      ],
+      [
+        "Interface • " + (profile.minimal ? "discreta" : "completa"),
+        () => {
+          action("h");
+          immersionOptions();
+        },
+      ],
+      ["Voltar", menu],
     ],
   );
 }
@@ -2506,12 +2590,20 @@ function fallen() {
 function action(k) {
   if (dialog.open) return;
   if (k === "escape") return menu();
+  if (k === "g") return pilgrimage.guide();
+  if (k === "t") return pilgrimage.interact();
+  if (k === "h") {
+    profile.minimal = !profile.minimal;
+    storeSettings();
+    $("#hud").classList.toggle("minimal", profile.minimal);
+    return;
+  }
   if (k === "l") return journal();
   if (k === "i") return inventory();
   if (k === "m") {
     panel(
       "Mapa de Eldora",
-      '<canvas width="1000" height="440"></canvas><p>▲ Você　 ◎ Objetivo　 ■ Baús　 Verde • Ervas<br>Azul • Fogueiras　 Vermelho • Fortalezas</p>',
+      '<canvas width="1000" height="440"></canvas><p>▲ Você　 ◎ Objetivo　 ■ Baús　 Verde • Ervas<br>Lilás • Sinos　 Azul • Fogueiras　 Vermelho • Fortalezas</p>',
       [["Voltar"]],
     );
     drawMap($("article canvas"), true);
@@ -2543,7 +2635,8 @@ function action(k) {
       pulseForge();
     }
     hit = 0.32;
-    sound(i ? 690 : 185, i ? 0.36 : 0.14, 48);
+    if (i) sound(690, 0.36, 48);
+    else soundtrack?.slash();
     burst(S, i ? "#66ffff" : "#fff5bc", i ? 6 : 2.8);
     let victims = enemies
       .filter(
@@ -2555,7 +2648,9 @@ function action(k) {
       .sort((a, b) => dist(a, S) - dist(b, S));
     if (victims.length)
       player.rotation.y = atan2(S.x - victims[0].x, S.z - victims[0].z);
+    if (victims.length) soundtrack?.impact(victims[0], i);
     for (let e of victims) {
+      atmosphere.scatter(e, i ? 22 : 14);
       e.hp = Math.max(
         0,
         e.hp - (i ? 42 + 24 * S.magic : 23 + 9 * S.power + S.loot.length * 2),
@@ -2691,7 +2786,7 @@ function update(dt) {
   Object.assign(player.position, { x: S.x, y: height(S.x, S.z), z: S.z });
   pose(player, Math.min(1, l), sin(PI * clamp(hit / 0.32)), time);
   player.body.rotation.x = dash > 0 ? -0.46 : 0;
-  S.mp = Math.min(100, S.mp + dt * 9);
+  S.mp = Math.min(100, S.mp + dt * (S.bells.length === 3 ? 13 : 9));
   timers.forEach((t, i) => (timers[i] = Math.max(0, t - dt)));
   inv -= dt;
   dash -= dt;
@@ -2813,7 +2908,10 @@ function update(dt) {
   camera.lookAt(S.x, player.position.y + 2.28, S.z);
   sky.position.copy(camera.position);
   sun.target.position.copy(player.position);
-  sun.position.copy(player.position).add(vec(-31, 42, -20));
+  const state = atmosphere.tick(dt, !!nearest);
+  pilgrimage.tick(dt, state);
+  soundtrack?.tick(dt, state);
+  $("#hud").classList.toggle("fighting", !!nearest);
 }
 const mapLayer = document.createElement("canvas");
 mapLayer.width = 1500;
@@ -2890,6 +2988,8 @@ function drawMap(canvas, full = false) {
     ctx.stroke();
     ctx.strokeStyle = "#23162a";
   }
+  for (const b of bells)
+    if (!S.bells.includes(b.n)) icon(b, "#cb98ff", 1.38, 0);
   if (full) {
     ctx.font = "4.8px Cinzel";
     ctx.textAlign = "center";
@@ -2981,6 +3081,10 @@ function frame(now) {
 $("#quest").onkeydown = (e) => {
   if (e.key === "Enter") journal();
 };
+const atmosphere = createAtmosphere(),
+  pilgrimage = createPilgrimage();
+$("#hud").classList.toggle("minimal", !!profile.minimal);
+if (window.eldoraContext) wake();
 startScreen.hidden = true;
 $("#hud").hidden = false;
 followNext();
@@ -2989,5 +3093,5 @@ if (!journey.camps && obstacles.some((o) => dist(S, o) < o.r))
   Object.assign(S, bases[S.checkpoint]);
 if (!S.hp) fallen();
 else if (level() <= ranks()) advance();
-else notice("Diário de aventuras • L ou ☰");
+else if (!S.bells.length) notice("G • Revelar trilha　 L • Diário");
 frame(last);

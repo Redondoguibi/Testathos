@@ -30,6 +30,12 @@ const chapters = [
     goal: "Reúna as ervas",
     desc: "Recolha cinco ervas luminosas marcadas em verde no mapa. Leve-as a Mira, junto à fogueira do vale, para ganhar 25 de vida máxima.",
   },
+  {
+    title: "O canto dos sinos",
+    region: "Estradas do reino",
+    goal: "Toque os sinos",
+    desc: "Toque um sino em cada região com T. O primeiro chama uma raposa que acompanha você. Com os três, a energia se regenera mais rápido.",
+  },
 ];
 const saveName = "eldora-v1";
 function readJourney() {
@@ -45,7 +51,7 @@ function readJourney() {
   } catch {}
 }
 const controlsText =
-  "WASD ou setas para andar • Arraste para olhar • R/E para girar • Roda para zoom • J ou clique para atacar • Q para magia • Espaço para esquivar • F para curar • M para mapa • I para mochila • L para diário • Esc para pausar";
+  "WASD ou setas para andar • Arraste para olhar • R/E para girar • Roda para zoom • J ou clique para atacar • Q para magia • Espaço para esquivar • F para curar • M para mapa • I para mochila • L para diário • G para trilha • T para interagir • H para interface • Esc para pausar";
 const profile = { muted: false, low: false };
 try {
   Object.assign(profile, JSON.parse(localStorage.getItem("eldora-settings")));
@@ -219,6 +225,12 @@ function homePage() {
 }
 function launch(data) {
   if (front.dataset.page === "loading") return;
+  if (window.AudioContext) {
+    try {
+      window.eldoraContext ||= new AudioContext();
+      window.eldoraContext.resume();
+    } catch {}
+  }
   journey = data;
   pageView("loading", "Eldora", "<p>Preparando o reino…</p>");
   const script = document.createElement("script");
