@@ -1447,6 +1447,199 @@ for (let n=0;n<3;n++) {
     }
   }
 }
+// The landscape stream never advances the save's map generator.
+function landscape() {
+  let state = 173;
+  const rand = () =>
+    ((state = Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const limb = loft(
+    [
+      [0, 1],
+      [0.45, 0.74],
+      [0.95, 0.36],
+      [1, 0],
+    ],
+    7,
+  );
+  const bark = material("wood", 0x523831),
+    charcoal = material("wood", 0x392d39);
+  const canopy = [0xa5421c, 0xd96c21, 0xf59726, 0xffbb3f].map((c) =>
+    material("stone", c),
+  );
+  const crown = new T.IcosahedronGeometry(1, 1);
+  const frost = material("stone", 0xcfeafa);
+  const caps = [0xb33027, 0x4890b5, 0xe03a14].map((c) => material("silk", c));
+  const cap = loft(
+    [
+      [0, 0.9],
+      [0.16, 1],
+      [0.57, 0.82],
+      [0.91, 0.46],
+      [1, 0],
+    ],
+    9,
+  );
+  const stem = material("wood", 0xe9cfae);
+  const fern = grid(5, 8, (u, v, j) => {
+    const leaf = Math.floor(j / 3);
+    const angle = leaf * 2.1;
+    const h = ((j % 3) - 1) * 0.092 * sin(u * PI),
+      r = u * (1 - leaf * 0.15);
+    return [
+      r * cos(angle) + h * sin(angle),
+      0.48 * sin(2.6 * u) + u * leaf * 0.15,
+      r * sin(angle) - h * cos(angle),
+    ];
+  });
+  // Independent fronds have no connecting triangles.
+  const indices = [];
+  for (let j of [0, 1, 3, 4, 6, 7])
+    for (let i = 0; i < 5; i++) {
+      const k = j * 6 + i;
+      indices.push(k, k + 1, k + 6, k + 1, k + 7, k + 6);
+    }
+  fern.setIndex(indices);
+  fern.computeVertexNormals();
+  const leaves = [
+    0x4c9a47, 0x95b735, 0x5a8b95, 0x9ddddf, 0x8a2533, 0xdf531c,
+  ].map((c) => material("silk", c));
+  for (let i = 0; i < (profile.low ? 2150 : 4150); i++) {
+    let x = rand() * 232 - 116,
+      z = rand() * 90 - 45,
+      p = path(x, z),
+      n = regionAt(x);
+    if (p < 1.94 || (p > 10 && rand() < 0.63) || (Math.abs(x) < 2 && z > 19))
+      continue;
+    let y = height(x, z) - 0.035,
+      r = 0.34 + rand() * 0.79;
+    for (let j = 0; j < 2; j++)
+      part(
+        terrain,
+        fern,
+        leaves[n * 2 + j],
+        x,
+        y,
+        z,
+        r,
+        r * (n === 2 ? 1.4 : 0.93),
+        r,
+        0,
+        j * 2.9 + x,
+      );
+    if (rand() < 0.17)
+      for (let j = 0; j < 3; j++) {
+        let px = x + rand() * 0.62,
+          pz = z + rand() * 0.52,
+          py = height(px, pz),
+          h = 0.16 + rand() * 0.24;
+        if (n === 1)
+          part(
+            terrain,
+            jewel,
+            material("steel", 0x95edff),
+            px,
+            py + h * 0.4,
+            pz,
+            0.085,
+            h,
+            0.085,
+            rand() - 0.5,
+          );
+        else {
+          part(terrain, limb, stem, px, py, pz, 0.052, h, 0.052);
+          part(
+            terrain,
+            cap,
+            caps[n],
+            px,
+            py + h * 0.8,
+            pz,
+            h * 0.59,
+            h * 0.45,
+            h * 0.59,
+            0.15,
+          );
+          if (n === 2)
+            part(
+              terrain,
+              jewel,
+              material("light", 0xff590e),
+              px,
+              py + h * 0.85,
+              pz,
+              h * 0.48,
+              0.045,
+              h * 0.48,
+            );
+        }
+      }
+  }
+  for (const { x, z } of trees) {
+    const n = regionAt(x),
+      y = height(x, z);
+    if (n === 1) {
+      for (let j = 0; j < 3; j++)
+        part(
+          terrain,
+          boulder,
+          frost,
+          x + rand() - 0.5,
+          y,
+          z + rand() - 0.5,
+          0.7 + rand(),
+          0.18 + rand() * 0.46,
+          0.74,
+          0,
+          j,
+        );
+      continue;
+    }
+    if (rand() > 0.26 || path(x, z) < 5 || dist(spawn, { x, z }) < 10) continue;
+    const h = 3 + rand() * 3.2,
+      treeMat = n === 2 ? charcoal : bark;
+    part(terrain, limb, treeMat, x, y, z, 0.29, h, 0.29, 0.08);
+    for (let j = 0; j < 6; j++) {
+      let a = j * 2.4,
+        len = h * (0.35 + rand() * 0.27),
+        base = y + h * (0.37 + j * 0.064);
+      part(terrain, limb, treeMat, x, base, z, 0.142, len, 0.142, -0.96, a);
+      let px = x + cos(a) * len * 0.81,
+        pz = z - sin(a) * len * 0.81,
+        py = base + len * 0.58;
+      if (n === 0) {
+        for (let k = 0; k < 3; k++)
+          part(
+            terrain,
+            crown,
+            canopy[(j + k) % 4],
+            px + rand() - 0.5,
+            py + k * 0.43,
+            pz + rand() - 0.5,
+            1.45,
+            0.84,
+            1.34,
+            0.25 * sin(a),
+            a,
+          );
+      } else
+        part(
+          terrain,
+          limb,
+          charcoal,
+          px,
+          py - 0.12,
+          pz,
+          0.073,
+          len * 0.59,
+          0.073,
+          0.22,
+          a,
+        );
+    }
+  }
+}
+
+landscape();
 flush();
 function treasure(m) {
   const lid = loft(
@@ -1975,9 +2168,7 @@ for (let j = 0; j < roads.length; j++) {
   m.visible = !S.loot.includes(j);
   chests.push({ x, z, m, j });
 }
-const fx = [],
-  particles = [],
-  spells = [];
+const spells = [];
 // Mira has a hood, a staff and a distinct silhouette from the sentinels.
 const healer = group(scene, mira.x, height(mira.x, mira.z), mira.z);
 const cloak = material("silk", 0x177c6a),
@@ -2120,6 +2311,7 @@ function volley(e, a) {
 }
 function wound(amount) {
   if (inv > 0 || !S.hp || dialog.open) return;
+  effects.scatter(S.dungeonPosition ?? S, 16, 1, 0xff6722);
   inv = 0.53;
   S.hp = Math.max(0, S.hp - amount);
   sound(110, 0.24, 22);
@@ -2149,12 +2341,8 @@ function fly(dt) {
   }
 }
 
-for (let i = 0; i < 88; i++)
-  particles.push(shape(scene, "gem", light, 0, 0, 0, range(0.012, 0.035)));
 function burst(a, color, r) {
-  let m = shape(scene, "ring", color, a.x, height(a.x, a.z) + 0.64, a.z, 1);
-  m.rotation.x = PI / 2;
-  fx.push({ m, t: 0, r });
+  effects.burst(a, color, r);
 }
 const icons = [
   '<path fill="#daeefa" d="M12 26L32 4L39 2L37 11L17 31Z"/><path fill="#7493b5" d="M15 29L38 4L37 11L17 31Z"/><path stroke="#ffcb66" stroke-width="4" d="M7 23L20 36M14 29L4 39"/>',
@@ -2707,7 +2895,6 @@ function action(k) {
       player.rotation.y = atan2(S.x - victims[0].x, S.z - victims[0].z);
     if (victims.length) soundtrack?.impact(victims[0], i);
     for (let [order,e] of victims.entries()) {
-      atmosphere.scatter(e, i ? 22 : 14);
       e.hp = Math.max(
         0,
         e.hp - hitDamage(i,order),
@@ -2838,6 +3025,7 @@ function update(dt) {
     u = dx * dt * 19;
     v = dz * dt * 19;
   }
+  const oldX = S.x, oldZ = S.z;
   S.x += u;
   S.z += v;
   for (let o of obstacles) {
@@ -2939,28 +3127,7 @@ function update(dt) {
     m.rotation.y = time * 1.3;
     m.position.y = height(sites[i].x, sites[i].z) + 2 + 0.25 * sin(time * 2);
   });
-  for (let i = fx.length - 1; i >= 0; i--) {
-    let f = fx[i];
-    f.t += dt * 3.6;
-    f.m.scale.set(f.r * f.t, f.r * f.t, 0.6);
-    if (f.t >= 1) {
-      scene.remove(f.m);
-      fx.splice(i, 1);
-    }
-  }
-  particles.forEach((p, i) => {
-    p.material = material("light", [light, "#c8faff", "#ff5b22"][lastArea]);
-    p.position.set(
-      S.x + sin(i * 529.1 + time * 0.043) * 11,
-      player.position.y +
-        (lastArea === 1
-          ? 7 - ((i * 3.47 + time * 1.48) % 7)
-          : lastArea === 2
-            ? (i * 3.47 + time * 1.36) % 7
-            : 2.3 + 2 * sin(i + time * 0.7)),
-      S.z + cos(i * 21.7 + time * 0.058) * 12,
-    );
-  });
+  effects.tick(dt, S.x - oldX, S.z - oldZ);
   let behind = zoom * cos(pitch);
   camera.position.set(
     S.x - sin(yaw) * behind,
@@ -3159,7 +3326,7 @@ function frame(now) {
 $("#quest").onkeydown = (e) => {
   if (e.key === "Enter") journal();
 };
-const atmosphere = createAtmosphere(),
+const effects = createEffects(), atmosphere = createAtmosphere(),
   pilgrimage = createPilgrimage();
 dungeon = createDungeons();
 $("#hud").classList.toggle("minimal", !!profile.minimal);

@@ -60,6 +60,7 @@ function createDungeons() {
   function returnSurface(toCamp=false) {
     if(!active())return;
     const n=interior.n;
+    effects.clear();
     scene.add(player);
     interior=null;
     S.dungeonPosition=null;
@@ -77,7 +78,7 @@ function createDungeons() {
   }
   const cache=[];
   function makeInterior(n){
-    const theme=themes[n], world=new T.Scene();
+    const theme=themes[n], world=new T.Scene(), sconces=[];
     world.background=new T.Color(0x111523);
     world.fog=new T.Fog(0x111523,13,55);
     world.add(new T.HemisphereLight(theme.accent,0x463534,.95));
@@ -128,7 +129,7 @@ function createDungeons() {
         const sconce=group(world,side*7.5,2.65,z);
         part(sconce,cube,metal,0,-.3,0,.5,.5,.6);
         part(sconce,jewel,lightMat,0,.15,0,.16,.42,.16);
-        aura(sconce,2.3,theme.accent,.16);
+        sconces.push(aura(sconce,2.3,theme.accent,.16));
         // Region-specific furnishings remain outside the main route.
         if(n===0){
           for(let j=0;j<4;j++)
@@ -193,7 +194,7 @@ function createDungeons() {
     treasure(chest);aura(chest,2.6,theme.accent,.7);
     const sign=group(world,0,0,5.2);
     part(sign,hoop,lightMat,0,1.2,0,.75);aura(sign,2,theme.accent,1.2);
-    return {n,world,doors,walls,foes,runes,chest,chestPoint,fx:[],hazards:[],lastRoom:0};
+    return {n,world,sconces,doors,walls,foes,runes,chest,chestPoint,hazards:[],lastRoom:0};
   }
   function blocked(x,z,r=.43){
     return interior.walls.some(w=>(w.door<0||w.door>=current().runes)
@@ -226,8 +227,9 @@ function createDungeons() {
     if(!Number.isInteger(n)||n<0||n>=3||active())return;
     selected=-1;
     interior=cache[n] || (cache[n]=makeInterior(n));
-    for(const f of [...interior.fx,...interior.hazards]) interior.world.remove(f.m);
-    interior.fx=[];interior.hazards=[];interior.lastRoom=0;
+    effects.clear();
+    for(const f of interior.hazards) interior.world.remove(f.m);
+    interior.hazards=[];interior.lastRoom=0;
     const rec=current();
     interior.foes.forEach(e=>{
       e.hp=rec.defeated.includes(e.id)?0:e.max;
@@ -251,6 +253,7 @@ function createDungeons() {
       if(r<current().runes)return null;
       return ["Ativar runa",()=>{
         if(r!==current().runes||!isClear(r))return notice("Derrote todos os guardiões desta sala");
+        effects.scatter(interior.runes[r],32,1.3,themes[interior.n].accent);
         current().runes++;sync();persist();soundtrack?.chime();notice("Runa "+current().runes+"/3 • passagem aberta");
       }];
     }
@@ -258,6 +261,7 @@ function createDungeons() {
       if(current().reward)return ["Relíquia coletada",()=>notice("Você já recebeu esta relíquia")];
       return ["Recolher relíquia",()=>{
         if(current().reward||!isClear(3)||current().runes!==3)return;
+        effects.scatter(interior.chestPoint,65,1,0xffce58);
         current().reward=true;S.pots+=2;
         if(interior.n===1)S.hp=Math.min(maxHP(),S.hp+20);
         sync();persist();soundtrack?.chime();
@@ -278,10 +282,6 @@ function createDungeons() {
     else notice("Aproxime-se de uma runa, relíquia ou saída");
     return true;
   }
-  function fx(p,color,r){
-    const m=shape(interior.world,"ring",color,p.x,.13,p.z,1);m.rotation.x=PI/2;
-    interior.fx.push({m,t:0,r});
-  }
   const sword=()=>balance.bladeBase+balance.bladeRank*S.power+S.loot.length*balance.chestBlade+(get(0).reward?6:0);
   const magic=()=>balance.arcaneBase+balance.arcaneRank*S.magic+(get(2).reward?18:0);
   function combat(k){
@@ -290,22 +290,22 @@ function createDungeons() {
     const p=pos();
     if(i===3){
       if(!S.pots||S.hp>=maxHP())return notice(S.pots?"Vida cheia":"Sem poções");
-      S.pots--;S.hp=Math.min(maxHP(),S.hp+potionHeal());sound(420,.4,820);fx(p,0x64ff99,2);persist();
+      S.pots--;S.hp=Math.min(maxHP(),S.hp+potionHeal());sound(420,.4,820);effects.burst(p,0x64ff99,2);persist();
     }else if(i===2){
       if(S.mp<balance.evadeCost)return notice("Energia insuficiente");
       S.mp-=balance.evadeCost;dash=.2;inv=.36;evadeDirection();
-      sound(160);fx(p,0xffd872,1.6);
+      sound(160);effects.burst(p,0xffd872,1.6);
     }else{
       if(i&&S.mp<balance.arcaneCost)return notice("Energia insuficiente");
       if(i)S.mp-=balance.arcaneCost;
-      hit=.32;sound(i?690:230,.22,65);fx(p,i?0x66ffff:0xfff5bc,i?6:2.8);
+      hit=.32;sound(i?690:230,.22,65);effects.burst(p,i?0x66ffff:0xfff5bc,i?6:2.8);
       const victims=interior.foes.filter(e=>e.hp&&e.room===activeRoom()&&dist(e,p)<(i?6:2.85)+(e.boss?.7:0)&&line(p,e)).sort((a,b)=>dist(a,p)-dist(b,p));
       if(victims.length)player.rotation.y=atan2(p.x-victims[0].x,p.z-victims[0].z);
       for(const [order,e] of victims.entries()){
         e.hp=Math.max(0,e.hp-hitDamage(i,order));
         e.stun=i?(e.boss?.45:.75):.1;
         if(i&&!e.boss){e.wind=0;e.cd=Math.max(e.cd,.35);}
-        fx(e,0xff6853,1.1);
+        effects.burst(e,0xff6853,1.1);
         if(!e.hp){
           if(!current().defeated.includes(e.id))current().defeated.push(e.id);
           S.mp=Math.min(100,S.mp+12);sound(380,.3,780);
@@ -347,6 +347,7 @@ function createDungeons() {
     let u=(x*cos(yaw)+z*sin(yaw))*speed,v=(x*sin(yaw)-z*cos(yaw))*speed;
     if(l&&hit<=0)player.rotation.y=atan2(-u,-v);
     if(dash>0){u=dx*dt*19;v=dz*dt*19;}
+    const oldX=p.x,oldZ=p.z;
     move(p,u,v);
     player.position.set(p.x,0,p.z);pose(player,Math.min(1,l),sin(PI*clamp(hit/.32)),time);
     player.body.rotation.x=dash>0?-.46:0;
@@ -379,7 +380,7 @@ function createDungeons() {
       if(e.wind>0){
         e.wind-=dt;
         if(e.wind<=0){
-          e.hit=.35;e.cd=e.boss?.85:1.35;fx(e,0xff3434,reach);
+          e.hit=.35;e.cd=e.boss?.85:1.35;effects.burst(e,0xff3434,reach);
           if(d<reach&&line(e,p))wound(e.boss?24+interior.n*6:9+interior.n*4+r*2);
           if(dialog.open)break;
         }
@@ -400,14 +401,17 @@ function createDungeons() {
       const h=interior.hazards[i];h.life-=dt;
       if(h.life<=0||!h.owner.hp){
         interior.world.remove(h.m);interior.hazards.splice(i,1);
-        if(h.owner.hp){fx(h,0xff6038,h.r);if(dist(h,p)<h.r&&line(h,p))wound(18+interior.n*6);}
+        if(h.owner.hp){effects.burst(h,0xff6038,h.r);if(dist(h,p)<h.r&&line(h,p))wound(18+interior.n*6);}
       }
     }
     if(dialog.open)return;
-    for(let i=interior.fx.length-1;i>=0;i--){
-      const f=interior.fx[i];f.t+=dt*3.6;f.m.scale.set(f.r*f.t,f.r*f.t,.6);
-      if(f.t>=1){interior.world.remove(f.m);interior.fx.splice(i,1);}
-    }
+    interior.sconces.forEach((glow,i)=>{
+      const point=glow.parent.position;
+      glow.material.opacity=.68+.13*sin(time*7+i)+.09*cos(time*13-i);
+      if(dist(point,p)<12&&Math.random()<dt*4)
+        effects.scatter(point,1,2.96,themes[interior.n].accent,.4);
+    });
+    effects.tick(dt,p.x-oldX,p.z-oldZ,themes[interior.n].accent);
     interior.runes.forEach(r=>r.gem.rotation.y=time);
     const a=nearInteraction(),btn=$("#interact");
     btn.hidden=!a;btn.textContent=a?a[0]+" • T":"";

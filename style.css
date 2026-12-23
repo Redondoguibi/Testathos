@@ -814,3 +814,7 @@ dialog button {
   #interact { bottom:145px; }
 }
 #hud.underground #region { font-size:12px; line-height:1.12; }
+#hud.underground #arrival, #hud.fighting #arrival { display:none; }
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px) {
+  #target { top:max(212px,23%); }
+}

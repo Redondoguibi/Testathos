@@ -68,7 +68,7 @@ function createAtmosphere() {
     const glow = aura(m, 3.6, 0xff712a, 0.8);
     return { x, z, y, m, flames, glow };
   });
-  // A single dynamic buffer for precipitation and a second one for hit sparks.
+  // Wrap precipitation around the camera without dragging it with the hero.
   const count = profile.low ? 340 : 1080;
   function field(n, size, color) {
     const geo = new T.BufferGeometry();
@@ -88,8 +88,7 @@ function createAtmosphere() {
     scene.add(cloud);
     return { cloud, points, mat };
   }
-  const flakes = field(count, 0.15, 0xe5faff),
-    hits = field(128, 0.2, 0xffb548);
+  const flakes = field(count, 0.15, 0xe5faff);
   const rainGeometry = new T.BufferGeometry();
   const drops = new T.BufferAttribute(new Float32Array(count * 6), 3);
   drops.setUsage(T.DynamicDrawUsage);
@@ -110,23 +109,10 @@ function createAtmosphere() {
     sample() * 14,
     sample() * 26 - 13,
   ]);
-  let sparkIndex = 0;
-  const sparks = Array.from({ length: 128 }, () => ({ life: 0 }));
-  function scatter(p, n = 12, y = 1.1) {
-    for (let i = 0; i < n; i++) {
-      const a = sample() * PI * 2,
-        s = 0.5 + sample() * 3;
-      Object.assign(sparks[sparkIndex++ % 128], {
-        life: 0.32 + sample() * 0.65,
-        x: p.x,
-        z: p.z,
-        y: height(p.x, p.z) + y,
-        u: s * sin(a),
-        v: s * cos(a),
-        vy: sample() * 4,
-      });
-    }
-  }
+  let prevX = S.x,
+    prevY = player.position.y,
+    prevZ = S.z;
+  const wrap = (v, period) => v - Math.floor(v / period) * period;
   function weather(dt, state) {
     const { storm, region, night } = state;
     const ash = region === 2,
@@ -151,10 +137,12 @@ function createAtmosphere() {
     soil.metalness = 0.09 * wet;
     for (let i = 0; i < total; i++) {
       const o = offsets[i];
-      o[0] =
-        ((o[0] + 13 + dt * (0.8 + state.gust * 1.6 + storm * 3.2)) % 26) - 13;
-      o[1] = (o[1] + 14 + dt * (ash ? 1.6 : snow ? -2.15 : -14)) % 14;
-      const x = S.x + o[0],
+      const wind = 0.8 + state.gust * 1.6 + storm * 3.2;
+      const fall = ash ? 1.6 : snow ? -1.34 - 0.82 * sin(i * 8.7) : -14;
+      o[0] = wrap(o[0] + prevX - S.x + 13 + dt * wind, 26) - 13;
+      o[2] = wrap(o[2] + prevZ - S.z + 13, 26) - 13;
+      o[1] = wrap(o[1] + prevY - player.position.y + dt * fall, 14);
+      const x = S.x + o[0] + (snow ? 0.52 * sin(time * 1.8 + i) : 0),
         y = player.position.y + o[1] - 3,
         z = S.z + o[2] + 0.5 * sin(time + i);
       if (shower.visible) {
@@ -164,21 +152,13 @@ function createAtmosphere() {
     }
     if (shower.visible) drops.needsUpdate = true;
     else flakes.points.needsUpdate = true;
-    let live = 0;
-    for (const p of sparks) {
-      if ((p.life -= dt) <= 0) continue;
-      p.vy -= dt * 6;
-      p.x += p.u * dt;
-      p.y += p.vy * dt;
-      p.z += p.v * dt;
-      hits.points.setXYZ(live++, p.x, p.y, p.z);
-    }
-    hits.cloud.geometry.setDrawRange(0, live);
-    hits.points.needsUpdate = true;
+    prevX = S.x;
+    prevY = player.position.y;
+    prevZ = S.z;
     const f = state.fire;
     flicker.position.set(f.x, f.y + 1.05, f.z);
     flicker.intensity = 15 + 3 * sin(time * 14) + 2 * sin(time * 21);
-    if (sample() < dt * 7) scatter(f, 1, 0.66);
+    if (sample() < dt * 7) effects.scatter(f, 1, 0.66);
     for (const h of hearths) {
       h.glow.material.opacity = 0.48 + 0.05 * sin(time * 7);
       h.flames.forEach((m, i) => {
@@ -345,7 +325,7 @@ function createAtmosphere() {
     $("#arrival").style.opacity = battle ? 0 : clamp(opening) * 0.96;
     return state;
   }
-  return { tick, scatter, state };
+  return { tick, state };
 }
 
 // Project both endpoints onto the roads, then follow the shortest connected
@@ -583,7 +563,7 @@ function createPilgrimage() {
     if (dist(S, b) < 3.5) {
       towers[b.n].swing = 1;
       soundtrack?.bell(b.n, b, true);
-      atmosphere.scatter(b, 38, 1.65);
+      effects.scatter(b, 38, 1.65);
       const fresh = !S.bells.includes(b.n);
       if (fresh) S.bells.push(b.n);
       followNext();

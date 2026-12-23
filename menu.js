@@ -52,7 +52,7 @@ function readJourney() {
 }
 const controlsText =
   "WASD ou setas para andar • Arraste para olhar • R/E para girar • Roda para zoom • J ou clique para atacar • Q para magia • Espaço para esquivar • F para curar • M para mapa • I para mochila • L para diário • G para trilha • T para interagir • H para interface • Esc para pausar";
-const profile = { muted: false, low: false };
+const profile = { muted: false, low: matchMedia("(pointer: coarse)").matches };
 try {
   Object.assign(profile, JSON.parse(localStorage.getItem("eldora-settings")));
 } catch {}

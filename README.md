@@ -26,7 +26,7 @@ Cada objetivo regional concluído antes de um chefe dá uma escolha de bênção
 
 | Serra de Nival | Terras de Brasa |
 | --- | --- |
-| ![Sino sob a aurora](serra.png) | ![Forja nas cinzas](brasa.png) |
+| ![Sino sob a aurora](serra.png) | ![Pulso arcano na forja de Brasa](brasa.png) |
 
 ## Masmorras e relíquias
 
@@ -58,6 +58,14 @@ Pressione **G** para revelar por 16 segundos o caminho pelas estradas até o obj
 
 Em **Esc → Imersão** é possível desligar a música, reduzir os clarões e deixar a interface discreta fora de combate. A música, os sinos, as passadas, o vento e o fogo são sintetizados localmente com a Web Audio API. Com fones de ouvido, gire a câmera para ouvir de que lado fica o sino.
 
+## Partículas e efeitos
+
+Observe a ponta da espada durante um golpe. O rastro segue a lâmina, enquanto as faíscas dos impactos perdem velocidade ao tocar o chão. O pulso arcano deixa ondas de luz e os projéteis dos chefes deixam rastros. Nas masmorras, as tochas tremulam e a ativação das runas espalha partículas na cor de cada santuário.
+
+No vale, a chuva levanta respingos e as fogueiras soltam fumaça com o vento. Na serra, a neve cai com velocidades diferentes entre os arbustos azulados. Em Brasa, as cinzas sobem por entre galhos queimados e fungos luminosos.
+
+Em telas de toque, o jogo começa com **Gráficos leves** se ainda não houver uma preferência salva. Os efeitos de brilho e poeira usam dois grupos reutilizáveis de até 180 e 55 partículas nesses dispositivos. A precipitação é calculada separadamente. Para reduzir também os efeitos de impacto, desative **Clarões** em **Esc → Imersão**.
+
 ## Controles
 
 | Ação | Comando |
@@ -82,10 +90,11 @@ O salvamento automático depende do armazenamento local do navegador. Mudar de n
 
 ## Desenvolvimento
 
-Edite `index.html`, `menu.js`, `game.js`, `dungeons.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
+Edite `index.html`, `menu.js`, `game.js`, `dungeons.js`, `effects.js`, `immersion.js`, `soundscape.js` e `style.css`. A capa fica em `capa.webp`. Execute `python portable.py` para gerar `Eldora.html`. O jogo usa Three.js r160 e as fontes Inter e Cinzel, com licenças em `vendor/`.
 
 Execute `python -m http.server 8100 --bind 127.0.0.1` na raiz. Em outro terminal, com Playwright para Python e Chromium em `/usr/bin/chromium`, use os comandos abaixo.
 
+- `python tests/effects.py Eldora.html` verifica toque simultâneo, limites dos botões em cinco tamanhos de tela, partículas em combate e troca de cena no Chromium com emulação móvel.
 - `python tests/journey.py` verifica menus, derrota, recuperação, travessia, as três fortalezas e a entrega das ervas, viagem rápida, salvamento e reinício. A simulação usa passos fixos durante as lutas e viagens.
 - `python tests/journey.py Eldora.html` verifica o mesmo percurso na edição portátil.
 - `python tests/visual.py /tmp/eldora` abre um salvamento do formato anterior, verifica erros de WebGL e captura as três regiões e seus chefes.
