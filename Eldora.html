@@ -1917,11 +1917,13 @@ function createPilgrimage() {
     lead = 0,
     updateRoute = 0,
     route = [],
-    dest = null;
+    dest = null,
+    routeOrigin = null;
   function guide() {
     if (!destination()) return notice("Todas as aventuras foram concluídas");
     lead = 35;
     updateRoute = 0;
+    routeOrigin = null;
     if (!S.bells.length)
       notice("Siga as luzes • Toque um sino para chamar a raposa");
     else notice("A raposa encontrou a trilha");
@@ -1950,10 +1952,13 @@ function createPilgrimage() {
     btn.textContent = label + "  •  T";
     lead -= dt;
     updateRoute -= dt;
-    if (updateRoute <= 0) {
+    const routeTarget = destination();
+    const changed = !!routeTarget !== !!dest || (routeTarget && dest && dist(routeTarget, dest) > 0.01);
+    if (changed || (updateRoute <= 0 && (!routeOrigin || dist(routeOrigin, S) > 1.25))) {
       updateRoute = 0.34;
-      dest = destination();
-      route = dest ? trail(point(S.x, S.z), dest) : [];
+      dest = routeTarget;
+      routeOrigin = point(S.x, S.z);
+      route = dest ? trail(routeOrigin, dest) : [];
     }
     let p = point(S.x, S.z),
       travel = 0,
@@ -2944,6 +2949,7 @@ function createDungeons() {
     }
     const cave = group(world);
     rooms.forEach((z, i) => caveDress(cave, theme, n, z, i));
+    const caveViewBoxes = viewObstacles(cave);
     packDecor(cave);
     wall(0, 7, 17, 0.8);
     wall(0, -49, 17, 0.8);
@@ -2981,6 +2987,7 @@ function createDungeons() {
       sconces,
       doors,
       walls,
+      caveViewBoxes,
       foes,
       runes,
       chest,
@@ -3566,28 +3573,57 @@ function createDungeons() {
         '%"></i>'
       : "";
     $("#hud").classList.toggle("fighting", !!nearest);
-    if (interior.room) {
-      const pull = clamp(zoom, 7, 10),
-        depth = pull * cos(pitch);
-      camera.position.set(
-        p.x - sin(yaw) * depth,
-        5.6 + pull * sin(pitch) * 0.65,
-        p.z + cos(yaw) * depth,
-      );
-      camera.lookAt(p.x, 1.27, p.z);
-      return;
+    // Keep a physical, fully opaque room. Pull the camera in and lift it
+    // when a wall or pillar lies between the eye and the character.
+    const room = !!interior.room, pull = room ? clamp(zoom, 7, 10) : Math.min(zoom, 6);
+    const aim = vec(p.x, 1.43, p.z);
+    const behind = pull * cos(pitch);
+    const eye = vec(p.x - sin(yaw) * behind,
+      (room ? 6.8 + pull * sin(pitch) * .65 : 5.8 + pull * sin(pitch)),
+      p.z + cos(yaw) * behind);
+    const constrain = () => {
+      eye.x = clamp(eye.x, room ? -7.15 : -7.7, room ? 7.15 : 7.7);
+      eye.z = clamp(eye.z, room ? -6.0 : -48.3, room ? 6.0 : 6.5);
+    };
+    const boxes = room ? interior.viewBoxes : interior.caveViewBoxes;
+    const ray = new T.Ray(), at = vec(0,0,0), wallBox = new T.Box3();
+    function obstructed() {
+      const delta = eye.clone().sub(aim), length = delta.length();
+      ray.set(aim, delta.normalize());
+      const blocks = b => !b.containsPoint(aim) && ray.intersectBox(b, at) && at.distanceTo(aim) < length + .3;
+      if (boxes?.some(blocks)) return true;
+      if (!room) for (const w of interior.walls) {
+        if (w.door >= 0 && w.door < current().runes) continue;
+        wallBox.min.set(w.x-w.w/2, 0, w.z-w.d/2);
+        wallBox.max.set(w.x+w.w/2, 4.8, w.z+w.d/2);
+        if (blocks(wallBox)) return true;
+      }
+      return false;
     }
-    const behind = Math.min(zoom, 6) * cos(pitch);
-    camera.position.set(
-      p.x - sin(yaw) * behind,
-      4 + Math.min(zoom, 6) * sin(pitch),
-      p.z + cos(yaw) * behind,
-    );
-    camera.position.x = clamp(camera.position.x, -7.7, 7.7);
-    camera.position.z = clamp(camera.position.z, -48.3, 6.5);
-    // Camera rises above short walls when crossing the room boundary.
-    camera.position.y = Math.max(5.5, camera.position.y);
-    camera.lookAt(p.x, 1.45, p.z);
+    constrain();
+    for (let i = 0; i < 5 && obstructed(); i++) {
+      eye.x = p.x + (eye.x-p.x)*.52;
+      eye.z = p.z + (eye.z-p.z)*.52;
+      eye.y = Math.min(10.8, eye.y + .7);
+      constrain();
+    }
+    // Keep solid geometry for gameplay, but suppress visual occlusion of the
+    // hero for individual props. No screen-space stipple or whole-batch holes.
+    if (room) for (const prop of interior.viewProps ?? []) {
+      let hides = false;
+      for (const y of [.35, .85, 1.43, 2.1]) {
+        const target = vec(p.x, y, p.z);
+        const delta = eye.clone().sub(target), length = delta.length();
+        ray.set(target, delta.normalize());
+        if (prop.box.containsPoint(target) ||
+            (ray.intersectBox(prop.box, at) && at.distanceTo(target) < length)) {
+          hides = true; break;
+        }
+      }
+      prop.mesh.material = hides ? translucentProp(prop.base) : prop.base;
+    }
+    camera.position.copy(eye);
+    camera.lookAt(aim);
   }
   function map(canvas) {
     if (interior.room) return interior.map(canvas);
@@ -4184,8 +4220,10 @@ function createLandmarks() {
         break;
       case 16: {
         const gate = group(root, 0, 0, -2.3);
-        for (const s of sides)
+        for (const s of sides) {
           make(column, slate, s * 2.24, 0, -2.3, 1.52, 1.78, 1.5);
+          obstacles.push({ x: p.x + s * 2.24, z: p.z - 2.3, r: 0.92 });
+        }
         for (let j = 0; j < 8; j++)
           block(wood, 0, j * 0.48, 0, 4.3, 0.44, 0.32, gate);
         block(blue, 0, -0.12, -2, 3.7, 0.34, 8);
@@ -4933,7 +4971,7 @@ function createVoyages() {
     chests = [];
   function guardian(i, p, theme) {
     const m = knight(true, true, i % 4),
-      max = [325, 410, 480, 360, 510, 605, 1040][i];
+      max = [325, 660, 480, 650, 780, 925, 1500][i];
     m.scale.setScalar(i === 6 ? 2 : 1.5);
     m.visible = false;
     m.position.set(p.x, height(p.x, p.z), p.z);
@@ -5490,7 +5528,7 @@ function otherRealms() {
       entry,
       nodes,
       rooms: nodes.map((p) => p.name),
-      hp: castle ? 1350 : 520 + 65 * i,
+      hp: castle ? 1850 : 760 + 85 * i,
       reward: castle ? "+12 de vida" : "+3 de magia",
       keys: castle ? "KAV" : "KA",
     };
@@ -5707,11 +5745,43 @@ function caveDress(parent, t, index, z = 0, room = 0) {
     }
   }
 }
-const decorMaterials = new Map();
+// Camera collision uses the bounds of actual static props before instancing.
+// Floor tiles and tiny ground inlays cannot block the view of the character.
+function viewObstacles(root, props = null) {
+  root.updateMatrixWorld(true);
+  const boxes = [];
+  root.traverse(m => {
+    if (!m.isMesh || !m.visible || m.isInstancedMesh) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
+    if (!(b.max.y > 1.3 && b.min.y < 8 && b.max.x - b.min.x > .15 && b.max.z - b.min.z > .15)) return;
+    const size = b.getSize(vec(0,0,0));
+    // Individual tall furnishings are cheap compared with the world. Leave
+    // their walls/floors instanced, but let view-blocking props become translucent.
+    if (props && (m.geometry === column || m.geometry === finial ||
+        m.geometry === moulding || m.geometry === pennant ||
+        (b.min.y > 2.5 && size.y < .6 && Math.max(size.x,size.z) > 5))) {
+      m.userData.viewProp = true;
+      props.push({ mesh:m, box:b.clone().expandByScalar(.24), base:m.material });
+    } else boxes.push(b);
+  });
+  return boxes;
+}
+const decorMaterials = new Map(), viewMaterials = new Map();
+function translucentProp(base) {
+  if (!viewMaterials.has(base)) {
+    const mat = base.clone();
+    mat.transparent = true;
+    mat.opacity = .16;
+    mat.depthWrite = false;
+    viewMaterials.set(base, mat);
+  }
+  return viewMaterials.get(base);
+}
 function packDecor(g) {
   const groups = new Map();
   for (const m of [...g.children]) {
-    if (!m.isMesh) continue;
+    if (!m.isMesh || m.userData.viewProp) continue;
     const k = m.material.id + "/" + m.geometry.id;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(m);
@@ -6057,6 +6127,8 @@ function createLabyrinth(n, t, save) {
         0,
         2.1 + j * 0.21,
       ).rotation.x = PI / 2;
+    state.viewProps = [];
+    state.viewBoxes = viewObstacles(decor, state.viewProps);
     packDecor(decor);
     // Party composition depends on the chamber. Only four animated rigs per interior.
     const boss = id === "B",
@@ -7334,19 +7406,23 @@ const cinema = {
       u = q.t / 5.6,
       k = u * u * (3 - 2 * u);
     const [radius, alt, focus, sweep] = [
-      [9, 6, 3, 1.5],
-      [14, 10, 5, -1],
-      [12, 9, 4, 1.9],
-      [7, 4, 2, -1.6],
-      [15, 12, 6, 1],
-      [12, 13, 2, -2],
-      [13, 8, 4, 1.2],
-      [14, 10, 5, -1.2],
-      [15, 9, 5, 1.4],
-      [14, 11, 5, 2],
+      [17, 13, 5, 1.1],
+      [23, 21, 7, -0.8],
+      [21, 16, 6, 1.1],
+      [13, 10, 3, -1.0],
+      [22, 16, 6, 0.9],
+      [16, 13, 2, -1.3],
+      [24, 17, 7, 0.9],
+      [25, 18, 8, -0.9],
+      [27, 19, 8, 0.9],
+      [23, 17, 6, 1.2],
     ][i];
-    const a = (k - 0.5) * sweep,
-      r = radius * (0.6 + 0.4 * k),
+    // Travel along the approach road rather than orbit through off-road trees.
+    const approach = i < 6 ? frontier.lands[i].stops[2] : i < 9
+      ? sites[(i-6)*4+2] : frontier.lands[1].stops[3];
+    const bearing = atan2(approach.x-p.x, approach.z-p.z);
+    const a = bearing + (k - 0.5) * sweep * .45,
+      r = radius * (1.05 - 0.17 * k),
       y = height(p.x, p.z);
     this.lights.children.forEach((m, j) => {
       const t = j * 2.4 + q.t,
@@ -7358,14 +7434,14 @@ const cinema = {
     });
     camera.position.set(
       p.x + sin(a) * r,
-      y + alt * (1 - 0.6 * k),
+      y + alt * (1 - 0.16 * k),
       p.z + cos(a) * r,
     );
     camera.position.y = Math.max(
       camera.position.y,
       height(camera.position.x, camera.position.z) + 1,
     );
-    camera.lookAt(p.x, y + focus * (0.45 + 0.55 * k), p.z);
+    camera.lookAt(p.x, y + focus, p.z);
     sky.position.copy(camera.position);
     if (q.t - dt < 2.4 && q.t >= 2.4) sound(660, 0.8, 990);
     return true;
@@ -7539,6 +7615,7 @@ function createLocals() {
     }
   }
   // Small landscape clusters away from quest landmarks, batched per region.
+  const patchSphere = profile.low ? new T.SphereGeometry(1, 8, 5) : sphere;
   const patches = frontier.lands.map(({ x, sign, i, theme, stops }) => {
     const root = group(),
       light = material("light", theme.tint),
@@ -7554,13 +7631,13 @@ function createLocals() {
       for (let n = -1; n <= 1; n++) {
         const h = 1.35 - 0.56 * Math.abs(n);
         if (i === 0) {
-          part(m, sphere, leather, n * 0.55, h * 0.43, 0, 0.09, h * 0.55, 0.09);
-          part(m, sphere, light, n * 0.55, h, 0, 0.42, 0.19, 0.42);
+          part(m, patchSphere, leather, n * 0.55, h * 0.43, 0, 0.09, h * 0.55, 0.09);
+          part(m, patchSphere, light, n * 0.55, h, 0, 0.42, 0.19, 0.42);
         } else if (i === 1) {
-          part(m, sphere, skin, n * 0.35, h * 0.5, 0, 0.045, h, 0.05, -0.23);
+          part(m, patchSphere, skin, n * 0.35, h * 0.5, 0, 0.045, h, 0.05, -0.23);
           part(
             m,
-            sphere,
+            patchSphere,
             brass,
             n * 0.35 + 0.23 * h,
             h * 1.48,
@@ -7587,7 +7664,7 @@ function createLocals() {
           for (let l = 0; l < 5; l++)
             part(
               m,
-              sphere,
+              patchSphere,
               skin,
               n * 0.58,
               0.15 + 0.19 * h,
@@ -7597,12 +7674,12 @@ function createLocals() {
               0.13,
               l * 1.26,
             );
-          part(m, sphere, light, n * 0.58, 0.37, 0.13, 0.12);
+          part(m, patchSphere, light, n * 0.58, 0.37, 0.13, 0.12);
         } else if (i === 4) {
           for (let l = 0; l < 4; l++)
             part(
               m,
-              sphere,
+              patchSphere,
               skin,
               n * 0.58,
               0.26,
@@ -8420,7 +8497,7 @@ const combine = pass(`vec3 c=texture2D(src,v).rgb+texture2D(glow,v).rgb*.23;
 const quad = new T.Mesh(new T.PlaneGeometry(2, 2), extract);
 const heroDepth = { value: 0 };
 function draw() {
-  heroDepth.value = dungeon?.active()
+  heroDepth.value = dungeon?.active() || cinema.playing
     ? 0
     : camera.position.distanceTo(player.position);
   const { width: w, height: h } = renderer.domElement,
@@ -8575,17 +8652,26 @@ function sceneryMaterial(first) {
   return mat;
 }
 function flush() {
-  for (let list of batches.values()) {
-    const first = list[0],
-      mat = sceneryMaterial(first);
-    let m = new T.InstancedMesh(first.geometry, mat, list.length);
-    list.forEach((o, i) => m.setMatrixAt(i, o.matrix));
-    m.castShadow =
-      first.castShadow &&
-      first.geometry !== mountain &&
-      first.geometry !== flower;
-    m.receiveShadow = true;
-    scene.add(m);
+  for (const list of batches.values()) {
+    const first = list[0], mat = sceneryMaterial(first);
+    const triangles = (first.geometry.index?.count ?? first.geometry.attributes.position.count) / 3;
+    // Split expensive world batches only; small batches stay consolidated.
+    // Per-tile bounds let Three cull both the camera and shadow passes.
+    const cells = new Map();
+    const split = list.length >= 20 && list.length * triangles >= 10000;
+    for (const o of list) {
+      const key = split ? Math.floor(o.position.x / 48) + ":" + Math.floor(o.position.z / 48) : "all";
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key).push(o);
+    }
+    for (const objects of cells.values()) {
+      const m = new T.InstancedMesh(first.geometry, mat, objects.length);
+      objects.forEach((o, i) => m.setMatrixAt(i, o.matrix));
+      m.computeBoundingSphere();
+      m.castShadow = first.castShadow && first.geometry !== mountain && first.geometry !== flower;
+      m.receiveShadow = true;
+      scene.add(m);
+    }
   }
   batches.clear();
 }
@@ -8858,9 +8944,36 @@ function ground() {
       const uv = g.attributes.uv;
       for (let k = 0; k < uv.count; k++) uv.setY(k, (uv.getY(k) * depth) / 128);
     }
-    let mesh = new T.Mesh(g, dirt);
-    mesh.receiveShadow = true;
-    scene.add(mesh);
+    // Preserve each original triangle and its vertex normals at tile seams.
+    // The source strip consumes exactly the same random stream as older saves.
+    const nx = 528, nz = center ? depth : 256, stride = nx + 1;
+    const dx = 96, dz = center ? 48 : 96;
+    for (let z0 = 0; z0 < nz; z0 += dz) {
+      for (let x0 = 0; x0 < nx; x0 += dx) {
+        const w = Math.min(dx, nx - x0), h = Math.min(dz, nz - z0);
+        const tile = new T.BufferGeometry();
+        for (const [name, attr] of Object.entries(g.attributes)) {
+          const data = new attr.array.constructor((w + 1) * (h + 1) * attr.itemSize);
+          for (let row = 0; row <= h; row++) {
+            const start = ((z0 + row) * stride + x0) * attr.itemSize;
+            data.set(attr.array.subarray(start, start + (w + 1) * attr.itemSize), row * (w + 1) * attr.itemSize);
+          }
+          tile.setAttribute(name, new T.BufferAttribute(data, attr.itemSize, attr.normalized));
+        }
+        const idx = new Uint16Array(w * h * 6);
+        for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++) {
+          const a = j * (w + 1) + i, b = a + w + 1, c = b + 1, d = a + 1;
+          idx[k++] = a; idx[k++] = b; idx[k++] = d;
+          idx[k++] = b; idx[k++] = c; idx[k++] = d;
+        }
+        tile.setIndex(new T.BufferAttribute(idx, 1));
+        tile.computeBoundingSphere();
+        const mesh = new T.Mesh(tile, dirt);
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+      }
+    }
+    g.dispose();
   }
   let water = part(
     scene,
@@ -11222,6 +11335,17 @@ function update(dt) {
     if (d < o.r && d > 0) {
       S.x += (S.x - o.x) * (o.r / d - 1);
       S.z += (S.z - o.z) * (o.r / d - 1);
+    }
+  }
+  // The wooden gate is cosmetic when open, physically solid while closed.
+  if (S.voyages[4] === 0) {
+    const p = frontier.lands[4].stops[0], z = p.z - 2.3, w = 2.15 + 0.38, d = 0.16 + 0.38;
+    const from = oldZ - z, to = S.z - z;
+    if (Math.abs(from) < d || Math.abs(to) < d || from * to < 0) {
+      const f = from === to ? 1 : clamp(from / (from - to));
+      const crossingX = oldX + (S.x - oldX) * f;
+      if (Math.abs(crossingX - p.x) < w && (Math.abs(to) < d || from * to <= 0))
+        S.z = z + (from < 0 ? -d : d);
     }
   }
   S.x = clamp(S.x, -116, 116);

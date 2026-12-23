@@ -159,19 +159,23 @@ const cinema = {
       u = q.t / 5.6,
       k = u * u * (3 - 2 * u);
     const [radius, alt, focus, sweep] = [
-      [9, 6, 3, 1.5],
-      [14, 10, 5, -1],
-      [12, 9, 4, 1.9],
-      [7, 4, 2, -1.6],
-      [15, 12, 6, 1],
-      [12, 13, 2, -2],
-      [13, 8, 4, 1.2],
-      [14, 10, 5, -1.2],
-      [15, 9, 5, 1.4],
-      [14, 11, 5, 2],
+      [17, 13, 5, 1.1],
+      [23, 21, 7, -0.8],
+      [21, 16, 6, 1.1],
+      [13, 10, 3, -1.0],
+      [22, 16, 6, 0.9],
+      [16, 13, 2, -1.3],
+      [24, 17, 7, 0.9],
+      [25, 18, 8, -0.9],
+      [27, 19, 8, 0.9],
+      [23, 17, 6, 1.2],
     ][i];
-    const a = (k - 0.5) * sweep,
-      r = radius * (0.6 + 0.4 * k),
+    // Travel along the approach road rather than orbit through off-road trees.
+    const approach = i < 6 ? frontier.lands[i].stops[2] : i < 9
+      ? sites[(i-6)*4+2] : frontier.lands[1].stops[3];
+    const bearing = atan2(approach.x-p.x, approach.z-p.z);
+    const a = bearing + (k - 0.5) * sweep * .45,
+      r = radius * (1.05 - 0.17 * k),
       y = height(p.x, p.z);
     this.lights.children.forEach((m, j) => {
       const t = j * 2.4 + q.t,
@@ -183,14 +187,14 @@ const cinema = {
     });
     camera.position.set(
       p.x + sin(a) * r,
-      y + alt * (1 - 0.6 * k),
+      y + alt * (1 - 0.16 * k),
       p.z + cos(a) * r,
     );
     camera.position.y = Math.max(
       camera.position.y,
       height(camera.position.x, camera.position.z) + 1,
     );
-    camera.lookAt(p.x, y + focus * (0.45 + 0.55 * k), p.z);
+    camera.lookAt(p.x, y + focus, p.z);
     sky.position.copy(camera.position);
     if (q.t - dt < 2.4 && q.t >= 2.4) sound(660, 0.8, 990);
     return true;
@@ -364,6 +368,7 @@ function createLocals() {
     }
   }
   // Small landscape clusters away from quest landmarks, batched per region.
+  const patchSphere = profile.low ? new T.SphereGeometry(1, 8, 5) : sphere;
   const patches = frontier.lands.map(({ x, sign, i, theme, stops }) => {
     const root = group(),
       light = material("light", theme.tint),
@@ -379,13 +384,13 @@ function createLocals() {
       for (let n = -1; n <= 1; n++) {
         const h = 1.35 - 0.56 * Math.abs(n);
         if (i === 0) {
-          part(m, sphere, leather, n * 0.55, h * 0.43, 0, 0.09, h * 0.55, 0.09);
-          part(m, sphere, light, n * 0.55, h, 0, 0.42, 0.19, 0.42);
+          part(m, patchSphere, leather, n * 0.55, h * 0.43, 0, 0.09, h * 0.55, 0.09);
+          part(m, patchSphere, light, n * 0.55, h, 0, 0.42, 0.19, 0.42);
         } else if (i === 1) {
-          part(m, sphere, skin, n * 0.35, h * 0.5, 0, 0.045, h, 0.05, -0.23);
+          part(m, patchSphere, skin, n * 0.35, h * 0.5, 0, 0.045, h, 0.05, -0.23);
           part(
             m,
-            sphere,
+            patchSphere,
             brass,
             n * 0.35 + 0.23 * h,
             h * 1.48,
@@ -412,7 +417,7 @@ function createLocals() {
           for (let l = 0; l < 5; l++)
             part(
               m,
-              sphere,
+              patchSphere,
               skin,
               n * 0.58,
               0.15 + 0.19 * h,
@@ -422,12 +427,12 @@ function createLocals() {
               0.13,
               l * 1.26,
             );
-          part(m, sphere, light, n * 0.58, 0.37, 0.13, 0.12);
+          part(m, patchSphere, light, n * 0.58, 0.37, 0.13, 0.12);
         } else if (i === 4) {
           for (let l = 0; l < 4; l++)
             part(
               m,
-              sphere,
+              patchSphere,
               skin,
               n * 0.58,
               0.26,

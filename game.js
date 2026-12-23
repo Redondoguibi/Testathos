@@ -377,7 +377,7 @@ const combine = pass(`vec3 c=texture2D(src,v).rgb+texture2D(glow,v).rgb*.23;
 const quad = new T.Mesh(new T.PlaneGeometry(2, 2), extract);
 const heroDepth = { value: 0 };
 function draw() {
-  heroDepth.value = dungeon?.active()
+  heroDepth.value = dungeon?.active() || cinema.playing
     ? 0
     : camera.position.distanceTo(player.position);
   const { width: w, height: h } = renderer.domElement,
@@ -532,17 +532,26 @@ function sceneryMaterial(first) {
   return mat;
 }
 function flush() {
-  for (let list of batches.values()) {
-    const first = list[0],
-      mat = sceneryMaterial(first);
-    let m = new T.InstancedMesh(first.geometry, mat, list.length);
-    list.forEach((o, i) => m.setMatrixAt(i, o.matrix));
-    m.castShadow =
-      first.castShadow &&
-      first.geometry !== mountain &&
-      first.geometry !== flower;
-    m.receiveShadow = true;
-    scene.add(m);
+  for (const list of batches.values()) {
+    const first = list[0], mat = sceneryMaterial(first);
+    const triangles = (first.geometry.index?.count ?? first.geometry.attributes.position.count) / 3;
+    // Split expensive world batches only; small batches stay consolidated.
+    // Per-tile bounds let Three cull both the camera and shadow passes.
+    const cells = new Map();
+    const split = list.length >= 20 && list.length * triangles >= 10000;
+    for (const o of list) {
+      const key = split ? Math.floor(o.position.x / 48) + ":" + Math.floor(o.position.z / 48) : "all";
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key).push(o);
+    }
+    for (const objects of cells.values()) {
+      const m = new T.InstancedMesh(first.geometry, mat, objects.length);
+      objects.forEach((o, i) => m.setMatrixAt(i, o.matrix));
+      m.computeBoundingSphere();
+      m.castShadow = first.castShadow && first.geometry !== mountain && first.geometry !== flower;
+      m.receiveShadow = true;
+      scene.add(m);
+    }
   }
   batches.clear();
 }
@@ -815,9 +824,36 @@ function ground() {
       const uv = g.attributes.uv;
       for (let k = 0; k < uv.count; k++) uv.setY(k, (uv.getY(k) * depth) / 128);
     }
-    let mesh = new T.Mesh(g, dirt);
-    mesh.receiveShadow = true;
-    scene.add(mesh);
+    // Preserve each original triangle and its vertex normals at tile seams.
+    // The source strip consumes exactly the same random stream as older saves.
+    const nx = 528, nz = center ? depth : 256, stride = nx + 1;
+    const dx = 96, dz = center ? 48 : 96;
+    for (let z0 = 0; z0 < nz; z0 += dz) {
+      for (let x0 = 0; x0 < nx; x0 += dx) {
+        const w = Math.min(dx, nx - x0), h = Math.min(dz, nz - z0);
+        const tile = new T.BufferGeometry();
+        for (const [name, attr] of Object.entries(g.attributes)) {
+          const data = new attr.array.constructor((w + 1) * (h + 1) * attr.itemSize);
+          for (let row = 0; row <= h; row++) {
+            const start = ((z0 + row) * stride + x0) * attr.itemSize;
+            data.set(attr.array.subarray(start, start + (w + 1) * attr.itemSize), row * (w + 1) * attr.itemSize);
+          }
+          tile.setAttribute(name, new T.BufferAttribute(data, attr.itemSize, attr.normalized));
+        }
+        const idx = new Uint16Array(w * h * 6);
+        for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++) {
+          const a = j * (w + 1) + i, b = a + w + 1, c = b + 1, d = a + 1;
+          idx[k++] = a; idx[k++] = b; idx[k++] = d;
+          idx[k++] = b; idx[k++] = c; idx[k++] = d;
+        }
+        tile.setIndex(new T.BufferAttribute(idx, 1));
+        tile.computeBoundingSphere();
+        const mesh = new T.Mesh(tile, dirt);
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+      }
+    }
+    g.dispose();
   }
   let water = part(
     scene,
@@ -3179,6 +3215,17 @@ function update(dt) {
     if (d < o.r && d > 0) {
       S.x += (S.x - o.x) * (o.r / d - 1);
       S.z += (S.z - o.z) * (o.r / d - 1);
+    }
+  }
+  // The wooden gate is cosmetic when open, physically solid while closed.
+  if (S.voyages[4] === 0) {
+    const p = frontier.lands[4].stops[0], z = p.z - 2.3, w = 2.15 + 0.38, d = 0.16 + 0.38;
+    const from = oldZ - z, to = S.z - z;
+    if (Math.abs(from) < d || Math.abs(to) < d || from * to < 0) {
+      const f = from === to ? 1 : clamp(from / (from - to));
+      const crossingX = oldX + (S.x - oldX) * f;
+      if (Math.abs(crossingX - p.x) < w && (Math.abs(to) < d || from * to <= 0))
+        S.z = z + (from < 0 ? -d : d);
     }
   }
   S.x = clamp(S.x, -116, 116);

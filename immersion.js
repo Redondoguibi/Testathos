@@ -471,11 +471,13 @@ function createPilgrimage() {
     lead = 0,
     updateRoute = 0,
     route = [],
-    dest = null;
+    dest = null,
+    routeOrigin = null;
   function guide() {
     if (!destination()) return notice("Todas as aventuras foram concluídas");
     lead = 35;
     updateRoute = 0;
+    routeOrigin = null;
     if (!S.bells.length)
       notice("Siga as luzes • Toque um sino para chamar a raposa");
     else notice("A raposa encontrou a trilha");
@@ -504,10 +506,13 @@ function createPilgrimage() {
     btn.textContent = label + "  •  T";
     lead -= dt;
     updateRoute -= dt;
-    if (updateRoute <= 0) {
+    const routeTarget = destination();
+    const changed = !!routeTarget !== !!dest || (routeTarget && dest && dist(routeTarget, dest) > 0.01);
+    if (changed || (updateRoute <= 0 && (!routeOrigin || dist(routeOrigin, S) > 1.25))) {
       updateRoute = 0.34;
-      dest = destination();
-      route = dest ? trail(point(S.x, S.z), dest) : [];
+      dest = routeTarget;
+      routeOrigin = point(S.x, S.z);
+      route = dest ? trail(routeOrigin, dest) : [];
     }
     let p = point(S.x, S.z),
       travel = 0,

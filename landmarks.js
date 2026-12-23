@@ -468,8 +468,10 @@ function createLandmarks() {
         break;
       case 16: {
         const gate = group(root, 0, 0, -2.3);
-        for (const s of sides)
+        for (const s of sides) {
           make(column, slate, s * 2.24, 0, -2.3, 1.52, 1.78, 1.5);
+          obstacles.push({ x: p.x + s * 2.24, z: p.z - 2.3, r: 0.92 });
+        }
         for (let j = 0; j < 8; j++)
           block(wood, 0, j * 0.48, 0, 4.3, 0.44, 0.32, gate);
         block(blue, 0, -0.12, -2, 3.7, 0.34, 8);

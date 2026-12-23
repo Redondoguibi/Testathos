@@ -451,7 +451,7 @@ function createVoyages() {
     chests = [];
   function guardian(i, p, theme) {
     const m = knight(true, true, i % 4),
-      max = [325, 410, 480, 360, 510, 605, 1040][i];
+      max = [325, 660, 480, 650, 780, 925, 1500][i];
     m.scale.setScalar(i === 6 ? 2 : 1.5);
     m.visible = false;
     m.position.set(p.x, height(p.x, p.z), p.z);

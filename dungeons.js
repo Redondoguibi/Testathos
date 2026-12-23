@@ -440,6 +440,7 @@ function createDungeons() {
     }
     const cave = group(world);
     rooms.forEach((z, i) => caveDress(cave, theme, n, z, i));
+    const caveViewBoxes = viewObstacles(cave);
     packDecor(cave);
     wall(0, 7, 17, 0.8);
     wall(0, -49, 17, 0.8);
@@ -477,6 +478,7 @@ function createDungeons() {
       sconces,
       doors,
       walls,
+      caveViewBoxes,
       foes,
       runes,
       chest,
@@ -1062,28 +1064,57 @@ function createDungeons() {
         '%"></i>'
       : "";
     $("#hud").classList.toggle("fighting", !!nearest);
-    if (interior.room) {
-      const pull = clamp(zoom, 7, 10),
-        depth = pull * cos(pitch);
-      camera.position.set(
-        p.x - sin(yaw) * depth,
-        5.6 + pull * sin(pitch) * 0.65,
-        p.z + cos(yaw) * depth,
-      );
-      camera.lookAt(p.x, 1.27, p.z);
-      return;
+    // Keep a physical, fully opaque room. Pull the camera in and lift it
+    // when a wall or pillar lies between the eye and the character.
+    const room = !!interior.room, pull = room ? clamp(zoom, 7, 10) : Math.min(zoom, 6);
+    const aim = vec(p.x, 1.43, p.z);
+    const behind = pull * cos(pitch);
+    const eye = vec(p.x - sin(yaw) * behind,
+      (room ? 6.8 + pull * sin(pitch) * .65 : 5.8 + pull * sin(pitch)),
+      p.z + cos(yaw) * behind);
+    const constrain = () => {
+      eye.x = clamp(eye.x, room ? -7.15 : -7.7, room ? 7.15 : 7.7);
+      eye.z = clamp(eye.z, room ? -6.0 : -48.3, room ? 6.0 : 6.5);
+    };
+    const boxes = room ? interior.viewBoxes : interior.caveViewBoxes;
+    const ray = new T.Ray(), at = vec(0,0,0), wallBox = new T.Box3();
+    function obstructed() {
+      const delta = eye.clone().sub(aim), length = delta.length();
+      ray.set(aim, delta.normalize());
+      const blocks = b => !b.containsPoint(aim) && ray.intersectBox(b, at) && at.distanceTo(aim) < length + .3;
+      if (boxes?.some(blocks)) return true;
+      if (!room) for (const w of interior.walls) {
+        if (w.door >= 0 && w.door < current().runes) continue;
+        wallBox.min.set(w.x-w.w/2, 0, w.z-w.d/2);
+        wallBox.max.set(w.x+w.w/2, 4.8, w.z+w.d/2);
+        if (blocks(wallBox)) return true;
+      }
+      return false;
     }
-    const behind = Math.min(zoom, 6) * cos(pitch);
-    camera.position.set(
-      p.x - sin(yaw) * behind,
-      4 + Math.min(zoom, 6) * sin(pitch),
-      p.z + cos(yaw) * behind,
-    );
-    camera.position.x = clamp(camera.position.x, -7.7, 7.7);
-    camera.position.z = clamp(camera.position.z, -48.3, 6.5);
-    // Camera rises above short walls when crossing the room boundary.
-    camera.position.y = Math.max(5.5, camera.position.y);
-    camera.lookAt(p.x, 1.45, p.z);
+    constrain();
+    for (let i = 0; i < 5 && obstructed(); i++) {
+      eye.x = p.x + (eye.x-p.x)*.52;
+      eye.z = p.z + (eye.z-p.z)*.52;
+      eye.y = Math.min(10.8, eye.y + .7);
+      constrain();
+    }
+    // Keep solid geometry for gameplay, but suppress visual occlusion of the
+    // hero for individual props. No screen-space stipple or whole-batch holes.
+    if (room) for (const prop of interior.viewProps ?? []) {
+      let hides = false;
+      for (const y of [.35, .85, 1.43, 2.1]) {
+        const target = vec(p.x, y, p.z);
+        const delta = eye.clone().sub(target), length = delta.length();
+        ray.set(target, delta.normalize());
+        if (prop.box.containsPoint(target) ||
+            (ray.intersectBox(prop.box, at) && at.distanceTo(target) < length)) {
+          hides = true; break;
+        }
+      }
+      prop.mesh.material = hides ? translucentProp(prop.base) : prop.base;
+    }
+    camera.position.copy(eye);
+    camera.lookAt(aim);
   }
   function map(canvas) {
     if (interior.room) return interior.map(canvas);

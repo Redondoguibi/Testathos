@@ -122,7 +122,7 @@ function otherRealms() {
       entry,
       nodes,
       rooms: nodes.map((p) => p.name),
-      hp: castle ? 1350 : 520 + 65 * i,
+      hp: castle ? 1850 : 760 + 85 * i,
       reward: castle ? "+12 de vida" : "+3 de magia",
       keys: castle ? "KAV" : "KA",
     };
@@ -339,11 +339,43 @@ function caveDress(parent, t, index, z = 0, room = 0) {
     }
   }
 }
-const decorMaterials = new Map();
+// Camera collision uses the bounds of actual static props before instancing.
+// Floor tiles and tiny ground inlays cannot block the view of the character.
+function viewObstacles(root, props = null) {
+  root.updateMatrixWorld(true);
+  const boxes = [];
+  root.traverse(m => {
+    if (!m.isMesh || !m.visible || m.isInstancedMesh) return;
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
+    if (!(b.max.y > 1.3 && b.min.y < 8 && b.max.x - b.min.x > .15 && b.max.z - b.min.z > .15)) return;
+    const size = b.getSize(vec(0,0,0));
+    // Individual tall furnishings are cheap compared with the world. Leave
+    // their walls/floors instanced, but let view-blocking props become translucent.
+    if (props && (m.geometry === column || m.geometry === finial ||
+        m.geometry === moulding || m.geometry === pennant ||
+        (b.min.y > 2.5 && size.y < .6 && Math.max(size.x,size.z) > 5))) {
+      m.userData.viewProp = true;
+      props.push({ mesh:m, box:b.clone().expandByScalar(.24), base:m.material });
+    } else boxes.push(b);
+  });
+  return boxes;
+}
+const decorMaterials = new Map(), viewMaterials = new Map();
+function translucentProp(base) {
+  if (!viewMaterials.has(base)) {
+    const mat = base.clone();
+    mat.transparent = true;
+    mat.opacity = .16;
+    mat.depthWrite = false;
+    viewMaterials.set(base, mat);
+  }
+  return viewMaterials.get(base);
+}
 function packDecor(g) {
   const groups = new Map();
   for (const m of [...g.children]) {
-    if (!m.isMesh) continue;
+    if (!m.isMesh || m.userData.viewProp) continue;
     const k = m.material.id + "/" + m.geometry.id;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(m);
@@ -689,6 +721,8 @@ function createLabyrinth(n, t, save) {
         0,
         2.1 + j * 0.21,
       ).rotation.x = PI / 2;
+    state.viewProps = [];
+    state.viewBoxes = viewObstacles(decor, state.viewProps);
     packDecor(decor);
     // Party composition depends on the chamber. Only four animated rigs per interior.
     const boss = id === "B",
