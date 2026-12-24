@@ -118,7 +118,23 @@ const cinema = {
     if (profile.calm) return;
     this.shot = { p, title, line, i, t: 0 };
   },
+  rest(fire, title, fromHour, hour) {
+    if (profile.calm || !fire) return;
+    this.shot = { rest: true, p: fire, title, fromHour, hour, t: 0 };
+  },
   stop() {
+    const q = this.shot;
+    if (q?.rest && this.playing) {
+      player.position.set(S.x, height(S.x, S.z), S.z);
+      player.rotation.y = q.rotation;
+      player.sword.visible = q.sword;
+      for (const leg of player.legs) leg.thigh.position.y = 0.85;
+      player.body.rotation.x = 0;
+      player.cape.scale.y = 1;
+      player.pace = 0;
+      pose(player, 0, 0, time);
+      atmosphere.tick(0, false, S.hour);
+    }
     if (this.lights) this.lights.visible = false;
     this.shot = null;
     this.playing = false;
@@ -127,10 +143,122 @@ const cinema = {
     held.clear();
     stickX = stickY = 0;
     attackPointers.clear();
+    drag = null;
+    $("#stick i").style.transform = "";
+  },
+  restTick(q, dt) {
+    const f = q.p, duration = 4.4;
+    const ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+    if (!this.playing) {
+      this.playing = true;
+      q.rotation = player.rotation.y;
+      q.sword = player.sword.visible;
+      // Stage the existing knight on the road side of the fire; never move S.
+      const a = atan2(-3, 2);
+      q.seat = point(f.x + 1.7 * sin(a), f.z + 1.7 * cos(a));
+      q.focus = point((q.seat.x + f.x) / 2, (q.seat.z + f.z) / 2);
+      q.bearing = a + 1.35;
+      // Test real nearby scenery (including non-colliding tents and trunks).
+      // Resolve once per shot, never raycast the whole world on every frame.
+      const radius = camera.aspect < 1 ? Math.max(6.2, 3.45/camera.aspect) : 4.6;
+      const center = vec(q.focus.x, (f.y+height(q.seat.x,q.seat.z))/2+.83, q.focus.z);
+      const nearby = [], transform = new T.Matrix4(), bounds = new T.Sphere();
+      const local = new T.Sphere(center, radius*1.1+2);
+      const twoSided = new T.MeshBasicMaterial({side:T.DoubleSide});
+      for (const m of scene.children) {
+        if (!m.isInstancedMesh || !m.visible || !m.boundingSphere) continue;
+        if (!bounds.copy(m.boundingSphere).applyMatrix4(m.matrixWorld).intersectsSphere(local)) continue;
+        const geo = m.geometry;
+        if (!geo.boundingSphere) geo.computeBoundingSphere();
+        for (let j=0; j<m.count; j++) {
+          m.getMatrixAt(j,transform);
+          transform.premultiply(m.matrixWorld);
+          bounds.copy(geo.boundingSphere).applyMatrix4(transform);
+          if (bounds.radius < .25 || !bounds.intersectsSphere(local)) continue;
+          const proxy = new T.Mesh(geo,twoSided);
+          proxy.matrixWorld.copy(transform);
+          nearby.push({proxy,bounds:bounds.clone()});
+        }
+      }
+      const ray = new T.Raycaster(), targets = [
+        vec(q.seat.x,height(q.seat.x,q.seat.z)+.55,q.seat.z),
+        vec(q.seat.x,height(q.seat.x,q.seat.z)+1.45,q.seat.z),
+        vec(f.x,f.y+.85,f.z),
+      ];
+      let best = -Infinity;
+      for (const delta of [1.35,-1.35,.85,-.85,2.1,-2.1,.4,-.4,2.6,-2.6]) {
+        const angle = a+delta;
+        let blocked = 0;
+        for (const sweep of [-.12,.12]) {
+          const eye = vec(center.x+sin(angle+sweep)*radius,center.y+1.42,center.z+cos(angle+sweep)*radius);
+          eye.y = Math.max(eye.y,height(eye.x,eye.z)+1.3);
+          for (const target of targets) {
+            const direction = target.clone().sub(eye);
+            ray.far = direction.length()-.32;
+            ray.set(eye,direction.normalize());
+            const hits = [];
+            for (const {proxy,bounds} of nearby)
+              if (ray.ray.intersectsSphere(bounds)) proxy.raycast(ray,hits);
+            if (hits.length) blocked++;
+          }
+        }
+        const score = -blocked*10 - Math.abs(Math.abs(delta)-1.35);
+        if (score>best) {best=score;q.bearing=angle;}
+        if (blocked===0 && Math.abs(delta)===1.35) break;
+      }
+      twoSided.dispose();
+      this.bar = document.createElement("button");
+      this.bar.id = "film";
+      this.bar.className = "camp-rest";
+      this.bar.onclick = () => this.stop();
+      this.bar.setAttribute("aria-label", "Pular descanso");
+      this.bar.innerHTML = "<strong>À luz da fogueira</strong><span></span><small>Pular ›</small>";
+      this.bar.querySelector("span").textContent = q.title + " • Vida e energia restauradas";
+      document.body.append(this.bar);
+      $("#hud").style.visibility = "hidden";
+      held.clear();
+      attackPointers.clear();
+      stickX = stickY = 0;
+      player.sword.visible = false;
+    }
+    q.t += dt;
+    if (q.t >= duration) { this.stop(); return false; }
+    const u = q.t / duration, settle = ease((q.t - .25) / .8) * ease((duration - q.t - .2) / .75);
+    const y = height(q.seat.x, q.seat.z);
+    player.position.set(q.seat.x, y, q.seat.z);
+    player.rotation.y = atan2(q.seat.x - f.x, q.seat.z - f.z);
+    player.pace = 0;
+    pose(player, 0, 0, time + q.t);
+    for (let j = 0; j < 2; j++) {
+      const leg = player.legs[j], arm = player.arms[j];
+      leg.thigh.position.y = .85 - settle * .37;
+      leg.thigh.rotation.x = settle * 1.35;
+      leg.knee.rotation.x = -settle * 1.55;
+      arm.arm.rotation.x = .12 + settle * .62;
+      arm.arm.rotation.z = (j ? 1 : -1) * .12;
+      arm.elbow.rotation.x = .4 + settle * .35;
+    }
+    player.body.position.y = .85 - settle * .37;
+    player.body.rotation.x = -settle * .12;
+    player.head.rotation.x = settle * -.17 + .035 * sin(q.t*2);
+    player.cape.scale.y = 1 - settle * .23;
+    const a = q.bearing + .24 * (ease(u) - .5),
+      radius = (camera.aspect < 1 ? Math.max(6.2, 3.45/camera.aspect) : 4.6) * (1.05 - .12*ease(u));
+    camera.position.set(q.focus.x + sin(a)*radius, (f.y+y)/2+2.25, q.focus.z + cos(a)*radius);
+    camera.position.y = Math.max(camera.position.y, height(camera.position.x,camera.position.z)+1.3);
+    camera.lookAt(q.focus.x, (f.y+y)/2+.83, q.focus.z);
+    sky.position.copy(camera.position);
+    sun.target.position.copy(player.position);
+    const elapsed = (q.hour-q.fromHour+24)%24;
+    atmosphere.tick(dt, false, (q.fromHour + elapsed*ease((q.t-.55)/2.8))%24, time+q.t);
+    effects.tick(dt, 0, 0);
+    this.bar.style.setProperty("--fade", 1 - Math.min(ease(q.t/.42), ease((duration-q.t)/.42)));
+    return true;
   },
   tick(dt) {
     const q = this.shot;
     if (!q || dialog.open || dungeon.active()) return false;
+    if (q.rest) return this.restTick(q, dt);
     if (!this.playing) {
       this.playing = true;
       if (!this.lights) {

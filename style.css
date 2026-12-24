@@ -1045,3 +1045,16 @@ dialog article > canvas:not(#chart) {
 }
 #film strong {font:clamp(19px,3vw,32px) Cinzel,serif;color:#ffda91}
 #film small {position:absolute;right:3vw;bottom:2vh}
+
+/* A low, clear letterbox keeps the knight and campfire visible on phones. */
+#film.camp-rest {
+  background:linear-gradient(#070b14 7%, transparent 7.2% 70%, #070b14e8 91%);
+  padding:0 8vw 4vh;
+  gap:.8vh;
+}
+#film.camp-rest::before {
+  content:"";position:absolute;inset:0;background:#070b14;
+  opacity:var(--fade,1);pointer-events:none;
+}
+#film.camp-rest span {font-size:clamp(12px,2vw,16px);color:#f3dfbe}
+#film.camp-rest small {bottom:1vh;font-size:clamp(11px,1.6vw,14px)}

@@ -2643,6 +2643,7 @@ function campMenu(travel = -1) {
     dash = hit = 0;
     persist();
     notice("Descanso • " + campName(n));
+    cinema.rest(atmosphere.hearths[n], campName(n), S.hour, S.hour);
   }
   if (Number.isInteger(travel) && S.camps.includes(travel))
     return visit(travel);
@@ -3010,6 +3011,10 @@ function fallen() {
 }
 function action(k) {
   if (dialog.open) return;
+  if (cinema.shot?.rest) {
+    if (k === "escape") cinema.stop();
+    return;
+  }
   if (cinema.playing) return cinema.stop();
   if (dungeon?.active()) return dungeon.actionKey(k);
   if (k === "escape") return menu();
@@ -3125,11 +3130,14 @@ onblur = () => {
   persist();
 };
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && !dialog.open) menu();
+  if (document.hidden && !dialog.open) {
+    if (cinema.shot?.rest) cinema.stop();
+    menu();
+  }
 });
 onpagehide = persist;
 onwheel = (e) => {
-  if (!dialog.open) zoom = clamp(zoom + e.deltaY * 0.005, 6, 12);
+  if (!dialog.open && !cinema.shot?.rest) zoom = clamp(zoom + e.deltaY * 0.005, 6, 12);
 };
 let drag;
 const attackPointers = new Set();
@@ -3152,7 +3160,7 @@ document.querySelectorAll("#hud button").forEach(
 );
 onpointerdown = (e) => {
   wake();
-  if (dialog.open) return;
+  if (dialog.open || cinema.shot?.rest) return;
   let btn = e.target.closest("button,#quest");
   if (btn) {
     let k = btn.id === "map" ? "m" : btn.dataset.k;
@@ -3168,6 +3176,7 @@ onpointerdown = (e) => {
   } else drag = { id: e.pointerId, x: e.clientX, y: e.clientY, amount: 0 };
 };
 onpointermove = (e) => {
+  if (cinema.shot?.rest) return;
   if (stick.hasPointerCapture(e.pointerId)) return moveStick(e);
   if (drag?.id !== e.pointerId || dialog.open) return;
   let x = e.clientX - drag.x,
@@ -3179,6 +3188,7 @@ onpointermove = (e) => {
   drag.amount += Math.abs(x) + Math.abs(y);
 };
 onpointerup = onpointercancel = (e) => {
+  if (cinema.shot?.rest) return;
   if (stick.hasPointerCapture(e.pointerId)) {
     stickX = stickY = 0;
     $("#stick i").style.transform = "";

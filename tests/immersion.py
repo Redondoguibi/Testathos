@@ -1,12 +1,12 @@
 """Exercise existing saves, interactive bells, companion, clock, audio and weather."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import sys
+import sys, os
 
 out = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/eldora-immersion")
 out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path="/usr/bin/chromium",
+    browser = pw.chromium.launch(executable_path=os.getenv("ELDORA_CHROMIUM","/usr/bin/chromium"),
                                  args=["--no-sandbox", "--enable-unsafe-swiftshader"])
     p=browser.new_page(viewport={"width":1080,"height":680})
     p.set_default_timeout(90000)
@@ -29,7 +29,9 @@ with sync_playwright() as pw:
     capture('sunset')
     p.keyboard.press('t')
     click('Noite')
-    run("update(.04);hud();draw()")
+    run("frame(last+50)")
+    assert run("cinema.playing && cinema.shot.rest")
+    run("for(let i=0;i<90;i++)cinema.tick(.05);update(.04);hud();draw()")
     assert run('S.hour>22 && air.day.value===0')
     capture('night')
     run("trackQuest(4)")

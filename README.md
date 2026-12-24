@@ -85,7 +85,7 @@ Os chefes da superfície têm 620, 980 e 1.450 de vida, respectivamente. Os chef
 
 ## O reino depois do pôr do sol
 
-Um dia dura 8 minutos e 48 segundos de jogo ativo. Perto da fogueira, pressione **T** para escolher a hora de acordar. A serra tem aurora à noite. A chuva no vale, a nevasca na serra e as cinzas no leste mudam com a hora. Depois da vitória sobre um chefe, as tempestades na região perdem força e a névoa diminui. As áreas recuperadas ficam com uma luz verde.
+Um dia dura 8 minutos e 48 segundos de jogo ativo. Perto da fogueira, pressione **T** para escolher a hora de acordar. Uma cutscene de 4,4 segundos mostra o cavaleiro descansando diante das chamas enquanto a luz do dia muda; pressione Esc ou toque na cena para pular. A serra tem aurora à noite. A chuva no vale, a nevasca na serra e as cinzas no leste mudam com a hora. Depois da vitória sobre um chefe, as tempestades na região perdem força e a névoa diminui. As áreas recuperadas ficam com uma luz verde.
 
 ![A raposa guiando o cavaleiro à noite](raposa.png)
 

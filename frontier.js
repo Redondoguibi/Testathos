@@ -236,6 +236,8 @@ function buildFrontier() {
         stops.some((p) => dist(p, { x: px, z: pz }) < 6.7) ||
         path(px, pz) < 3.8 ||
         dist(cache, { x: px, z: pz }) < 4 ||
+        // Keep large procedural props out of the fire and its resting space.
+        (k <= 115 && hypot(px-camp.x-3, pz-camp.z+2) < (i === 5 ? 4.9 : 3.2)) ||
         dist(frontier.pole, { x: px, z: pz }) < 10
       )
         continue;

@@ -6,10 +6,10 @@ function createAtmosphere() {
     rng = (Math.imul(1664525, rng) + 1013904223) >>> 0;
     return rng / 4294967296;
   }
-  const paintClock = () =>
-    String(Math.floor(S.hour)).padStart(2, "0") +
+  const paintClock = (hour = S.hour) =>
+    String(Math.floor(hour)).padStart(2, "0") +
     ":" +
-    String(Math.floor((S.hour % 1) * 60)).padStart(2, "0");
+    String(Math.floor((hour % 1) * 60)).padStart(2, "0");
   const sunTones = [0xffce92, 0xe1f4ff, 0xff9851].map((c) => new T.Color(c));
   const frontierFog = reaches.map((t) => new T.Color(t.fog));
   const fogTones = [0xffbf99, 0xc2daff, 0xdd7859].map((c) => new T.Color(c));
@@ -114,7 +114,7 @@ function createAtmosphere() {
     prevY = player.position.y,
     prevZ = S.z;
   const wrap = (v, period) => v - Math.floor(v / period) * period;
-  function weather(dt, state) {
+  function weather(dt, state, clock = time) {
     const { storm, region, night } = state;
     const biome = frontierIndex(S.x, S.z);
     const ash = region === 2 || biome === 0,
@@ -156,9 +156,9 @@ function createAtmosphere() {
       o[0] = wrap(o[0] + prevX - S.x + 13 + dt * wind, 26) - 13;
       o[2] = wrap(o[2] + prevZ - S.z + 13, 26) - 13;
       o[1] = wrap(o[1] + prevY - player.position.y + dt * fall, 14);
-      const x = S.x + o[0] + (snow ? 0.52 * sin(time * 1.8 + i) : 0),
+      const x = S.x + o[0] + (snow ? 0.52 * sin(clock * 1.8 + i) : 0),
         y = player.position.y + o[1] - 3,
-        z = S.z + o[2] + 0.5 * sin(time + i);
+        z = S.z + o[2] + 0.5 * sin(clock + i);
       if (shower.visible) {
         drops.setXYZ(i * 2, x, y, z);
         drops.setXYZ(i * 2 + 1, x - 0.083 * state.gust, y + 0.39, z);
@@ -171,15 +171,15 @@ function createAtmosphere() {
     prevZ = S.z;
     const f = state.fire;
     flicker.position.set(f.x, f.y + 1.05, f.z);
-    flicker.intensity = 15 + 3 * sin(time * 14) + 2 * sin(time * 21);
+    flicker.intensity = 15 + 3 * sin(clock * 14) + 2 * sin(clock * 21);
     if (sample() < dt * 7) effects.scatter(f, 1, 0.66);
     for (const h of hearths) {
-      h.glow.material.opacity = 0.48 + 0.05 * sin(time * 7);
+      h.glow.material.opacity = 0.48 + 0.05 * sin(clock * 7);
       h.flames.forEach((m, i) => {
         m.scale.y =
-          0.33 + 0.18 * sin(time * 6 + i * 2.3) + 0.1 * cos(time * 11 + i);
+          0.33 + 0.18 * sin(clock * 6 + i * 2.3) + 0.1 * cos(clock * 11 + i);
         m.position.y = 0.26 + m.scale.y;
-        m.rotation.z = 0.22 * cos(i + time * 8) - 0.09 * state.gust;
+        m.rotation.z = 0.22 * cos(i + clock * 8) - 0.09 * state.gust;
       });
     }
     lantern.position.copy(player.position);
@@ -259,30 +259,31 @@ function createAtmosphere() {
     let t = clamp((x - a) / (b - a));
     return t * t * (3 - 2 * t);
   };
-  function tick(dt, battle) {
+  function tick(dt, battle, visualHour = null, clock = time) {
     const land = frontierIndex(S.x, S.z);
     const region = (state.region =
       land < 0 ? regionAt(S.x) : [0, 0, 1, 0, 0, 2][land]);
     const chapter = land < 0 ? region : land + 5;
-    S.hour = (S.hour + dt / 22) % 24;
-    const a = ((S.hour - 6) * PI) / 12,
+    if (visualHour === null) S.hour = (S.hour + dt / 22) % 24;
+    const hour = visualHour ?? S.hour;
+    const a = ((hour - 6) * PI) / 12,
       elevation = sin(a);
     const day = smooth(-0.21, 0.2, elevation),
       night = (state.night = 1 - day);
     const storm = (state.storm =
-      smooth(-0.02, 0.82, sin(((S.hour - 18) * PI) / 3)) *
+      smooth(-0.02, 0.82, sin(((hour - 18) * PI) / 3)) *
       (finished(chapter) ? 0.26 : 1));
     const gust = (state.gust =
-      0.65 + 0.31 * sin(time * 1.7) + 0.23 * cos(time * 0.47) + storm);
+      0.65 + 0.31 * sin(clock * 1.7) + 0.23 * cos(clock * 0.47) + storm);
     state.battle = battle;
     state.fire = hearths[land < 0 ? region : land + 3];
-    if ((lightning -= dt) < 0 && storm > 0.84 && !region && !profile.calm) {
+    if (visualHour === null && (lightning -= dt) < 0 && storm > 0.84 && !region && !profile.calm) {
       lightning = 10 + sample() * 14;
       flash = 0.43;
       soundtrack?.thunder();
     }
     flash = Math.max(0, flash - dt * 1.45);
-    air.clock.value = time;
+    air.clock.value = clock;
     air.day.value = day;
     air.gust.value = gust;
     air.elevation.value = elevation;
@@ -305,7 +306,7 @@ function createAtmosphere() {
       .add(vec(-26 + 8 * cos(a), 18 + Math.abs(elevation) * 38, -29));
     const lit = finished(chapter);
     sky.position.copy(camera.position);
-    weather(dt, state);
+    weather(dt, state, clock);
     birds(state);
     beacons.forEach(({ beacon, star, circlet, glow }, i) => {
       beacon.visible = cleared(i) && dist(S, sites[i]) < 72;
@@ -316,7 +317,7 @@ function createAtmosphere() {
       glow.material.opacity = 0.36 + 0.24 * night + 0.09 * sin(time * 2);
     });
     const text =
-      paintClock() +
+      paintClock(hour) +
       "  ·  " +
       (storm > 0.45
         ? land < 0
@@ -326,12 +327,13 @@ function createAtmosphere() {
             ]
         : night > 0.5
           ? "Noite"
-          : S.hour < 8
+          : hour < 8
             ? "Alvorada"
-            : S.hour < 16
+            : hour < 16
               ? "Dia"
               : "Entardecer");
     if ($("#hours").textContent !== text) $("#hours").textContent = text;
+    if (visualHour !== null) return state;
     if (opening > 0) opening -= dt;
     if (state.previous !== chapter) {
       state.previous = chapter;
@@ -346,7 +348,7 @@ function createAtmosphere() {
     $("#arrival").style.opacity = battle ? 0 : clamp(opening) * 0.96;
     return state;
   }
-  return { tick, state };
+  return { tick, state, hearths };
 }
 
 // Project both endpoints onto the roads, then follow the shortest connected
@@ -625,12 +627,14 @@ function createPilgrimage() {
           ].map(([name, hour]) => [
             name,
             () => {
+              const fromHour = S.hour;
               S.hour = hour;
               S.hp = maxHP();
               S.mp = 100;
               persist();
               soundtrack?.chime();
               notice(name + " • Descanso completo");
+              cinema.rest(atmosphere.state.fire, name, fromHour, hour);
             },
           ]),
           ["Voltar"],
