@@ -173,7 +173,8 @@ const cinema = {
     // Travel along the approach road rather than orbit through off-road trees.
     const approach = i < 6 ? frontier.lands[i].stops[2] : i < 9
       ? sites[(i-6)*4+2] : frontier.lands[1].stops[3];
-    const bearing = atan2(approach.x-p.x, approach.z-p.z);
+    // The Observatory is at the north edge; the southern road puts the lighthouse roof in front.
+    const bearing = i === 9 ? PI : atan2(approach.x-p.x, approach.z-p.z);
     const a = bearing + (k - 0.5) * sweep * .45,
       r = radius * (1.05 - 0.17 * k),
       y = height(p.x, p.z);
